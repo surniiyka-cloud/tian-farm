@@ -8,3 +8,6 @@ export function skyFrame(now=Date.now(),epoch=now,mode='auto'){
  const time=String(Math.floor(total/60)).padStart(2,'0')+':'+String(Math.floor(total%60)).padStart(2,'0');
  return {hour,daylight,night,phase,time,icon:phase==='night'?'☾':phase==='day'?'☀':'◐'};
 }
+
+// The fixed marker at the top points to the current position of the 24-hour dial.
+export const clockAngle=hour=>(12-hour)*15;

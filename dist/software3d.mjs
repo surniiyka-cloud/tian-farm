@@ -30,11 +30,12 @@ export class SoftwareRenderer{
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
   const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,scene.userData.groundPalette?.[0]||'#b3c58a');bg.addColorStop(1,scene.userData.groundPalette?.[1]||'#789b5c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   scene.traverseVisible(o=>{if(!o.isInstancedMesh)return;ctx.strokeStyle='#5e864229';ctx.lineWidth=.85;ctx.beginPath();for(let i=0;i<o.count;i++){o.getMatrixAt(i,matrix);tmp.setFromMatrixPosition(matrix).applyMatrix4(o.matrixWorld).applyMatrix4(vp);if(tmp.z>1||tmp.z<-1)continue;const x=(tmp.x+1)*w/2,y=(1-tmp.y)*h/2;if(x>=0&&x<w&&y>=0&&y<h){ctx.moveTo(x,y);ctx.lineTo(x+.9,y-2.5);}}ctx.stroke();});
-  const image=ctx.getImageData(0,0,w,h),pixels=image.data;if(!this.depth||this.depth.length!==w*h)this.depth=new Float32Array(w*h);this.depth.fill(Infinity);const depth=this.depth,transparent=[];
+  const image=ctx.getImageData(0,0,w,h),pixels=image.data;if(!this.depth||this.depth.length!==w*h)this.depth=new Float32Array(w*h);this.depth.fill(Infinity);const depth=this.depth,transparent=[],bulbs=[];
   scene.traverseVisible(o=>{
    if(!o.isMesh||o.isInstancedMesh||o.userData.skipSoftware)return;
    const geo=o.geometry,pos=geo.attributes.position;if(!pos)return;
    if(!o.isSkinnedMesh&&o.frustumCulled){if(!geo.boundingSphere)geo.computeBoundingSphere();if(geo.boundingSphere){sphere.copy(geo.boundingSphere).applyMatrix4(o.matrixWorld);if(!frustum.intersectsSphere(sphere))return;}}
+   if(d<.95&&o.userData.nightBulb)bulbs.push(o);
    const count=pos.count,xyz=new Float32Array(count*3),projected=new Float32Array(count*3),clipW=new Float32Array(count),shades=new Float32Array(count),glints=new Float32Array(count),normals=geo.attributes.normal;normalMatrix.getNormalMatrix(o.matrixWorld);
    for(let i=0;i<count;i++){o.getVertexPosition(i,tmp);tmp.applyMatrix4(o.matrixWorld);const j=i*3;xyz[j]=tmp.x;xyz[j+1]=tmp.y;xyz[j+2]=tmp.z;const ve=camera.matrixWorldInverse.elements;clipW[i]=-(ve[2]*tmp.x+ve[6]*tmp.y+ve[10]*tmp.z+ve[14]);tmp.applyMatrix4(vp);projected[j]=(tmp.x+1)*w*.5;projected[j+1]=(1-tmp.y)*h*.5;projected[j+2]=tmp.z;
     if(normals){tmp.fromBufferAttribute(normals,i).applyNormalMatrix(normalMatrix);shades[i]=.43+Math.max(0,tmp.dot(light))*.63+tmp.y*.09;half.set(xyz[j],xyz[j+1],xyz[j+2]);half.subVectors(camera.position,half).normalize().add(light).normalize();glints[i]=Math.pow(Math.max(0,tmp.dot(half)),9)+.36*Math.pow(Math.max(0,tmp.x*(-.72)+tmp.z*.69),6);}}
@@ -57,5 +58,7 @@ export class SoftwareRenderer{
    }
   });
   transparent.sort((a,b)=>b.z-a.z);for(const f of transparent)raster(f,depth,pixels,w,h,false);ctx.putImageData(image,0,0);
+  // Soft additive halo from actual 3D bulb positions; use depth to avoid lighting through walls.
+  if(bulbs.length){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=Math.min(1,(1-d)*.91);for(const obj of bulbs){tmp.setFromMatrixPosition(obj.matrixWorld);const dist=tmp.distanceTo(camera.position),r=obj.userData.nightBulb;view.copy(camera.position).sub(tmp).normalize();tmp.addScaledVector(view,r*.95).applyMatrix4(vp);const x=(tmp.x+1)*w/2,y=(1-tmp.y)*h/2;if(x<0||x>=w||y<0||y>=h||tmp.z>1||tmp.z<-1)continue;const idx=Math.floor(y)*w+Math.floor(x);if(tmp.z>depth[idx]+.00012)continue;const radius=Math.max(2.5,Math.min(18,r*3.5*h/(2*Math.tan((camera.fov||35)*Math.PI/360)*Math.max(1,dist))));const hex=obj.material.color.getHexString(),g=ctx.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,'#fff5dc');g.addColorStop(.26,'#'+hex+'d9');g.addColorStop(.58,'#'+hex+'59');g.addColorStop(1,'#'+hex+'00');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);}ctx.restore();}
  }
 }

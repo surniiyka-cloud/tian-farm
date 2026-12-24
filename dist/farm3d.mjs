@@ -18,7 +18,7 @@ import {staffMembers} from './staff-city.mjs?v=241';
 import {makeCalf,animateCalf,makeWorker,animateWorker,walkWorker} from './farm-models.mjs?v=241';
 import {ensurePlay,crops} from './farm-play.mjs?v=241';
 import * as T from './vendor/three/three.module.min.mjs';
-import {SoftwareRenderer} from './software3d.mjs?v=249';
+import {SoftwareRenderer} from './software3d.mjs?v=2411';
 import {passportStage} from './passports.mjs?v=241';
 import {activeCity} from './network.mjs?v=241';
 import {seasonalTheme,cameraLayout,fitFarmCamera,defaultFarmZoom,clampFarmView} from './seasons.mjs?v=241';
@@ -90,16 +90,21 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  const sun=new T.DirectionalLight(0xffebce,2.35);sun.position.set(-7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.1,far:40});sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;scene.add(sun);
  
  // Moonlight, warm emissive windows and local lantern pools. Lights are visual only.
- let baseSkyPalette=['#e8f0f3','#b7cbd3'],skyLast=0,nightMaterials=new Set(),nightLamps=[],glowTexture=null;
+ let baseSkyPalette=['#e8f0f3','#b7cbd3'],skyLast=0,nightMaterials=new Set(),nightLamps=[],glowTexture=null,bulbGlowTexture=null;const bulbHalos=new Map();
  paint.glass.userData.nightWindow=true;
  function glowMap(){
   if(glowTexture)return glowTexture;const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,31);
   g.addColorStop(0,'rgba(255,218,134,.94)');g.addColorStop(.28,'rgba(255,193,99,.63)');g.addColorStop(1,'rgba(255,164,72,0)');
   ctx.fillStyle=g;ctx.fillRect(0,0,64,64);glowTexture=new T.CanvasTexture(c);return glowTexture;
  }
+ function bulbGlowMap(){if(bulbGlowTexture)return bulbGlowTexture;const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,31);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.24,'rgba(255,255,255,.82)');g.addColorStop(.48,'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);bulbGlowTexture=new T.CanvasTexture(c);return bulbGlowTexture;}
+ function bulb(parent,r,mat,x,y,z,sx=1,sy=1,sz=1){const obj=ball(parent,r,mat,x,y,z,sx,sy,sz);return markBulb(obj,r,mat);}
+ function markBulb(obj,r,mat){mat.userData.nightDecoration=true;obj.userData.nightBulb=r;obj.castShadow=false;return obj;}
  function prepareNightScene(){
-  nightMaterials=new Set();nightLamps=[];const lamps=[];
-  scene.traverse(o=>{if(o.userData.landscapeLamp)lamps.push(o);for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat?.userData&&(mat.userData.nightWindow||mat.userData.nightLamp||mat.userData.nightDecoration))nightMaterials.add(mat);});
+  nightMaterials=new Set();nightLamps=[];const lamps=[],bulbs=[];
+  scene.traverse(o=>{if(o.userData.landscapeLamp)lamps.push(o);if(o.userData.nightBulb)bulbs.push(o);for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat?.userData&&(mat.userData.nightWindow||mat.userData.nightLamp||mat.userData.nightDecoration))nightMaterials.add(mat);});
+  // Share each halo material across lights of that colour; no extra point lights per bulb.
+  if(!renderer.software)for(const obj of bulbs){if(obj.userData.bulbHalo)continue;const key=obj.material.color.getHex();let material=bulbHalos.get(key);if(!material){material=new T.SpriteMaterial({map:bulbGlowMap(),color:key,transparent:true,opacity:0,depthTest:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});bulbHalos.set(key,material);}const halo=new T.Sprite(material);halo.scale.setScalar(obj.userData.nightBulb*7.5);halo.renderOrder=10;obj.add(halo);obj.userData.bulbHalo=halo;}
   for(const [i,lamp] of lamps.entries()){
    if(!lamp.userData.glowNode){
     const glow=new T.Mesh(new T.PlaneGeometry(3.2,3.2),new T.MeshBasicMaterial({map:glowMap(),transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));glow.rotation.x=-Math.PI/2;glow.position.y=.12;glow.renderOrder=3;glow.visible=false;glow.userData.nightGlow=true;lamp.add(glow);lamp.userData.glowNode=glow;
@@ -115,7 +120,8 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
   scene.userData.daylight=d;scene.userData.groundPalette=[skyHex(baseSkyPalette[0],0x293d66,n),skyHex(baseSkyPalette[1],0x172b45,n)];
   scene.background.set(scene.userData.groundPalette[0]);hemisphere.color.set(0xfff4df).lerp(new T.Color(0x9ab8ff),n);hemisphere.groundColor.set(0x8e8d80).lerp(new T.Color(0x49506e),n);
   hemisphere.intensity=.62+1.03*d;sun.intensity=.15+2.20*d;sun.color.set(0xffebce).lerp(new T.Color(0x9ab9ff),n);scene.environmentIntensity=.14+.48*d;
-  for(const m of nightMaterials){if(!m.emissive)continue;m.emissive.set(m.userData.nightWindow?0xffbd66:m.userData.nightLamp?0xffcf78:m.color);m.emissiveIntensity=m.userData.nightWindow?1.2*n:m.userData.nightLamp?.18+1.7*n:1.4*n;}
+  for(const m of nightMaterials){if(!m.emissive)continue;m.emissive.set(m.userData.nightWindow?0xffbd66:m.userData.nightLamp?0xffcf78:m.color);m.emissiveIntensity=m.userData.nightWindow?1.2*n:m.userData.nightLamp ? .18+1.7*n : 2.8*n;}
+  for(const mat of bulbHalos.values()){mat.opacity=.86*n;mat.visible=n>.05;}
   for(const lamp of nightLamps){const glow=lamp.userData.glowNode;glow.visible=n>.12;glow.material.opacity=.55*n;if(lamp.userData.nightPoint)lamp.userData.nightPoint.intensity=8*n;}
   host.dataset.dayPhase=sky.phase;
  }
@@ -237,7 +243,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    const g=group(p,x,0,z);g.userData.roadDecorRadius=height*.30;cyl(g,.09,.13,height*.7,paint.darkWood,0,height*.35,0,8);
    const seed=Math.sin(x*5.31+z*13.7);g.rotation.y=seed*2.7;
    for(let i=0;i<4;i++){const radius=height*(.30-i*.057),y=height*(.32+i*.17),branch=mesh(snow?snowBoughs[i]:boughGeo,snow?snowFoliage:pineColors[i],g,seed*.06*(i%2?1:-1),y,0);branch.scale.set(radius,height*.73,radius*(.94+.06*Math.abs(seed)));branch.rotation.y=i*.6;
-     if(decorated){for(let j=0;j<9;j++){const a=j*Math.PI*2/9+i*.6;const ornament=matt([0xc14b42,0xe3b64c,0x94c4d2][(i+j)%3]);ornament.userData.nightDecoration=true;ball(g,.085,ornament,Math.cos(a)*radius*.84,y-height*.04,Math.sin(a)*radius*.84);}}
+     if(decorated){for(let j=0;j<9;j++){const a=j*Math.PI*2/9+i*.6;const ornament=matt([0xc14b42,0xe3b64c,0x94c4d2][(i+j)%3]);bulb(g,.085,ornament,Math.cos(a)*radius*.84,y-height*.04,Math.sin(a)*radius*.84);}}
    }return g;
  }
  function patch(parent,x,z,rx,rz,color,y=.012){const m=mesh(new T.CircleGeometry(1,22),matt(color),parent,x,y,z);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.castShadow=false;return m;}
@@ -293,18 +299,18 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function clearRoadCorridors(l){for(const parent of [landscape,regionalDecor,festive])for(const o of parent.children)if(o.userData.roadDecorRadius!==undefined)o.visible=corridorFree(o.position.x,o.position.z,o.userData.roadDecorRadius,l);}
  function decorateFarm(l){
    clearRoadCorridors(l);const t=decorateTerritory(buildings,{stage:objectStage('territory',l.territory,cityIndex(getState())),bounds,levels:l,winter:themeDate.season==='winter'});targets.push(...t.targets);
-   if(themeDate.event!=='new-year')return;const bright=[matt(0xebbc60),matt(0xdc7055),matt(0x92c9cc)];for(const m of bright)m.userData.nightDecoration=true;const profile=landscapingProfile(l.territory||0);
+   if(themeDate.event!=='new-year')return;const bright=[matt(0xffc857),matt(0xff7066),matt(0x68d9f6)];const tinsel=matt(0xe9b75e,.58,.2);const profile=landscapingProfile(l.territory||0);
    if(l.territory>0){
     const choices=placedTrees.filter(([x,z,h])=>Math.hypot(x+6.8,z-5.3)>1.3&&corridorFree(x,z,h*.30,l)).sort((a,b)=>Math.hypot(a[0]-1.15,a[1]-3)-Math.hypot(b[0]-1.15,b[1]-3)).slice(0,profile.decoratedTrees);
-    for(const [x,z,h] of choices){const treeDecor=group(buildings,x,0,z);for(let layer=0;layer<4;layer++){const radius=h*(.30-layer*.057),y=h*(.32+layer*.17);for(let j=0;j<7;j++){const a=j*Math.PI*2/7+layer*.6;ball(treeDecor,.083,bright[(layer+j)%3],Math.cos(a)*radius*.91,y-h*.035,Math.sin(a)*radius*.91);}
-      if(profile.tinsel){const points=[];for(let j=0;j<=18;j++){const a=j*Math.PI*2/18+layer*.25;points.push(new T.Vector3(Math.cos(a)*radius*.94,y-h*.045+Math.sin(a*2)*.027,Math.sin(a)*radius*.94));}const curve=new T.CatmullRomCurve3(points);mesh(new T.TubeGeometry(curve,20,.022,6,false),bright[0],treeDecor);}}
-     if(profile.tier>=3){const star=mesh(new T.OctahedronGeometry(.15),bright[0],treeDecor,0,h*.99,0);star.scale.set(1,1.4,.65);}}
+    for(const [x,z,h] of choices){const treeDecor=group(buildings,x,0,z);for(let layer=0;layer<4;layer++){const radius=h*(.30-layer*.057),y=h*(.32+layer*.17);for(let j=0;j<7;j++){const a=j*Math.PI*2/7+layer*.6;bulb(treeDecor,.083,bright[(layer+j)%3],Math.cos(a)*radius*.91,y-h*.035,Math.sin(a)*radius*.91);}
+      if(profile.tinsel){const points=[];for(let j=0;j<=18;j++){const a=j*Math.PI*2/18+layer*.25;points.push(new T.Vector3(Math.cos(a)*radius*.94,y-h*.045+Math.sin(a*2)*.027,Math.sin(a)*radius*.94));}const curve=new T.CatmullRomCurve3(points);mesh(new T.TubeGeometry(curve,20,.022,6,false),tinsel,treeDecor);}}
+     if(profile.tier>=3){const star=mesh(new T.OctahedronGeometry(.15),bright[0],treeDecor,0,h*.99,0);star.scale.set(1,1.4,.65);markBulb(star,.13,bright[0]);}}
     if(profile.garlands){for(const building of buildings.children.filter(o=>['barn','milker','lab'].includes(o.userData.asset)||o.userData.action==='barn')){const b=new T.Box3().setFromObject(building);if(b.isEmpty())continue;const width=b.max.x-b.min.x,height=b.max.y-b.min.y,z=b.max.z+.055,y=b.max.y-height*.23;
-      const count=Math.max(5,Math.min(20,Math.round(width*5))),points=[];for(let i=0;i<=count;i++){const t=i/count,x=b.min.x+.14+(width-.28)*t,yy=y-Math.sin(t*Math.PI)*.17;points.push([x,yy,z]);ball(buildings,.055,bright[i%3],x,yy-.045,z);}
+      const count=Math.max(5,Math.min(20,Math.round(width*5))),points=[];for(let i=0;i<=count;i++){const t=i/count,x=b.min.x+.14+(width-.28)*t,yy=y-Math.sin(t*Math.PI)*.17;points.push([x,yy,z]);bulb(buildings,.066,bright[i%3],x,yy-.045,z);}
       for(let i=0;i<points.length-1;i++)beam(buildings,points[i],points[i+1],paint.darkGreen,.022);}}
    }
-   if(l.cow>0){for(let i=0;i<15;i++){const x=-1.05+i*.20,z=2.1+Math.sin(i*.22)*1.3;patch(buildings,x,z,.085,.13,0xc0cfd5,.055);patch(buildings,x+.19,z+.16,.085,.13,0xc0cfd5,.055);}for(let i=0;i<13;i++){const x=bounds.left+bounds.width*i/12;ball(buildings,.085,bright[i%3],x,.67,bounds.front,.9,1,1);}for(let i=0;i<10;i++)ball(buildings,.085,bright[i%3],bounds.right,.67,bounds.back+i*bounds.depth/9,.9,1,1);}
-   if(l.barn>0){const barns=buildings.children.find(o=>o.userData.action==='barn');if(barns){const {width:w,depth:d,height:h,rise}=barns.userData;for(let i=0;i<12;i++){const x=-w/2+i*w/11;ball(barns,.057,bright[i%3],x,h+.11+rise*(1-Math.abs(x)/(w/2)),d/2+.12);}}}
+   if(l.cow>0){for(let i=0;i<15;i++){const x=-1.05+i*.20,z=2.1+Math.sin(i*.22)*1.3;patch(buildings,x,z,.085,.13,0xc0cfd5,.055);patch(buildings,x+.19,z+.16,.085,.13,0xc0cfd5,.055);}for(let i=0;i<13;i++){const x=bounds.left+bounds.width*i/12;bulb(buildings,.085,bright[i%3],x,.67,bounds.front,.9,1,1);}for(let i=0;i<10;i++)bulb(buildings,.085,bright[i%3],bounds.right,.67,bounds.back+i*bounds.depth/9,.9,1,1);}
+   if(l.barn>0){const barns=buildings.children.find(o=>o.userData.action==='barn');if(barns){const {width:w,depth:d,height:h,rise}=barns.userData;for(let i=0;i<12;i++){const x=-w/2+i*w/11;bulb(barns,.068,bright[i%3],x,h+.11+rise*(1-Math.abs(x)/(w/2)),d/2+.12);}}}
  }
  function regionScene(city){
    placedTrees=[];
