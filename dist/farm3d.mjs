@@ -1,5 +1,6 @@
+import {investmentPlan} from './upgrade-investments.mjs?v=241';
 import {createCanvasResizer,createRenderBudget} from './display-quality.mjs?v=241';
-import {landscapingProfile,landscapingPlan} from './landscape-upgrades.mjs?v=249';
+import {landscapingView,landscapingPlan} from './landscape-upgrades.mjs?v=2412';
 import {makeClientCar,rollClientCar} from './client-car.mjs?v=241';
 import {contractOrder} from './special-orders.mjs?v=241';
 import {tutorialAllowsTab} from './tutorial-core.mjs?v=241';
@@ -10,7 +11,7 @@ import {festivalOrder} from './special-orders.mjs?v=241';
 import {riverProfile,riverVertices,themeForCity,dryTreePosition,outerForest,perimeterForest} from './landscape-layout.mjs?v=245';
 import {penBounds,cowSpawnPoints,cityIndex,visualStage,cowAppearance,barnAppearance,workerRoute,equipmentStage,objectStage,farmPlan,penAppearance,staffAppearance,careAppearance,milkerFacing,milkerPoint,milkerWorkPoints} from './farm-rules.mjs?v=241';
 import {calfFootprint,calfOverlap,insidePen,chooseStep,chooseLedStep,findPenRoute,spawnPoints,canOccupy} from './farm-collision.mjs?v=241';
-import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=249';
+import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=2412';
 import {makeCityInterior} from './inside-city.mjs?v=241';
 import {makeCityBarn} from './barn-city.mjs?v=249';
 import {gatePositions,milkChoreography} from './milk-choreography.mjs?v=241';
@@ -287,10 +288,11 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    const badge=$('season-badge');if(badge){badge.textContent=(themeDate.event==='new-year'?'❄  ':themeDate.event?'✿  ':'')+themeDate.title;badge.dataset.theme=themeDate.season;}
    host.dataset.season=themeDate.season;host.dataset.event=themeDate.event||'';
  }
+ function landscapeDevelopment(s=getState()){const q=investmentPlan(s,'territory');return{paid:q.paid,city:q.city};}
  function corridorFree(x,z,r,l){
    const f=bounds.front;
    if(x>-6.7-r&&x<6.7+r&&z>f+.30-r&&z<f+4.0+r)return false;
-   for(const [a,b,c,d,w] of landscapingPlan(l.territory||0,bounds,l).paths){
+   for(const [a,b,c,d,w] of landscapingPlan(l.territory||0,bounds,l,landscapeDevelopment()).paths){
     const dx=c-a,dz=d-b,den=dx*dx+dz*dz,t=den?Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/den)):0;
     if(Math.hypot(x-a-dx*t,z-b-dz*t)<w*.5+r+.04)return false;
    }
@@ -298,19 +300,19 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  }
  function clearRoadCorridors(l){for(const parent of [landscape,regionalDecor,festive])for(const o of parent.children)if(o.userData.roadDecorRadius!==undefined)o.visible=corridorFree(o.position.x,o.position.z,o.userData.roadDecorRadius,l);}
  function decorateFarm(l){
-   clearRoadCorridors(l);const t=decorateTerritory(buildings,{stage:objectStage('territory',l.territory,cityIndex(getState())),bounds,levels:l,winter:themeDate.season==='winter'});targets.push(...t.targets);
-   if(themeDate.event!=='new-year')return;const bright=[matt(0xffc857),matt(0xff7066),matt(0x68d9f6)];const tinsel=matt(0xe9b75e,.58,.2);const profile=landscapingProfile(l.territory||0);
-   if(l.territory>0){
+   const development=landscapeDevelopment();clearRoadCorridors(l);const t=decorateTerritory(buildings,{stage:objectStage('territory',l.territory,cityIndex(getState())),bounds,levels:l,winter:themeDate.season==='winter',development});targets.push(...t.targets);
+   if(themeDate.event!=='new-year')return;const bright=[matt(0xffc857),matt(0xff7066),matt(0x68d9f6)];const tinsel=matt(0xe9b75e,.58,.2);const profile=landscapingView(l.territory||0,development);
+   if(profile.units>0){
     const choices=placedTrees.filter(([x,z,h])=>Math.hypot(x+6.8,z-5.3)>1.3&&corridorFree(x,z,h*.30,l)).sort((a,b)=>Math.hypot(a[0]-1.15,a[1]-3)-Math.hypot(b[0]-1.15,b[1]-3)).slice(0,profile.decoratedTrees);
     for(const [x,z,h] of choices){const treeDecor=group(buildings,x,0,z);for(let layer=0;layer<4;layer++){const radius=h*(.30-layer*.057),y=h*(.32+layer*.17);for(let j=0;j<7;j++){const a=j*Math.PI*2/7+layer*.6;bulb(treeDecor,.083,bright[(layer+j)%3],Math.cos(a)*radius*.91,y-h*.035,Math.sin(a)*radius*.91);}
       if(profile.tinsel){const points=[];for(let j=0;j<=18;j++){const a=j*Math.PI*2/18+layer*.25;points.push(new T.Vector3(Math.cos(a)*radius*.94,y-h*.045+Math.sin(a*2)*.027,Math.sin(a)*radius*.94));}const curve=new T.CatmullRomCurve3(points);mesh(new T.TubeGeometry(curve,20,.022,6,false),tinsel,treeDecor);}}
      if(profile.tier>=3){const star=mesh(new T.OctahedronGeometry(.15),bright[0],treeDecor,0,h*.99,0);star.scale.set(1,1.4,.65);markBulb(star,.13,bright[0]);}}
     if(profile.garlands){for(const building of buildings.children.filter(o=>['barn','milker','lab'].includes(o.userData.asset)||o.userData.action==='barn')){const b=new T.Box3().setFromObject(building);if(b.isEmpty())continue;const width=b.max.x-b.min.x,height=b.max.y-b.min.y,z=b.max.z+.055,y=b.max.y-height*.23;
-      const count=Math.max(5,Math.min(20,Math.round(width*5))),points=[];for(let i=0;i<=count;i++){const t=i/count,x=b.min.x+.14+(width-.28)*t,yy=y-Math.sin(t*Math.PI)*.17;points.push([x,yy,z]);bulb(buildings,.066,bright[i%3],x,yy-.045,z);}
+      const count=Math.max(5,Math.min(26,Math.round(width*(3+Math.min(4,profile.units/9))))),points=[];for(let i=0;i<=count;i++){const t=i/count,x=b.min.x+.14+(width-.28)*t,yy=y-Math.sin(t*Math.PI)*.17;points.push([x,yy,z]);bulb(buildings,.066,bright[i%3],x,yy-.045,z);}
       for(let i=0;i<points.length-1;i++)beam(buildings,points[i],points[i+1],paint.darkGreen,.022);}}
    }
-   if(l.cow>0){for(let i=0;i<15;i++){const x=-1.05+i*.20,z=2.1+Math.sin(i*.22)*1.3;patch(buildings,x,z,.085,.13,0xc0cfd5,.055);patch(buildings,x+.19,z+.16,.085,.13,0xc0cfd5,.055);}for(let i=0;i<13;i++){const x=bounds.left+bounds.width*i/12;bulb(buildings,.085,bright[i%3],x,.67,bounds.front,.9,1,1);}for(let i=0;i<10;i++)bulb(buildings,.085,bright[i%3],bounds.right,.67,bounds.back+i*bounds.depth/9,.9,1,1);}
-   if(l.barn>0){const barns=buildings.children.find(o=>o.userData.action==='barn');if(barns){const {width:w,depth:d,height:h,rise}=barns.userData;for(let i=0;i<12;i++){const x=-w/2+i*w/11;bulb(barns,.068,bright[i%3],x,h+.11+rise*(1-Math.abs(x)/(w/2)),d/2+.12);}}}
+   if(l.cow>0){for(let i=0;i<15;i++){const x=-1.05+i*.20,z=2.1+Math.sin(i*.22)*1.3;patch(buildings,x,z,.085,.13,0xc0cfd5,.055);patch(buildings,x+.19,z+.16,.085,.13,0xc0cfd5,.055);}if(profile.units>0){const count=Math.min(13,3+profile.units);for(let i=0;i<count;i++){const x=bounds.left+bounds.width*i/12;bulb(buildings,.085,bright[i%3],x,.67,bounds.front,.9,1,1);}for(let i=0;i<Math.min(10,Math.max(0,profile.units-6));i++)bulb(buildings,.085,bright[i%3],bounds.right,.67,bounds.back+i*bounds.depth/9,.9,1,1);}}
+   if(l.barn>0&&profile.units>=5){const barns=buildings.children.find(o=>o.userData.action==='barn');if(barns){const {width:w,depth:d,height:h,rise}=barns.userData;for(let i=0;i<12;i++){const x=-w/2+i*w/11;bulb(barns,.068,bright[i%3],x,h+.11+rise*(1-Math.abs(x)/(w/2)),d/2+.12);}}}
  }
  function regionScene(city){
    placedTrees=[];
@@ -381,7 +383,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  }
  function update(s){
    const city=activeCity(s);const today=seasonalTheme();rebuildPen(s);updatePlay(s);themeDate=today;const seasonKey=city.id+':'+today.key;if(regionKey!==seasonKey){regionKey=seasonKey;regionScene(city);sig='';frameKey='';fixedFrame=null;frameTarget=null;frameRadius=null;manualView=null;cinematic=null;gateOpen=0;setPenGate(penGate,0);machineCycle=null;machineAgain=false;for(const w of assistants)scene.remove(w.root);assistants=[];fillPending={feed:false,water:false};fillVisual={feed:ensureProduction(s).feed,water:ensureProduction(s).water};if(worker){scene.remove(worker.root);worker=null;}if(careWorker){scene.remove(careWorker.root);careWorker=null;}careJob=null;careAgain=false;ship=null;workerQueue=[];previousTaps=null;previousCare=null;shipQueued=null;}else if($('season-badge'))$('season-badge').textContent=(today.event==='new-year'?'❄  ':today.event?'✿  ':'')+today.title;
-   updateVisitor(s,city);updateClient(s);updateSpecialist(s,city);const key=city.id+':'+Object.values(s.levels).join(':');if(sig!==key){
+   updateVisitor(s,city);updateClient(s);updateSpecialist(s,city);const key=city.id+':'+Object.values(s.levels).join(':')+':territory-paid:'+landscapeDevelopment(s).paid;if(sig!==key){
     sig=key;while(buildings.children.length){const o=buildings.children[0];buildings.remove(o);o.traverse(v=>{if(v.geometry)v.geometry.dispose();});}
     targets.splice(2);
     const l=s.levels,old=s.economy!==2;pen.visible=old||l.cow>0;feed.visible=water.visible=pen.visible;roads.visible=old||l.barn>0;milkPath.visible=old||l.milker>0;coolPath.visible=old||l.cooler>0;labPath.visible=old||l.lab>0;const end=l.lab?farmPlan.lab.x+.56:l.cooler?farmPlan.cooler.x+.56:l.milker?1.15:1.15;lane.position.x=(end+farmPlan.barn.x-.56)/2;lane.scale.x=(end-farmPlan.barn.x+.56)/13.1;
