@@ -7,7 +7,7 @@ import {expertVisit} from './expert.mjs?v=241';
 import {tutorialStep} from './tutorial-core.mjs?v=241';
 import {makeFestivalSleigh,animateFestivalSleigh} from './festival-model.mjs?v=241';
 import {festivalOrder} from './special-orders.mjs?v=241';
-import {riverProfile,riverVertices,themeForCity,dryTreePosition,outerForest} from './landscape-layout.mjs?v=241';
+import {riverProfile,riverVertices,themeForCity,dryTreePosition,outerForest,perimeterForest} from './landscape-layout.mjs?v=245';
 import {penBounds,cowSpawnPoints,cityIndex,visualStage,cowAppearance,barnAppearance,workerRoute,equipmentStage,objectStage,farmPlan,penAppearance,staffAppearance,careAppearance,milkerFacing,milkerPoint,milkerWorkPoints} from './farm-rules.mjs?v=241';
 import {calfFootprint,calfOverlap,insidePen,chooseStep,chooseLedStep,findPenRoute,spawnPoints,canOccupy} from './farm-collision.mjs?v=241';
 import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=241';
@@ -182,6 +182,23 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
  const snowBoughs=pineColors.map((base,i)=>{const geo=boughGeo.clone(),pos=geo.attributes.position,arr=new Float32Array(pos.count*3),snow=new T.Color(0xf5fbfe);for(let n=0;n<pos.count;n++){const x=pos.getX(n),z=pos.getZ(n),y=pos.getY(n),wave=Math.sin(Math.atan2(z,x)*3+i)*.036;const c=base.color.clone().lerp(snow,T.MathUtils.smoothstep(y+wave,.005,.075));arr[n*3]=c.r;arr[n*3+1]=c.g;arr[n*3+2]=c.b;}geo.setAttribute('color',new T.BufferAttribute(arr,3));return geo;});
  const snowFoliage=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.83});
  let placedTrees=[];
+ // The distant forest renders in five batches rather than thousands of draw calls.
+ const distantBough=new T.LatheGeometry([[0,-.17],[.62,-.20],[1,-.08],[.87,.06],[.42,.25],[0,.43]].map(([x,y])=>new T.Vector2(x,y)),8);
+ const distantSnow=pineColors.map((base,i)=>{const geo=distantBough.clone(),pos=geo.attributes.position,arr=new Float32Array(pos.count*3),snow=new T.Color(0xf5fbfe);for(let n=0;n<pos.count;n++){const y=pos.getY(n),wave=Math.sin(Math.atan2(pos.getZ(n),pos.getX(n))*3+i)*.036;const c=base.color.clone().lerp(snow,T.MathUtils.smoothstep(y+wave,.005,.075));arr[n*3]=c.r;arr[n*3+1]=c.g;arr[n*3+2]=c.b;}geo.setAttribute('color',new T.BufferAttribute(arr,3));return geo;});
+ const distantTrunk=new T.CylinderGeometry(.09,.13,1,6);
+ function buildDistantForest(city){
+   const points=perimeterForest(city,placedTrees),snow=themeDate.season==='winter';
+   if(renderer.software){ // fallback avoids instanced grass-style drawing
+     const nearest=points.filter(([x,z])=>Math.abs(x)<32&&Math.abs(z)<31);
+     for(const [x,z,h] of nearest.filter((_,i)=>i%3===0))pine(regionalDecor,x,z,h,snow);
+     return;
+   }
+   const tmp=new T.Object3D();
+   const batch=(geo,mat,transform)=>{const obj=new T.InstancedMesh(geo,mat,points.length);obj.castShadow=false;obj.receiveShadow=true;obj.userData.distantForest=true;for(let i=0;i<points.length;i++){transform(tmp,...points[i]);tmp.updateMatrix();obj.setMatrixAt(i,tmp.matrix);}obj.instanceMatrix.needsUpdate=true;obj.computeBoundingSphere();regionalDecor.add(obj);};
+   batch(distantTrunk,paint.darkWood,(o,x,z,h)=>{o.position.set(x,h*.35,z);o.rotation.set(0,0,0);o.scale.set(1,h*.7,1);});
+   for(let layer=0;layer<4;layer++)batch(snow?distantSnow[layer]:distantBough,snow?snowFoliage:pineColors[layer],(o,x,z,h)=>{const v=Math.sin(x*5.31+z*13.7),r=h*(.30-layer*.057);o.position.set(x+v*.035*(layer%2?1:-1),h*(.32+layer*.17),z);o.rotation.set(0,v*2.7+layer*.6,0);o.scale.set(r,h*.73,r*(.94+.06*Math.abs(v)));});
+ }
+
  function pine(p,x,z,height=2.5,snow=themeDate.season==='winter',decorated=false){
    const city=activeCity(getState());if(!dryTreePosition(city,x,z,height))return group(p,x,0,z);
    if(!decorated&&placedTrees.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.05))return group(p,x,0,z);placedTrees.push([x,z,height]);
@@ -259,7 +276,7 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
  }
  function regionScene(city){
    placedTrees=[];
-   for(const o of [...regionalDecor.children])regionalDecor.remove(o);
+   for(const o of [...regionalDecor.children]){if(o.userData.distantForest)o.dispose();regionalDecor.remove(o);}
    const theme=city.theme;
    const palette={forest:0xe2edb1,volga:0xc2e6c6,ural:0xc5c8ad,siberia:0xf5f8ff,field:0xffe0a0,south:0xffd18c,north:0xb8dde3,capital:0xc9d2d7};
    ground.material.color.set(palette[theme]||0xffffff);penSurface.material.color.set(({forest:0xa0b96f,volga:0xa0c18b,ural:0xa3b099,siberia:0xc2c9b8,field:0xc7b875,south:0xc9ae71,north:0xb0c6b3,capital:0xa9b8a5})[theme]||0xa0b96f);
@@ -304,6 +321,7 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
    // river and bridge. Use the same meshes and materials as the main pines.
    for(const [x,z,h] of outerForest(city,placedTrees,['forest','north','siberia','ural'].includes(theme)?23:42))pine(regionalDecor,x,z,h,themeDate.season==='winter');
    for(let i=0;i<20;i++){const row=Math.floor(i/10),x=-16+(i%10)*3.65+Math.sin(i*2.7+city.index)*.75,z=-25-row*5.7+Math.sin(i*1.5)*1.1;pine(regionalDecor,x,z,2.7+(i%4)*.36,themeDate.season==='winter');}
+   buildDistantForest(city);
 
 
  }
@@ -437,8 +455,9 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
  function setView(v){if(!fixedFrame||sceneMode==='inside'||cinematic||!v)return;manualView=clampFarmView(fixedFrame,bounds,camera.aspect,v);}
  function panView(dx,dy){const v=viewState();if(!v)return;const r=fixedFrame.radius*v.zoom,pixel=2*r*Math.tan(35*Math.PI/360)/Math.max(1,host.clientHeight),theta=fixedFrame.theta;setView({...v,x:v.x-dx*pixel*Math.cos(theta)-dy*pixel*Math.sin(theta)/.67,z:v.z+dx*pixel*Math.sin(theta)-dy*pixel*Math.cos(theta)/.67});}
  function zoomView(factor){const v=viewState();if(v)setView({...v,zoom:v.zoom*factor});}
- const cameraControls=document.createElement('div');cameraControls.className='farm-camera-controls';cameraControls.innerHTML='<button type="button" aria-label="Приблизить ферму">+</button><button type="button" aria-label="Отдалить ферму">−</button><button type="button" aria-label="Вернуть камеру в центр">⌖</button>';host.append(cameraControls);
- [...cameraControls.children].forEach((btn,i)=>btn.addEventListener('click',()=>{if(i===2){manualView=null;}else zoomView(i===0?.81:1.24);}));
+ // No floating camera controls. Existing drag, wheel and pinch gestures remain.
+ renderer.domElement.addEventListener('dblclick',e=>{if(sceneMode!=='inside'&&!cinematic){e.preventDefault();manualView=null;}});
+ document.addEventListener('keydown',e=>{if(e.key==='Home'&&sceneMode!=='inside'&&!document.querySelector('dialog[open]')&&!$('panel-farm').hidden){e.preventDefault();manualView=null;}});
  renderer.domElement.addEventListener('wheel',e=>{if(sceneMode==='inside')return;e.preventDefault();zoomView(Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.0025));},{passive:false});
  renderer.domElement.addEventListener('pointerdown',e=>{if(sceneMode==='inside'||cinematic)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});renderer.domElement.setPointerCapture(e.pointerId);if(pointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};pinch=null;}else if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={distance:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(drag)drag.moved=true;}});
  renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2&&pinch){const [a,b]=[...pointers.values()],d=Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)),x=(a.x+b.x)/2,y=(a.y+b.y)/2;panView(x-pinch.x,y-pinch.y);zoomView(pinch.distance/d);pinch={distance:d,x,y};return;}if(drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;if(drag.moved)panView(e.clientX-old.x,e.clientY-old.y);}});
@@ -476,6 +495,6 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
    if(!renderer.software||now-lastDraw>=55){renderFrame(scene,camera);lastDraw=now;}
 
  }
- function setMode(mode){sceneMode=mode;pointers.clear();drag=null;pinch=null;cameraControls.hidden=mode==='inside';host.hidden=false;host.dataset.insideRender=String(mode==='inside');if(mode==='inside'){insideDraw=0;insideSize='';}else lastDraw=0;}
+ function setMode(mode){sceneMode=mode;pointers.clear();drag=null;pinch=null;host.hidden=false;host.dataset.insideRender=String(mode==='inside');if(mode==='inside'){insideDraw=0;insideSize='';}else lastDraw=0;}
  update(getState());requestAnimationFrame(frame);return{update,setMode,interact,reveal,cancelReveal};
 }

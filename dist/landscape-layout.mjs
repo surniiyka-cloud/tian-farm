@@ -34,3 +34,25 @@ export function outerForest(city,existing=[],limit=36){
  }
  return points;
 }
+
+// A wide forest belt beyond the detailed clearing. It fills landscape edges even
+// on wide monitors and at maximum zoom, without occupying the playable yard.
+export function perimeterForest(city,existing=[]){
+ const points=[],occupied=[...existing],hash=(a,b)=>{const n=Math.sin(a*73.31+b*151.7+city.index*23.19)*43758.5453;return n-Math.floor(n);};
+ function candidate(gx,gz,spacing){
+  const x=gx+(hash(gx,gz)-.5)*spacing*.52,z=gz+(hash(gz,gx)-.5)*spacing*.52,h=2.5+hash(gx+4,gz-9)*2.1;
+  if(x>-11.5&&x<13&&z>-9.7&&z<15.2)return;
+  // Public access road and its continuation (no trees in the approach).
+  if(z>5.5&&Math.abs(x-(-2.7+Math.sin((z-5.9)/.65*.27)*1.35))<2.1+h*.17)return;
+  if((city.theme==='field'||city.theme==='south')&&Math.abs(x)<16&&z>-5&&z<11)return;
+  if(city.theme==='capital'&&Math.abs(x)<16&&z>-15.4&&z<-10)return;
+  if((city.theme==='ural'||city.theme==='siberia')&&z<-8&&z>-18&&x>-16&&x<20)return;
+  if(!dryTreePosition(city,x,z,h))return;
+  if(occupied.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.02+.18*(t[2]+h)))return;
+  const point=[x,z,h];points.push(point);occupied.push(point);
+ }
+ for(let z=-36;z<=36;z+=3.05)for(let x=-38;x<=38;x+=3.05)candidate(x,z,3.05);
+ // Sparser oversized horizon band keeps the outermost view natural.
+ for(let z=-57;z<=57;z+=5.2)for(let x=-57;x<=57;x+=5.2)if(Math.abs(x)>39||Math.abs(z)>37)candidate(x,z,5.2);
+ return points;
+}

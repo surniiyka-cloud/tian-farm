@@ -17,7 +17,7 @@ import {featureUnlocked} from './achievements.mjs?v=241';
 import {createAudioEngine,soundSnapshot,soundChanges} from './audio.mjs?v=241';
 import {ensureRules,penCapacity,cityIndex,objectStage,objectNext,stageProgress,visualStage,cowAppearance,barnAppearance,hasVisualTransition} from './farm-rules.mjs?v=241';
 import {assetNames} from './farm-assets.mjs?v=241';
-import {initPlayUI} from './farm-play-ui.mjs?v=241';
+import {initPlayUI} from './farm-play-ui.mjs?v=245';
 import {ensurePlay,addXP,claimMarket} from './farm-play.mjs?v=241';
 import {initBoard} from './board-ui.mjs?v=241';
 import {boardOrders} from './order-board.mjs?v=241';
@@ -108,7 +108,7 @@ let loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').te
 loadingRetry.addEventListener('click',()=>{save();location.reload();});
 function farmSceneReady(){clearTimeout(loadingTimer);loading.hidden=true;}
 function farmSceneFailed(err){console.warn('3D farm initialization failed',err);clearTimeout(loadingTimer);loading.hidden=false;loading.dataset.failed='true';$('farm-loading-status').textContent='Не удалось загрузить ферму';$('farm-loading-detail').textContent='Попробуй ещё раз. Твой прогресс сохранён на устройстве.';loadingRetry.hidden=false;}
-import('./farm3d.mjs?v=241').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
+import('./farm3d.mjs?v=245').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
  farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
 }).catch(farmSceneFailed);
 

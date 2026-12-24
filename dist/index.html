@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dce8df"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="ТИАН-Ферма — 3D-ферма в браузере. Развивай хозяйство, поставляй молоко и открой 20 городов.">
-<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=244"><link rel="modulepreload" href="./farm3d.mjs?v=241"><link rel="modulepreload" href="./vendor/three/three.module.min.mjs">
+<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=245"><link rel="modulepreload" href="./farm3d.mjs?v=245"><link rel="modulepreload" href="./vendor/three/three.module.min.mjs">
 </head><body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <symbol id="i-milk" viewBox="0 0 24 24"><path d="M9 3h6v4l3 5v8H6v-8l3-5Z"/><path d="M9 7h6M6 13h12M9 17h6"/></symbol>
@@ -161,7 +161,7 @@
     <article><span class="guide-icon"><svg><use href="#i-snow"/></svg></span><div><h3>Развивай хозяйство</h3><p>Расширяй загон, покупай коровник, автодоение и охлаждение. Найми работника, а затем открой автоматический уход. Полосы в развитии показывают следующий облик.</p></div></article>
     <article><span class="guide-icon"><svg><use href="#i-lab"/></svg></span><div><h3>Лаборатория и товары ТИАН</h3><p>Построй лабораторию и купи набор расходников 4Sensor на складе для игрового контроля антибиотиков в охлаждённом молоке. Проверки необязательны для обычной продажи и открывают дополнительные премиальные возможности. Другие товары дают разные игровые бонусы. Академия откроется с 3-го уровня, испытания с 5-го.</p></div></article>
     <article><span class="guide-icon"><svg><use href="#i-star"/></svg></span><div><h3>Открывай города</h3><p>Нажми название города слева вверху. Выполняй цели по выручке, заказам и улучшениям, чтобы открыть следующий регион. У старых ферм сохраняется прогресс.</p></div></article>
-    <article><span class="guide-icon"><svg><use href="#i-leaf"/></svg></span><div><h3>Осматривай ферму</h3><p>Перетаскивай карту одним пальцем, приближай двумя пальцами или колесом мыши. Кнопка ⌖ возвращает камеру в центр; граница перемещения проходит по деревьям. Нажимай на объекты для взаимодействия.</p></div></article>
+    <article><span class="guide-icon"><svg><use href="#i-leaf"/></svg></span><div><h3>Осматривай ферму</h3><p>Перетаскивай карту одним пальцем, приближай двумя пальцами или колесом мыши. Двойное нажатие по ферме возвращает камеру в центр; граница перемещения проходит по деревьям. В коровник можно зайти через «Уход». Нажимай на объекты для взаимодействия.</p></div></article>
    </div><p class="guide-note">Это игровой прототип. Цены, молоко и эффекты условны; игра не является инструкцией по реальному производству или анализу молока. Монеты не имеют денежной стоимости. Сохранение локальное, без синхронизации между устройствами.</p>
    <details class="settings-reset"><summary>Управление сохранением</summary><p>Сброс удалит текущий прогресс именно в этом браузере. Настройки звука сохранятся.</p><button id="reset" class="reset-button">Начать заново</button></details>
   </section>
@@ -172,7 +172,7 @@
    <p id="backup-status" role="status" aria-live="polite">Копия хранится только у тебя.</p>
   </section>
  </div>
- <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.4.4 · Интерактивное обучение</p></footer>
+ <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.4.5 · Интерфейс и лес</p></footer>
 </dialog>
 <dialog id="rank-dialog" class="rank-dialog" aria-labelledby="rank-title">
  <header class="rank-head"><div id="rank-entry-brand" hidden><img src="./brand/pegasus.svg" alt="" width="90" height="48"><span>ТИАН-ФЕРМА</span></div><div><small>СЕТЬ ПАРТНЁРОВ ТИАН</small><h2 id="rank-title">Рейтинг фермеров</h2><p id="rank-network-mode">Локальная ферма · вне рейтинга</p></div><button id="rank-close" aria-label="Закрыть рейтинг">×</button></header>
@@ -182,5 +182,5 @@
   <p id="rank-status" role="status" aria-live="polite"></p>
   <div class="rank-list-head"><div><h3>Лучшие фермы</h3><small>Сумма уровней всех хозяйств</small></div><button id="rank-refresh" type="button" aria-label="Обновить рейтинг">↻</button></div><div id="rank-list" class="rank-list" aria-live="polite"><p class="rank-empty">Загружаем рейтинг…</p></div>
  </div>
-</dialog><script type="module" src="./app.mjs?v=244"></script>
+</dialog><script type="module" src="./app.mjs?v=245"></script>
 </body></html>
