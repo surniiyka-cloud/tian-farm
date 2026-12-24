@@ -1,0 +1,6 @@
+Источник: три пользовательских паспорта объектов от 23.12.2026 (коровка, внешний вид и интерьер коровника). В игре используются отдельные спрайты, вырезанные из предоставленных иллюстраций.
+Revision 1.7: visual concept cards supplied by the owner on 2026-12-23:
+feed and water, milking, storage, lab, territory, and decorative objects.
+Passport artwork thumbnails are derived from those provided images. Actual
+interactive equipment geometry is authored in farm-assets.mjs with common
+local dimensions and five city-aware stages. Model viewer is models.html.

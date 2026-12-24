@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {dryTreePosition,outerForest,riverProfile,riverVertices} from '../dist/landscape-layout.mjs';
+import {cities} from '../dist/network.mjs';
+import {readFileSync} from 'node:fs';
+test('trees avoid river water and both bridge decks, additional woodland stays outside farm',()=>{for(const city of cities){if(['volga','north'].includes(city.theme)){for(const z of [-20,-3.4,0,6.6,20]){const r=riverProfile(z,city.index);assert.equal(dryTreePosition(city,r.center,z),false);assert.equal(dryTreePosition(city,r.center+r.halfWidth+.25,z),false);}for(const z of [-3.4,6.6]){const r=riverProfile(z,city.index);assert.equal(dryTreePosition(city,r.center+r.halfWidth+.6,z),false);}}
+ const points=outerForest(city,[],42);assert.equal(points.length,42);for(const [x,z,h] of points){assert.ok(dryTreePosition(city,x,z,h));assert.ok(x<=-8.9||x>=11.1||z<=-8.2||z>=13.2);}assert.deepEqual(points,outerForest(city,[],42));}});
+test('extended terrain and river have no short edge; loader requires actual 3D render and exposes retry',()=>{const v=riverVertices(1);const zs=v.filter((_,i)=>i%3===2);assert.equal(Math.min(...zs),-125);assert.equal(Math.max(...zs),125);const scene=readFileSync(new URL('../dist/farm3d.mjs',import.meta.url),'utf8'),app=readFileSync(new URL('../dist/app.mjs',import.meta.url),'utf8'),html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.match(scene,/PlaneGeometry\(250,250\)/);assert.match(scene,/PerspectiveCamera\(35,1,.1,350\)/);assert.match(scene,/renderer.render\(scene,camera\);if\(!firstFrame\)/);assert.match(app,/onReady:farmSceneReady/);assert.match(html,/id="farm-loading"/);assert.match(html,/id="farm-loading-retry"/);});

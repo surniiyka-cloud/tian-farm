@@ -1,0 +1,3 @@
+project_id = "kmkaeaiqujkllfgmbemp"
+[functions.farm-game]
+verify_jwt = false

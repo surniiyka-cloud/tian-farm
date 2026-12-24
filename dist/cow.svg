@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330">
+<defs>
+ <linearGradient id="cream" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fffeee"/><stop offset=".65" stop-color="#f3ead3"/><stop offset="1" stop-color="#d4c7a6"/></linearGradient>
+ <linearGradient id="face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#eae1c9"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb5a3"/><stop offset="1" stop-color="#e38b80"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#53635c"/><stop offset="1" stop-color="#293f3c"/></linearGradient>
+ <linearGradient id="horn" x2=".4" y2="1"><stop stop-color="#fff7d1"/><stop offset="1" stop-color="#cbb38a"/></linearGradient>
+ <filter id="shade" x="-.2" y="-.2" width="1.5" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#4c5c37" flood-opacity=".15"/></filter>
+</defs>
+<ellipse cx="190" cy="297" rx="130" ry="19" fill="#375f3c" opacity=".17"/>
+<!-- little swishing tail -->
+<path d="M289 153c38 2 47 33 32 61" fill="none" stroke="#e9dfc6" stroke-width="10" stroke-linecap="round"/><path d="M319 207q18 5 7 28-21-2-7-28" fill="url(#dark)"/>
+<!-- back legs and udder -->
+<path d="M209 221v54q1 13 16 13 11-2 12-15l8-51m27-6 6 55q2 13 16 10 10-2 8-16l-3-63" fill="#cfc5aa" stroke="#c5b99d" stroke-width="2"/>
+<path d="M205 275q12 5 32-1l-1 14q-15 9-30 0Zm73-7q13 6 26-2l1 14q-11 9-25 2" fill="url(#dark)"/>
+<ellipse cx="244" cy="235" rx="30" ry="23" fill="#e6a692"/><path d="M233 248v13m19-13v13" stroke="#d78e7e" stroke-width="9" stroke-linecap="round"/>
+<!-- round body -->
+<path d="M131 122c24-39 121-42 158-2 26 29 31 79 9 107-26 34-124 42-160 7-25-24-34-78-7-112" fill="url(#cream)" stroke="#dfd6b9" stroke-width="2"/>
+<path d="M234 102c-20 1-39 19-33 38 8 25 48 15 49 40 1 17 26 22 50 10 4-36-14-78-66-88" fill="url(#dark)"/>
+<path d="M263 112q24 5 32 26" stroke="#65716a" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/>
+<path d="M160 214q7 31 6 63c0 12-25 15-27 3l-10-59m133 6-1 55c0 13-27 17-28 1l-2-47" fill="url(#cream)" stroke="#d5c9ab" stroke-width="2"/>
+<path d="M138 275q12 8 29-1v14q-11 10-27 1Zm95 5q12 6 29-2v13q-13 11-28 2Z" fill="url(#dark)"/>
+<!-- head and ears -->
+<g filter="url(#shade)">
+ <path d="M92 101Q41 71 33 100c-2 20 24 43 54 32m109-34q44-34 61-9c11 19-13 45-47 41" fill="url(#cream)" stroke="#d7cdb1" stroke-width="2"/>
+ <path d="M80 111Q44 90 44 106c7 14 23 22 39 15m125-12q29-23 37-12c-2 13-17 23-32 25" fill="#e9b09b"/>
+ <path d="M97 86Q74 73 83 43q12 29 35 25m60 12q31-13 22-43-12 30-34 29" fill="url(#horn)" stroke="#cabb91" stroke-width="2"/>
+ <path d="M82 124C80 80 114 60 151 64c41-5 70 27 68 67l-5 53c-2 45-124 48-130 1Z" fill="url(#face)" stroke="#ded5b8" stroke-width="2"/>
+ <path d="M87 105c1-21 27-40 49-40 18 2 23 18 12 30-10 12-10 32-25 35-20 4-23 24-37 17" fill="url(#dark)"/>
+ <path d="M131 65q3-24 28-22l-5 11q21-8 29 5l-20 4q10 3 12 14-18-8-27-1Z" fill="#fdf5db"/>
+ <!-- eyebrows and sparkling eyes -->
+ <path d="m104 129 16-3m55-1 15 5" stroke="#53615a" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="114" cy="146" rx="9" ry="13" fill="#263e39"/><ellipse cx="181" cy="146" rx="9" ry="13" fill="#263e39"/>
+ <ellipse cx="111" cy="141" rx="3.5" ry="4.5" fill="white"/><ellipse cx="178" cy="141" rx="3.5" ry="4.5" fill="white"/>
+ <circle cx="117" cy="151" r="2" fill="#91afa0"/><circle cx="184" cy="151" r="2" fill="#91afa0"/>
+ <ellipse cx="95" cy="169" rx="13" ry="7" fill="#eaa99a" opacity=".55"/><ellipse cx="200" cy="169" rx="13" ry="7" fill="#eaa99a" opacity=".55"/>
+ <!-- big velvet nose -->
+ <path d="M92 175c21-15 89-17 111-2 23 15 19 43-2 53-23 10-80 12-106-1-24-12-27-35-3-50" fill="url(#pink)" stroke="#d58e7f" stroke-width="2"/>
+ <path d="M105 179q33-12 68-6" stroke="#ffd1b9" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
+ <ellipse cx="115" cy="196" rx="6" ry="8" fill="#b8756e" transform="rotate(-20 115 196)"/><ellipse cx="181" cy="196" rx="6" ry="8" fill="#b8756e" transform="rotate(20 181 196)"/>
+ <path d="M133 217q15 9 29-1" fill="none" stroke="#b47666" stroke-width="3" stroke-linecap="round"/>
+</g>
+<!-- orange collar and brass bell -->
+<path d="M101 233q39 20 97-2l-1 15q-54 21-94 1Z" fill="#e89936" stroke="#bb7829" stroke-width="2"/>
+<path d="m146 245-2 9" stroke="#f9d66b" stroke-width="5"/><path d="M136 254q11-10 23 0l6 18h-35Z" fill="#f6cc50" stroke="#ba8d31" stroke-width="2"/><ellipse cx="148" cy="273" rx="19" ry="5" fill="#c0902e"/><circle cx="148" cy="276" r="4" fill="#edc552"/><path d="m140 258-3 10" stroke="#ffeb9e" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,5 @@
+Cow model and animations: Quaternius, CC0 1.0, https://poly.pizza/m/26zM1outCr
+Source pack: https://quaternius.com/packs/farmanimal.html
+Modified in game: coat palette, scale, lighting and animation selection.
+Three.js 0.180.0 MIT, see dist/vendor/three/LICENSE and https://github.com/mrdoob/three.js
+Farm buildings, vegetation, environment and gameplay authored for TIAN-Farm.

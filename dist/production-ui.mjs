@@ -1,0 +1,74 @@
+import {investmentProgress} from './upgrade-investments.mjs?v=241';
+import {makeLabSpectator} from './lab-spectator.mjs?v=241';
+import {bindCareHold} from './hold-care.mjs?v=241';
+import {visualStage,cowAppearance,cityIndex} from './farm-rules.mjs?v=241';
+import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=241';
+import {buyEconomic,economyPrice,marketUnitPrices} from './economy.mjs?v=241';
+import {passportImage,cowNames,passportStage,cowPassport} from './passports.mjs?v=241';
+const $=id=>document.getElementById(id);
+export function initProductionUI({getState,action,notify,fmt,icon}){
+ const dialog=$('production-dialog');
+ let current='herd',spectator=null,returnFromShop=false;
+ function show(stage){
+  const s=getState();if(s.economy===2&&((stage==='herd'&&s.levels.cow===0)||(stage==='cooling'&&s.levels.cooler===0)||(stage==='lab'&&s.levels.lab===0))){if(dialog.open)dialog.close();notify(stage==='herd'?'Сначала купи корову':stage==='cooling'?'Сначала купи охладитель':'Лаборатория — дополнительное улучшение.');document.querySelector('[data-tab="upgrades"]').click();return;}
+  current=stage;dialog.dataset.view=stage;dialog.querySelector('.production-head h2').textContent=({herd:'Уход за животными',cooling:'Охлаждение',lab:'Лаборатория'})[stage];
+  dialog.querySelectorAll('[data-production-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.productionTab===stage);b.setAttribute('aria-pressed',String(b.dataset.productionTab===stage));});
+  ['herd','cooling','lab'].forEach(id=>$('production-'+id).hidden=id!==stage);
+  if(!dialog.open)dialog.showModal();
+  if(stage==='lab'){spectator??=makeLabSpectator($('lab-3d-stage'),getState);spectator.start();}else spectator?.stop();
+  dialog.querySelector('.production-content').scrollTop=0;render(getState());
+ }
+ function run(fn,ok,fail){action(()=>{const r=fn(getState());if(r)notify(typeof ok==='function'?ok(r):ok);else if(fail)notify(fail);});}
+ dialog.querySelectorAll('[data-production-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.productionTab)));
+ $('lab-shop').addEventListener('click',()=>{returnFromShop=true;dialog.close();document.querySelector('[data-tab="catalog"]').click();requestAnimationFrame(()=>document.getElementById('product-test')?.scrollIntoView({block:'center',behavior:'smooth'}));});
+ $('lab-upgrade').addEventListener('click',()=>action(()=>{if(!buyEconomic(getState(),'lab'))notify('Недостаточно монет.');}));
+ $('toggle-auto-test').addEventListener('click',()=>action(()=>{const s=getState(),p=ensureProduction(s);if(!setSensorAuto(s,!p.autoTest))return;notify(p.autoTest?'Автоанализ 4Sensor включён':'Автоанализ выключен');}));
+ $('production-close').addEventListener('click',()=>dialog.close());
+ for(const tab of document.querySelectorAll('.bottom-nav .tab'))tab.addEventListener('click',()=>{if(tab.dataset.tab!=='catalog')returnFromShop=false;});
+ const hold=bindCareHold(dialog,{getState,action});dialog.addEventListener('close',()=>{hold.stop();spectator?.stop();});
+ $('milk-cycle').addEventListener('click',()=>run(milkBatch,n=>`Дойка завершена: +${fmt(n)} л сырого молока`,'Проверь корм, воду, вместимость и время до дойки.'));
+ $('cool-start').addEventListener('click',()=>run(startCooling,'Партия отправлена на охлаждение.'));
+ $('lab-start').addEventListener('click',()=>run(startSensorCheck,'Лаборант приступил к проверке.','Нужны охлаждённое молоко и тест 4Sensor.'));
+ $('herd-next').addEventListener('click',()=>show('cooling'));
+ $('cool-next').addEventListener('click',()=>show('lab'));
+ $('lab-next').addEventListener('click',()=>{dialog.close();document.querySelector('[data-tab="farm"]').click();});
+ for(const b of document.querySelectorAll('[data-production-jump]'))b.addEventListener('click',()=>show(b.dataset.productionJump));
+ $('flow-next').addEventListener('click',()=>{const stage=nextStep(getState());if(stage==='sale')$('sell').click();else if(stage==='auto')show('herd');else show(stage);});
+ function render(s){
+  const p=ensureProduction(s),lab=p.lab,stage=nextStep(s);
+  $('flow-raw').textContent=fmt(p.raw);
+  $('flow-cooling').textContent=fmt(p.market?p.cooled:p.cooling+p.cooled);
+  $('flow-lab').textContent=fmt(p.market?s.milk:lab?.litres||0);
+  $('flow-ready').textContent=fmt(s.milk);
+  $('flow-next').textContent=({herd:s.levels.cow===0?'Купить корову':'Уход и дойка',cooling:p.cooling>0?'Охлаждение · '+Math.ceil(p.coolingLeft)+' с':'Охладить партию',lab:'Контроль качества',sale:'Продать молоко',auto:'Молоко копится'})[stage];
+  $('map-tap').textContent=p.milkingLeft>0?Math.ceil(p.milkingLeft)+' с':productionSize(s)+' л';
+  if(!dialog.open)return;
+  $('prod-feed').textContent=Math.ceil(p.feed)+'%';$('feed-fill').style.width=p.feed+'%';
+  $('prod-water').textContent=Math.ceil(p.water)+'%';$('water-fill').style.width=p.water+'%';
+  for(const kind of ['feed','water']){const b=$(kind+'-herd');b.disabled=p[kind]>=100;b.textContent=b.disabled?'Заполнено':'Удерживать';b.style.setProperty('--care-fill',p[kind]+'%');}
+  const cowStage=s.rulesRevision===3?cowAppearance(s.levels.cow,cityIndex(s)):passportStage(s.levels.cow),art=$('herd-cow-art'),path=cowPassport(cowStage);if(art.getAttribute('src')!==path)art.src=path;$('herd-cow-name').textContent=cowNames[cowStage];
+  $('herd-yield').textContent=fmt(productionSize(s))+' л';
+  $('herd-raw').textContent=fmt(p.raw)+' л';
+  $('milk-cycle').disabled=!canMilk(s);
+  const cycle=p.auto?Math.max(5,milkingTime(s)-5):milkingTime(s),percent=Math.max(0,Math.min(100,100*(1-p.milkingLeft/cycle)));$('milk-progress-fill').style.width=percent+'%';$('milk-progress').setAttribute('aria-valuenow',String(Math.round(percent)));$('milk-timer').textContent=p.milkingLeft>0?Math.ceil(p.milkingLeft)+' с':'Готово';$('milk-cycle').textContent=p.milkingLeft>0?'Молоко копится':p.feed<10||p.water<10?'Нужен уход':canMilk(s)?'Собрать молоко':'Танк заполнен';$('herd-auto').textContent=s.levels.care>0?'Автоуход · '+Math.ceil(p.careLeft||0)+' с до пополнения':s.levels.milker>0?'Автодоение · '+cycle+' с':'Ручная дойка · '+cycle+' с';
+  $('cool-raw').textContent=fmt(p.raw)+' л';$('cool-working').textContent=fmt(p.cooling)+' л';$('cool-ready').textContent=fmt(p.cooled)+' л';
+  $('cool-start').disabled=p.raw<=0||p.cooling>0;
+  $('cool-start').textContent=p.cooling>0?'Охлаждение · '+Math.ceil(p.coolingLeft)+' с':'Охладить сырое молоко';
+  $('cool-progress').style.width=p.cooling>0?Math.max(3,Math.min(100,(1-p.coolingLeft/Math.max(1,10-Math.min(7,s.levels.cooler)))*100))+'%':p.cooled>0?'100%':'0%';
+  const automatic=!!p.autoTest&&canAutoLab(s),timing=lab?.left>0,last=p.lastSensorResult,target=sensorBatchTarget(s);
+  $('lab-level').textContent='Лаборатория · ур. '+s.levels.lab;
+  $('lab-duration').textContent=String(labDuration(s)).replace('.',',')+' с';$('lab-capacity').textContent=labCapacity(s)+' л';$('lab-price').textContent=marketUnitPrices(s).certified+' мон./л';
+  const pay=investmentProgress(s,'lab');$('lab-upgrade').innerHTML=(pay.final?'Новый облик':pay.steps>1?'Вложить':'Улучшить')+'<br><b>'+fmt(economyPrice(s,'lab'))+' 🪙</b>';$('lab-upgrade').title=pay.label;$('lab-upgrade').disabled=s.money<economyPrice(s,'lab')||s.levels.lab>=100;
+  const autoButton=$('toggle-auto-test');autoButton.disabled=!canAutoLab(s);autoButton.textContent=automatic?'На паузу':'Включить';autoButton.setAttribute('aria-pressed',String(automatic));autoButton.classList.toggle('enabled',automatic);
+  $('sensor-auto-status').textContent=automatic&&p.tests<1?'На паузе · тесты закончились':automatic?'Проверяет партии от '+fmt(target)+' л при наличии тестов':'На паузе · тесты не расходуются';
+  $('lab-available').textContent=fmt(p.cooled)+' л';$('lab-tests-stock').textContent=fmt(p.tests)+' шт.';$('lab-shop').textContent=p.tests<1?'Купить тесты ↗':'На склад ↗';$('lab-checked-litres').textContent=fmt(s.milk)+' л';
+  $('lab-start').disabled=!!lab||p.cooled<1||p.tests<1;$('lab-start').hidden=!!lab||p.cooled<1||p.tests<1;$('lab-start').textContent='Проверить сейчас';
+  $('lab-challenge').textContent=timing?'Лаборант проверяет '+fmt(lab.litres)+' л':p.tests<1?'Закончились тесты 4Sensor':automatic?'Ожидаем следующую партию':'Проверка на паузе';
+  $('lab-bench-status').textContent=timing?'Один тест 4Sensor · результат автоматически':p.tests<1?'Пополнить запас можно на складе.':automatic?'Начнёт проверку при '+fmt(target)+' л охлаждённого молока.':'Можно включить автоанализ или проверить одну партию.';
+  $('sensor-time').textContent=timing?Math.ceil(lab.left)+' с':'—';
+  const sensorPercent=timing?100*(1-lab.left/Math.max(.7,lab.duration||labDuration(s))):automatic?Math.min(100,p.cooled/target*100):0;$('sensor-progress').style.width=Math.max(0,Math.min(100,sensorPercent))+'%';$('sensor-progress').parentElement.setAttribute('aria-valuenow',String(Math.round(Math.max(0,Math.min(100,sensorPercent)))));
+  $('sensor-result').hidden=!last;$('sensor-result').classList.toggle('blocked',last?.status==='isolated');$('sensor-result-icon').textContent=last?.status==='isolated'?'!':'✓';$('sensor-result-title').textContent=last?.status==='isolated'?'Последняя партия изолирована':'Последняя партия проверена';$('sensor-result-copy').textContent=last?fmt(last.litres)+' л · '+(last.status==='isolated'?'исключены из игровой продажи':'добавлены к проверенному молоку'):'';
+
+ }
+ return{open:show,render,afterSensorPurchase(){if(!returnFromShop)return;returnFromShop=false;document.querySelector('[data-tab="farm"]').click();show('lab');},reset(){returnFromShop=false;spectator?.stop();if(dialog.open)dialog.close();}};
+}

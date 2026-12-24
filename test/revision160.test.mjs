@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,restore} from '../dist/game.mjs';
+import {ensureEconomy,buyEconomic,marketUnitPrices,saleQuote} from '../dist/economy.mjs';
+import {ensureNetwork} from '../dist/network.mjs';
+import {ensureRules} from '../dist/farm-rules.mjs';
+import {ensureProduction,careInterval,advanceProduction,startLab,runLabCheck,labDuration,hasAnalyzer,labCapacity,prepareLabSample,releaseLab,refillTests,ensureSensorEconomy} from '../dist/production.mjs';
+import {shopProducts,bookBonuses} from '../dist/catalog.mjs';
+import {ensureCampaign,buyProduct} from '../dist/campaign.mjs';
+const farm=()=>{const s=fresh();ensureEconomy(s,true);ensureNetwork(s);ensureRules(s);ensureCampaign(s);s.money=100000;s.levels={cow:4,barn:3,milker:2,cooler:1,lab:1,staff:1,care:0,pen:1};return s};
+test('care upgrades shorten replenishment countdown and make multiple timed visits',()=>{let s=farm(),p=ensureProduction(s);p.feed=12;p.water=12;assert.ok(buyEconomic(s,'care'));const interval=careInterval(s);advanceProduction(s,1);assert.equal(p.careEvents,1);assert.ok(p.feed>=90);assert.ok(p.careLeft>0);p.feed=20;p.water=20;advanceProduction(s,1);assert.equal(p.careEvents,1);for(let i=0;i<4;i++)assert.ok(buyEconomic(s,'care'));assert.ok(careInterval(s)<interval);advanceProduction(s,interval);assert.ok(p.careEvents>=2);let r=restore(JSON.stringify(s),s.last).state;assert.ok(r.production.careEvents>=2);});
+test('curated stock uses photos, different effects and different costs',()=>{assert.equal(new Set(shopProducts.map(x=>x.effect)).size,shopProducts.length);assert.equal(new Set(shopProducts.map(x=>x.cost)).size,shopProducts.length);assert.ok(shopProducts.every(x=>x.photo||x.image));assert.ok(shopProducts.length>=25&&shopProducts.length<40);const s=farm();s.levels.cow=10;assert.ok(buyProduct(s,'scan'));assert.equal(bookBonuses(s).batch,60);assert.equal(labCapacity(s),120);});
+test('laboratory needs a stock of 4Sensor tests, not either analyzer; levels affect duration and price',()=>{const s=farm(),p=ensureProduction(s);p.tests=0;p.cooled=20;assert.equal(startLab(s),false);s.campaign.owned.push('ekomilk');assert.equal(hasAnalyzer(s),true);assert.equal(startLab(s),false);assert.equal(refillTests(s),'paid');assert.ok(startLab(s));assert.equal(runLabCheck(s,'scan'),false);assert.ok(prepareLabSample(s));assert.ok(runLabCheck(s,'test'));const time=p.lab.left,price=marketUnitPrices(s).certified;assert.ok(buyEconomic(s,'lab'));assert.ok(labDuration(s)<time);assert.ok(marketUnitPrices(s).certified>price);advanceProduction(s,time+1);assert.equal(s.milk,0);assert.equal(releaseLab(s),20);assert.ok(s.milk>=20);assert.ok(saleQuote(s).value>0);});

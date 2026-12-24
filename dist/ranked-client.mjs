@@ -1,0 +1,26 @@
+const ENDPOINT='https://kmkaeaiqujkllfgmbemp.supabase.co/functions/v1/farm-game';
+const KEY='sb_publishable_NHmT27wlMxNyYp5Gi734ew_PD-2BYGl'; // public, has no table write permission
+const STORAGE='tian-farm-online-session-v1';
+async function request(body,token){
+ const headers={'Content-Type':'application/json','apikey':KEY};if(token)headers['x-farm-token']=token;
+ const r=await fetch(ENDPOINT,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+ const data=await r.json().catch(()=>({error:'Сервер вернул неизвестный ответ.'}));
+ if(!r.ok&&!data.state)throw Error(data.error||'Не удалось подключиться.');
+ return data;
+}
+export function createRankedClient({onState,onStatus}){
+ let token='';try{token=localStorage.getItem(STORAGE)||'';}catch{}
+ let revision=0,profile=null,ready=false,queue=Promise.resolve(),pending=0;
+ function setToken(v){token=v;try{if(v)localStorage.setItem(STORAGE,v);else localStorage.removeItem(STORAGE);}catch{}}
+ function accept(r){if(!r?.state||!r.profile)return false;profile=r.profile;revision=r.revision;ready=true;onState(r);onStatus?.();return true;}
+ function enqueue(fn){pending++;onStatus?.();const run=queue.then(fn);queue=run.catch(()=>{}).finally(()=>{pending--;onStatus?.();});return run;}
+ const resume=()=>enqueue(async()=>{if(!token)return null;try{const r=await request({op:'resume'},token);accept(r);return r;}catch(e){ready=false;throw e;}});
+ return {get token(){return token;},get active(){return !!token;},get ready(){return ready;},get busy(){return pending>0;},get profile(){return profile;},
+  async register(name){return enqueue(async()=>{const r=await request({op:'register',name});setToken(r.token);accept(r);return r;});},
+  async login(code){return enqueue(async()=>{const r=await request({op:'resume'},code.trim());setToken(code.trim());accept(r);return r;});},
+  resume,
+  submit(commands){return enqueue(async()=>{if(!token||!ready)throw Error('Сначала дождись подключения к рейтингу.');const r=await request({op:'action',revision,commands},token);accept(r);return r;});},
+  leaders:()=>request({op:'leaderboard'}),
+  leave(){setToken('');ready=false;profile=null;revision=0;onStatus?.();}
+ };
+}

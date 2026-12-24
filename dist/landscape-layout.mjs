@@ -1,0 +1,36 @@
+// Continuous natural regional geometry; the river extends beyond every permitted camera view.
+export function riverProfile(z,index=1){return{center:-12.5+Math.sin(z*.105+index*.17)*1.05+Math.cos(z*.051)*.34,halfWidth:1.9+.3*Math.sin(z*.08+index*.11)};}
+export function riverVertices(index=1,extra=0){const out=[];for(let z=-125;z<125;z+=1){const a=riverProfile(z,index),b=riverProfile(z+1,index);const al=a.center-a.halfWidth-extra,ar=a.center+a.halfWidth+extra,bl=b.center-b.halfWidth-extra,br=b.center+b.halfWidth+extra;out.push(al,0,z,bl,0,z+1,ar,0,z,ar,0,z,bl,0,z+1,br,0,z+1);}return out;}
+export const themeForCity=c=>({forest:{winter:['#e8f0f3','#b7cbd3'],rock:0xb1c3c4},volga:{winter:['#e5f1f3','#a9c5d2'],rock:0xa8bec5},ural:{winter:['#dee8eb','#b3babf'],rock:0x9ca8af},siberia:{winter:['#f0f7fc','#b1c8da'],rock:0xb1c7d7},field:{winter:['#f0efea','#c4c6b8'],rock:0xbcb8a9},south:{winter:['#e9ede5','#c1ccbc'],rock:0xb0b9a2},north:{winter:['#dcebf1','#a5bcca'],rock:0xa5bac5},capital:{winter:['#e5e9ec','#c0c9d0'],rock:0xaeb8c1}}[c.theme]);
+
+
+// Forest placement is shared by all city-specific and perimeter trees.
+export function dryTreePosition(city,x,z,height=2.5){
+ if(city.theme==='capital')return Math.abs(z+8.9)>1.35+height*.3+.12;
+ if(!['volga','north'].includes(city.theme))return true;
+ const r=riverProfile(z,city.index),canopy=height*.30+.38;
+ if(Math.abs(x-r.center)<r.halfWidth+canopy)return false;
+ for(const bridge of [-3.4,6.6]){
+  const bank=riverProfile(bridge,city.index);
+  if(Math.abs(z-bridge)<.72+canopy&&Math.abs(x-bank.center)<bank.halfWidth+.80+canopy)return false;
+ }
+ return true;
+}
+export function outerForest(city,existing=[],limit=36){
+ const points=[],occupied=[...existing],seed=(x,z)=>Math.sin(x*12.9898+z*78.233+city.index*19.31)*43758.5453;
+ const jitter=(x,z)=>{const a=seed(x,z);return a-Math.floor(a);};
+ const grids=[];
+ for(let z=-10;z>=-23;z-=2.7)for(let x=-19;x<=21;x+=2.6)grids.push([x,z]);
+ for(let z=-6;z<=17;z+=2.55)for(const x of [-18,-14.5,-11.2,12.5,15.2,18.3,21])grids.push([x,z]);
+ for(let z=14;z<=23;z+=2.7)for(let x=-16;x<=20;x+=2.8)grids.push([x,z]);
+ // Fill the closest boundary first, including the bare riverbank opposite the farm.
+ grids.sort((a,b)=>Math.hypot((a[0]-1)*.86,a[1]-2)-Math.hypot((b[0]-1)*.86,b[1]-2));
+ for(const [gx,gz] of grids){if(points.length>=limit)break;const x=gx+(jitter(gx,gz)-.5)*.8,z=gz+(jitter(gz,gx)-.5)*.8,h=2.25+jitter(gx+2,gz)*1.6;
+  if(x>-8.9&&x<11.1&&z>-8.2&&z<13.2)continue;
+  if(z>6&&Math.abs(x-(-2.7+Math.sin((z-5.9)/.65*.27)*1.35))<1.8)continue;
+  if(!dryTreePosition(city,x,z,h))continue;
+  if(occupied.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.16+.19*(t[2]+h)))continue;
+  const point=[x,z,h];points.push(point);occupied.push(point);
+ }
+ return points;
+}

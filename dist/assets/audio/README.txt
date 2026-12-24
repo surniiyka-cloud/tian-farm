@@ -1,0 +1,2 @@
+ТИАН-Ферма | Meadow Morning (Утро на ферме)
+Original algorithmic instrumental composition, 32 bars, 82 BPM, ~94 seconds; game effects are also synthesized from scratch. No external samples, downloaded music, performers, or commercial recordings are used. Assets were created specifically for this project and are provided for use in it without third-party royalty or attribution requirements. Reproduction source: scripts/compose-audio.py.

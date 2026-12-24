@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {seasonalTheme,cameraLayout} from '../dist/seasons.mjs';
+const date=(m,d)=>new Date(2026,m-1,d,12);
+test('new year decorations activate in December and end after Jan 14',()=>{assert.equal(seasonalTheme(date(12,14)).event,null);assert.equal(seasonalTheme(date(12,23)).event,'new-year');assert.equal(seasonalTheme(date(12,23)).daysToNewYear,9);assert.equal(seasonalTheme(date(1,14)).event,'new-year');assert.equal(seasonalTheme(date(1,15)).event,null);});
+test('season and holiday calendar switches without changing game state',()=>{assert.equal(seasonalTheme(date(3,8)).event,'spring-festival');assert.equal(seasonalTheme(date(5,1)).event,'may-fair');assert.equal(seasonalTheme(date(8,1)).season,'summer');assert.equal(seasonalTheme(date(10,1)).event,'harvest');});
+test('camera centers and zooms early farm independently of developed estate',()=>{const early=cameraLayout({cow:1,barn:0},'map',1.1),full=cameraLayout({cow:1,barn:1},'map',1.1);assert.ok(early.radius<full.radius);assert.ok(early.target[2]>full.target[2]);assert.ok(cameraLayout({cow:1},'close',1.1).radius<early.radius);});
