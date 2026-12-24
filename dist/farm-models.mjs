@@ -20,9 +20,9 @@ function sculpt(profile,axis='z',paint=null,radial=32,steps=42){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(paint)g.setAttribute('color',new T.Float32BufferAttribute(colorsArr,3));g.setIndex(indices);g.computeVertexNormals(); // ensure outward normals, irrespective of axis
  const pos=g.attributes.position,n=g.attributes.normal;const sample=Math.floor(steps/2)*(radial+1);if(axis==='z'?n.getY(sample)<0:n.getZ(sample)<0){for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];g.setIndex(indices);g.computeVertexNormals();}return g;
 }
-const darkCoat=new T.Color(0x44392f),lightCoat=new T.Color(0xece0cf);
+const darkCoat=new T.Color(0x292a2b),lightCoat=new T.Color(0xf4f1eb);
 const darkLeather=mat(0x34362e,.85),greenLeather=mat(0x4b7434,.78),orangeLeather=mat(0xd76b28,.76),creamCloth=mat(0xeee0bf,.9),darkCloth=mat(0x5e6250,.9),oliveCloth=mat(0x597948,.86),trimGreen=mat(0x507e3d,.78),trimOrange=mat(0xe47c30,.78),brass=mat(0xdba94e,.42,.35),buckleMat=mat(0x9c9789,.46,.55);
-const tagGreen=mat(0x89a63c,.65),fur=mat(0xe5d5bd,.84),brownBlack=mat(0x3a2e27,.83),pink=mat(0xe8a08a,.50),lip=mat(0xb97763,.68),nostrilMat=mat(0x713a2e,.63),hoofMat=mat(0x433a32,.82),soleMat=mat(0x342c28,.85),iris=mat(0x785238,.33),pupil=mat(0x211711,.25),eyeRim=mat(0x483328,.69),earInner=mat(0x775548,.87);
+const tagGreen=mat(0x68a62e,.65),fur=mat(0xf1eee8,.84),brownBlack=mat(0x292a2b,.83),pink=mat(0xe8a08a,.50),lip=mat(0xb97763,.68),nostrilMat=mat(0x713a2e,.63),hoofMat=mat(0x433a32,.82),soleMat=mat(0x342c28,.85),iris=mat(0x785238,.33),pupil=mat(0x211711,.25),eyeRim=mat(0x483328,.69),earInner=mat(0x775548,.87);
 function shaped(g,profile,material,axis='y'){return mesh(g,sculpt(profile,axis,null,20,22),material,0,0,0);}
 function curvedTube(g,pts,r,m,steps=20){const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));return mesh(g,new T.TubeGeometry(curve,steps,r,8,false),m,0,0,0);}
 // The approved cow has a long adult dairy silhouette: raised withers, a deep
@@ -45,7 +45,7 @@ function coatMask(x,y,z,variant,head=false){
  if(head){
   // Wide irregular white forehead blaze, charcoal patches around both eyes
   // and cheeks. The muzzle and lower jaw stay pale like the reference.
-  const stripe=.061+.075*T.MathUtils.smoothstep(y,-.05,.26)+.016*Math.sin(y*17+z*13)+.009*Math.sin(z*30-y*25);
+  const stripe=.061+.075*T.MathUtils.smoothstep(y,-.05,.26)+.016*Math.sin(y*17+z*13)+.009*Math.sin(z*30-y*25)+variant*.008*Math.cos(y*11+z*9+variant);
   let dark=T.MathUtils.smoothstep(Math.abs(x),stripe-.008,stripe+.018);
   dark*=T.MathUtils.smoothstep(y,-.26,-.12);
   dark*=1-T.MathUtils.smoothstep(z,.29,.385);
@@ -57,22 +57,22 @@ function coatMask(x,y,z,variant,head=false){
  const side=Math.abs(x);
  const spots=[[.31,1.255,.49,.33,.32,.34],[.32,1.235,-.40,.33,.32,.40],[.18,1.455,-.50,.36,.19,.33],[.27,1.18,.06,.22,.15,.105],[.09,1.39,.69,.22,.20,.16]];
  let v=0;
- for(let k=0;k<spots.length;k++){const [px,py,pz,rx,ry,rz]=spots[k],d=Math.hypot((side-px)/rx,(y-py)/ry,(z-pz)/rz),edge=1+.09*Math.sin(z*16+y*12+k)*Math.cos(y*13-z*8)+.035*Math.sin(z*31-y*29+k);v=Math.max(v,1-T.MathUtils.smoothstep(d,edge-.025,edge+.042));}
+ for(let k=0;k<spots.length;k++){const [px,py,pz,rx,ry,rz]=spots[k],shift=variant*.038*Math.sin(k*2.7+variant+(x<0?2:0)),d=Math.hypot((side-px)/rx,(y-py+shift*.55)/ry,(z-pz+shift)/rz),edge=1+.09*Math.sin(z*16+y*12+k)*Math.cos(y*13-z*8)+.035*Math.sin(z*31-y*29+k);v=Math.max(v,1-T.MathUtils.smoothstep(d,edge-.025,edge+.042));}
  return v;
 }
 function coatColor(x,y,z,variant,head=false){return lightCoat.clone().lerp(darkCoat,coatMask(x,y,z,variant,head));}
 const earGeo=sculpt([[-.10,0,.020,.008],[-.045,0,.075,.057],[.045,.007,.10,.079],[.145,.017,.087,.063],[.22,.031,.004,.006]],'z',null,24,24);
 const cowGeos=new Map(),cowMaterials=new Map();
-function cowSurface(variant,head){const key=String(head);if(!cowGeos.has(key)){const g=sculpt(head?headProfiles:bodyProfiles,'z',(x,y,z)=>coatColor(x,y,z,0,head),head?36:48,head?38:58);cowGeos.set(key,g);}return cowGeos.get(key);}
+function cowSurface(variant,head){variant=Math.abs(variant)%3;const key=variant+':'+head;if(!cowGeos.has(key)){const g=sculpt(head?headProfiles:bodyProfiles,'z',(x,y,z)=>coatColor(x,y,z,variant,head),head?36:48,head?38:58);cowGeos.set(key,g);}return cowGeos.get(key);}
 function cowMaterial(variant,head){
- if(typeof document==='undefined')return coat;const key=String(head);if(cowMaterials.has(key))return cowMaterials.get(key);
- const {curve,heights}=head?headCurve:bodyCurve,canvas=document.createElement('canvas'),W=768,H=head?512:768;canvas.width=W;canvas.height=H;
+ if(typeof document==='undefined')return coat;variant=Math.abs(variant)%3;const key=variant+':'+head;if(cowMaterials.has(key))return cowMaterials.get(key);
+ const {curve,heights}=head?headCurve:bodyCurve,canvas=document.createElement('canvas'),W=variant?384:768,H=variant?384:head?512:768;canvas.width=W;canvas.height=H;
  const ctx=canvas.getContext('2d'),im=ctx.createImageData(W,H),sin=[],cos=[];for(let i=0;i<W;i++){const a=i/(W-1)*Math.PI*2;sin.push(Math.sin(a));cos.push(Math.cos(a));}
  for(let j=0;j<H;j++){const t=1-j/(H-1),{x:z,y:cy,z:w}=curve.getPoint(t),h=Math.max(.002,heights.getPoint(t).y);for(let i=0;i<W;i++){
-  const x=sin[i]*Math.max(w,.002),y=cy+cos[i]*h,v=coatMask(x,y,z,0,head),u=(i+Math.floor(j*.33))%furTileSize,vr=j%furTileSize,k=(j*W+i)*4,f=vr*furTileSize+u,grain=(darkFur[f]*v+lightFur[f]*(1-v))*1.65;
+  const x=sin[i]*Math.max(w,.002),y=cy+cos[i]*h,v=coatMask(x,y,z,variant,head),u=(i+Math.floor(j*.33))%furTileSize,vr=j%furTileSize,k=(j*W+i)*4,f=vr*furTileSize+u,grain=(darkFur[f]*v+lightFur[f]*(1-v))*1.65;
   // Source-derived high-frequency hair detail with fine, coherent strands.
   const hair=Math.sin(i*2.7+j*.17)*1.0+Math.cos(i*1.14+j*.26)*.65+grain;
-  im.data[k]=236*(1-v)+68*v+hair;im.data[k+1]=222*(1-v)+57*v+hair;im.data[k+2]=204*(1-v)+49*v+hair;im.data[k+3]=255;
+  im.data[k]=244*(1-v)+41*v+hair;im.data[k+1]=241*(1-v)+42*v+hair;im.data[k+2]=235*(1-v)+43*v+hair;im.data[k+3]=255;
  }}
  ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.anisotropy=4;const material=new T.MeshStandardMaterial({color:0xffffff,map,roughness:.85});cowMaterials.set(key,material);return material;
 }
@@ -84,12 +84,12 @@ function roundedBox(parent,material,x,y,z,w,h,d,r=.02){
 }
 let logoMat=null;function logoMaterial(){if(typeof document==='undefined')return null;if(!logoMat){const map=new T.TextureLoader().load('./brand/pegasus.svg');map.colorSpace=T.SRGBColorSpace;logoMat=new T.MeshBasicMaterial({map,transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});}return logoMat;}
 function placeLogo(parent,x,y,z,w,h,yaw=0){const m=logoMaterial();if(!m)return;const q=mesh(parent,new T.PlaneGeometry(w,h),m,x,y,z);q.rotation.y=yaw;q.castShadow=false;return q;}
-function collarPoint(a,width=0){return [Math.sin(a)*.255,1.285+Math.cos(a)*.265+width*.62,.711-Math.cos(a)*.198+width*.78];}
+function collarPoint(a,width=0){const t=.80-.045*Math.cos(a)+width*.43;return bodyPoint(t,a,.035);}
 function bandMesh(g,width,m,offset=0){const p=[],uv=[],idx=[],N=52;for(let j=0;j<=N;j++){const a=j/N*Math.PI*2;for(const w of [-width/2,width/2]){const v=collarPoint(a,w+offset);p.push(...v);uv.push(j/N,w/width+.5);}if(j<N){const n=j*2;idx.push(n,n+2,n+1,n+1,n+2,n+3);}}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();const mat=m.clone();mat.side=T.DoubleSide;return mesh(g,geo,mat,0,0,0);}
 function collarEdge(g,offset,m){const pts=Array.from({length:53},(_,i)=>collarPoint(i/52*Math.PI*2,offset));return curvedTube(g,pts,.009,m,52);}
 function collar(g,material,width=.11,piping=null){bandMesh(g,width,material);if(piping){collarEdge(g,-width*.48,piping);collarEdge(g,width*.48,piping);}}
 function buckle(g,x=0,y=1.005,z=.928){const b=grp(g,x,y,z);for(const q of [-1,1]){roundedBox(b,buckleMat,q*.047,0,0,.014,.078,.015,.006);roundedBox(b,buckleMat,0,q*.036,0,.101,.014,.015,.006);}roundedBox(b,buckleMat,.007,0,.009,.009,.066,.015,.004);return b;}
-function tag(g,x,y,z,side=1){const group=grp(g,x,y,z);group.rotation.y=side*.16;const loop=mesh(group,new T.TorusGeometry(.021,.008,8,16),tagGreen,0,.035,0);roundedBox(group,tagGreen,0,-.013,0,.083,.093,.027,.012);return group;}
+function tag(g,x,y,z,side=1){const group=grp(g,x,y,z);group.rotation.y=side*.40;mesh(group,new T.TorusGeometry(.026,.010,8,20),tagGreen,0,.045,0);roundedBox(group,tagGreen,0,-.027,0,.134,.153,.036,.018);for(const q of [-1,1])roundedBox(group,creamCloth,0,-.018,q*.020,.060,.014,.006,.003);return group;}
 function sensor(g,x,y,z,material=greenLeather,side=0){const a=grp(g,x,y,z);a.rotation.y=side;roundedBox(a,brownBlack,0,0,-.005,.177,.104,.047,.021);roundedBox(a,material,0,0,.022,.151,.083,.037,.018);roundedBox(a,material===creamCloth?trimOrange:creamCloth,0,.003,.045,.080,.016,.009,.006);return a;}
 function hangTag(g,x,y,z,material,branded=false){const a=grp(g,x,y,z);mesh(a,new T.TorusGeometry(.025,.013,8,18),trimOrange,0,.081,0);roundedBox(a,material,0,0,0,.157,.137,.033,.019);if(branded)placeLogo(a,0,0,.020,.112,.064);return a;}
 function medal(g,x,y,z,side=0){const a=grp(g,x,y,z);a.rotation.y=side;const c=mesh(a,new T.CylinderGeometry(.062,.062,.025,32),brass,0,0,0);c.rotation.x=Math.PI/2;mesh(a,new T.TorusGeometry(.049,.005,8,32),buckleMat,0,0,.015);placeLogo(a,0,0,.017,.075,.044);return a;}
@@ -113,7 +113,7 @@ function bib(g,material=creamCloth,trim=trimGreen){
 export const cowAccessoryNames=['Без аксессуаров','Зелёная ушная бирка','Две ушные бирки','Зелёный ошейник','Зелёно-оранжевый ошейник','Оранжевый ошейник','Широкий оранжевый ремень','Тёмный ремень и зелёный датчик','Светлый датчик','Фирменная подвеска','Тёмно-зелёный ремень','Боковой светлый датчик','Усиленный ремень и зелёная метка','Кремовый фирменный нагрудник','Фирменная накидка','Зелёная сбруя с датчиком','Графитовый ремень и оранжевая метка','Кремовая накидка с пегасом','Медаль на нагруднике','Финальная накидка и медаль'];
 function accessories(body,head,stage){
  const g=grp(body);g.userData.cowAccessories=stage;g.userData.accessoryName=cowAccessoryNames[stage];
- if(stage>=1)tag(head,.352,.075,.015,1);if(stage===2||stage===6)tag(head,-.352,.075,.015,-1);
+ if(stage>=1)tag(head,.361,.078,.050,1);if(stage===2||stage===6)tag(head,-.361,.078,.050,-1);
  if(stage===3){collar(g,greenLeather,.105);buckle(g);}
  else if(stage===4){collar(g,greenLeather,.128);bandMesh(g,.035,orangeLeather,.010);buckle(g);}
  else if(stage===5||stage===6){collar(g,orangeLeather,stage===6?.145:.11);buckle(g);if(stage===6){for(let i=0;i<5;i++){const a=Math.PI-.18-i*.14,pt=collarPoint(a,.03);ball(g,brownBlack,pt[0],pt[1],pt[2]+.01,.010,.010,.009,true);}}}

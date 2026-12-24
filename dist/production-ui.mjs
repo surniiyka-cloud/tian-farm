@@ -1,6 +1,6 @@
 import {labGuideSteps} from './lab-guide.mjs?v=248';
 import {investmentProgress} from './upgrade-investments.mjs?v=2414';
-import {makeLabSpectator} from './lab-spectator.mjs?v=241';
+import {makeLabSpectator} from './lab-spectator.mjs?v=2417';
 import {bindCareHold} from './hold-care.mjs?v=2415';
 import {visualStage,cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=241';
 import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,coolingTime,autoCoolingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2415';

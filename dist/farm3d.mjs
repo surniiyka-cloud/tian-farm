@@ -18,7 +18,7 @@ import {makeCityInterior} from './inside-city.mjs?v=241';
 import {makeCityBarn} from './barn-city.mjs?v=249';
 import {gatePositions,milkChoreography} from './milk-choreography.mjs?v=241';
 import {staffMembers} from './staff-city.mjs?v=241';
-import {makeCalf,animateCalf,makeWorker,animateWorker,walkWorker} from './farm-models.mjs?v=241';
+import {makeCalf,animateCalf,makeWorker,animateWorker,walkWorker} from './farm-models.mjs?v=2417';
 import {ensurePlay,crops} from './farm-play.mjs?v=241';
 import * as T from './vendor/three/three.module.min.mjs';
 import {SoftwareRenderer} from './software3d.mjs?v=2411';
@@ -517,7 +517,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    careJob={i:0,t:0,hold:0,way:[{p:hay,carry:'feed',fill:'feed'},{p:point(hay.x,.35)},{p:point(drink.x,.35),carry:'water'},{p:drink,carry:'water'},{p:drink,carry:'water',fill:'water'},{p:point(drink.x,.35)},{p:home}]};
    selected=[feed,careWorker.root];
  }else{selected=stage>=2&&waterMachine?[feed,water]:[feed];if(!machineCycle)startMachineCycle();}
-}else {const key=id==='cooler'?'storage':id;selected=buildings.children.filter(o=>o.userData.asset===key);if(id==='territory'){selected=selected.map(o=>o.userData.garden||o);if(!selected.length)selected=[pen,buildings];}}if(!selected.length)return false;const b=new T.Box3();for(const obj of selected)b.expandByObject(obj);if(b.isEmpty())return false;const center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());const ratio=Math.max(.31,host.clientWidth/Math.max(1,host.clientHeight));const horizontal=Math.abs(Math.cos(.36))*size.x+Math.abs(Math.sin(.36))*size.z;const radius=Math.max(5.1,horizontal/(2*Math.tan(35*Math.PI/360)*ratio*.78),size.y/(2*Math.tan(35*Math.PI/360)*.55),size.z*1.35);cinematic={target:center,radius,wide:id==='development',until:performance.now()+duration,track:['cow','staff','festival','contract'].includes(id)?selected:null};return true;}
+}else {const key=id==='cooler'?'storage':id;selected=buildings.children.filter(o=>o.userData.asset===key);if(id==='territory'){selected=selected.map(o=>o.userData.garden||o);if(!selected.length)selected=[pen,buildings];}}if(!selected.length)return false;const b=new T.Box3();for(const obj of selected)b.expandByObject(obj);if(b.isEmpty())return false;const center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());const ratio=Math.max(.31,host.clientWidth/Math.max(1,host.clientHeight));const horizontal=Math.abs(Math.cos(.36))*size.x+Math.abs(Math.sin(.36))*size.z;const radius=Math.max(id==='cow'?3.45:5.1,horizontal/(2*Math.tan(35*Math.PI/360)*ratio*.78),size.y/(2*Math.tan(35*Math.PI/360)*.55),size.z*1.35);cinematic={target:center,radius,wide:id==='development',until:performance.now()+duration,track:['cow','staff','festival','contract'].includes(id)?selected:null};return true;}
  function cancelReveal(){cinematic=null;}
  function frame(now){
    if(renderFailed)return;requestAnimationFrame(frame);const dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;
