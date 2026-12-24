@@ -1,3 +1,5 @@
+import {festival} from "./special-orders.mjs";
+import {communityGoalStatus,awardCommunityBadge} from "./community-goal.mjs";
 import { freshRanked, applyRankedCommands, rankProgress } from "./ranked-engine.mjs";
 const url=Deno.env.get("SUPABASE_URL")!;
 const role=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -10,6 +12,7 @@ async function rest(path:string,options:RequestInit={}){
  if(!response.ok){if(response.status===409)throw new HttpError(409,"Это имя уже занято.");console.error("farm database",response.status,json?.code||"unknown");throw new HttpError(503,"Сервер временно недоступен.");}
  return json;
 }
+async function sharedTotal(now:number){const event=festival(now);if(!event)return null;try{const n=await rest('rpc/farm_community_goal',{method:'POST',body:JSON.stringify({p_event_key:event.key})});return Number.isSafeInteger(n)&&n>=0?n:null;}catch{return null;}}
 const encode=encodeURIComponent;
 const hash=async (v:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))).map(x=>x.toString(16).padStart(2,"0")).join("");
 function secret(){return Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -52,17 +55,18 @@ Deno.serve(async(req)=>{
    const rows=await rest("farm_players",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({display_name:name,name_key:nameKey,token_hash:await hash(token),state})});
    return reply({...responseState(rows[0]),token},201);
   }
-  if(!["resume","action"].includes(body.op))throw new HttpError(400,"Неизвестная операция.");
+  if(!["resume","action","community","communityClaim"].includes(body.op))throw new HttpError(400,"Неизвестная операция.");
   const player=await authenticate(req,body),now=Date.now();
+  if(body.op==='community')return reply({community:communityGoalStatus(player.state,await sharedTotal(now),now)});
   // Optimistic concurrency: the same revision cannot spend or earn twice.
-  if(body.op==="action"&&Number(body.revision)!==Number(player.revision))return reply({...responseState(player),conflict:true},409);
+  if((body.op==="action"||body.op==="communityClaim")&&Number(body.revision)!==Number(player.revision))return reply({...responseState(player),conflict:true},409);
   const commands=body.op==="action"?body.commands:[];
   if(!Array.isArray(commands)||commands.length>80)throw new HttpError(400,"Недопустимый список действий.");
-  if(commands.length&&player.last_action_at&&now-Date.parse(player.last_action_at)<125)return reply({...responseState(player),rateLimited:true},429);
-  const result=applyRankedCommands(player.state,commands,now),progress=rankProgress(result.state);
-  const patch={state:result.state,revision:Number(player.revision)+1,score:progress.score,cities:progress.cities,xp:progress.xp,total_orders:progress.orders,updated_at:new Date(now).toISOString(),...(commands.length?{last_action_at:new Date(now).toISOString()}:{})};
+  if((commands.length||body.op==="communityClaim")&&player.last_action_at&&now-Date.parse(player.last_action_at)<125)return reply({...responseState(player),rateLimited:true},429);
+  const result=applyRankedCommands(player.state,commands,now);let community=null;if(body.op==='communityClaim'){const total=await sharedTotal(now);const awarded=awardCommunityBadge(result.state,total,now);result.results.push(awarded);community=communityGoalStatus(result.state,total,now);}const progress=rankProgress(result.state);
+  const patch={state:result.state,revision:Number(player.revision)+1,score:progress.score,cities:progress.cities,xp:progress.xp,total_orders:progress.orders,updated_at:new Date(now).toISOString(),...((commands.length||body.op==='communityClaim')?{last_action_at:new Date(now).toISOString()}:{})};
   const rows=await rest("farm_players?id=eq."+encode(player.id)+"&revision=eq."+encode(String(player.revision)),{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(patch)});
   if(!rows.length){const latest=await authenticate(req,body);return reply({...responseState(latest),conflict:true},409);}
-  return reply(responseState(rows[0],result.results));
+  return reply({...responseState(rows[0],result.results),...(community?{community}:{})});
  }catch(e){if(e instanceof HttpError)return reply({error:e.message},e.status);console.error("farm handler",e instanceof Error?e.message:"unknown");return reply({error:e instanceof SyntaxError?"Некорректный запрос":"Не удалось выполнить действие."},e instanceof SyntaxError?400:503);}
 });

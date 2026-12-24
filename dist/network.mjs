@@ -1,9 +1,10 @@
+import {managementTankCapacity} from './farm-management.mjs?v=2419';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {cityFactor,penLevelFor} from './farm-rules.mjs?v=241';
 import {cleanPlay} from './farm-play.mjs?v=241';
-import {ensureProduction,cleanProduction} from './production.mjs?v=2418';
+import {ensureProduction,cleanProduction} from './production.mjs?v=2419';
 import {cleanCityClaims} from './city-achievements.mjs?v=241';
-import {cleanBoard} from './order-board.mjs?v=2418';
+import {cleanBoard} from './order-board.mjs?v=2419';
 // Cities reflect the company's published regional contacts. Themes are fictional
 // game environments inspired by the regions, not representations of real offices.
 export const cities=[
@@ -52,7 +53,7 @@ export function cleanNetwork(raw,s){
   n.orders[id]=Math.floor(nonnegative(raw?.orders?.[id]));n.revenue[id]=Math.floor(nonnegative(raw?.revenue?.[id],1e12));n.baselines[id]=Math.floor(nonnegative(raw?.baselines?.[id],400));
   if(id===n.active)continue;
   const f=raw?.farms?.[id];if(!f)continue;
-  const levels=levelSet(f.levels),milk=nonnegative(f.milk,100+150*levels.cooler),mock={levels,milk};
+  const levels=levelSet(f.levels),mock={levels,rulesRevision:s.rulesRevision,management:s.management,network:{active:id},milk:0};const milk=mock.milk=nonnegative(f.milk,managementTankCapacity(mock));
   n.farms[id]={levels,milk,production:cleanProduction(f.production,mock)};
  }
  return n;

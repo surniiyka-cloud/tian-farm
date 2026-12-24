@@ -1,16 +1,18 @@
+import {makeMilkTruck,rollMilkTruck} from './milk-truck.mjs?v=2419';
+import {activeDispatch} from './dispatch-game.mjs?v=2419';
 import {herdProfile} from './herd-profiles.mjs?v=2418';
 import {villageClearance,developmentPlan,developmentClearance,wildlifePaths} from './world-development.mjs?v=2414';
-import {makeVillage,makeDevelopment,makeWildlife,disposeDecor} from './world-decor.mjs?v=2414';
+import {makeVillage,makeDevelopment,makeWildlife,disposeDecor} from './world-decor.mjs?v=2419';
 import {investmentPlan} from './upgrade-investments.mjs?v=2414';
 import {createCanvasResizer,createRenderBudget} from './display-quality.mjs?v=241';
 import {landscapingView,landscapingPlan} from './landscape-upgrades.mjs?v=2412';
 import {makeClientCar,rollClientCar} from './client-car.mjs?v=241';
-import {contractOrder} from './special-orders.mjs?v=2418';
+import {contractOrder} from './special-orders.mjs?v=2419';
 import {tutorialAllowsTab} from './tutorial-core.mjs?v=2415';
-import {expertVisit} from './expert.mjs?v=2418';
+import {expertVisit} from './expert.mjs?v=2419';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 import {makeFestivalSleigh,animateFestivalSleigh} from './festival-model.mjs?v=241';
-import {festivalOrder} from './special-orders.mjs?v=2418';
+import {festivalOrder} from './special-orders.mjs?v=2419';
 import {riverProfile,riverVertices,themeForCity,dryTreePosition,outerForest,perimeterForest} from './landscape-layout.mjs?v=245';
 import {penBounds,cowSpawnPoints,cityIndex,visualStage,cowAppearance,barnAppearance,workerRoute,equipmentStage,objectStage,farmPlan,penAppearance,staffAppearance,careAppearance,milkerFacing,milkerPoint,milkerWorkPoints} from './farm-rules.mjs?v=241';
 import {calfFootprint,calfOverlap,insidePen,chooseStep,chooseLedStep,findPenRoute,spawnPoints,canOccupy} from './farm-collision.mjs?v=241';
@@ -24,11 +26,11 @@ import {ensurePlay,crops} from './farm-play.mjs?v=241';
 import * as T from './vendor/three/three.module.min.mjs';
 import {SoftwareRenderer} from './software3d.mjs?v=2411';
 import {passportStage} from './passports.mjs?v=241';
-import {activeCity} from './network.mjs?v=2418';
+import {activeCity} from './network.mjs?v=2419';
 import {seasonalTheme,cameraLayout,fitFarmCamera,defaultFarmZoom,clampFarmView} from './seasons.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2418';
-import {needsManualCheck} from './production.mjs?v=2418';
-import {ensureProduction,storedMilk,canMilk} from './production.mjs?v=2418';
+import {saleQuote} from './economy.mjs?v=2419';
+import {needsManualCheck} from './production.mjs?v=2419';
+import {ensureProduction,storedMilk,canMilk} from './production.mjs?v=2419';
 const $=id=>document.getElementById(id);
 const clamp=T.MathUtils.clamp;
 const lerp=T.MathUtils.lerp;
@@ -74,7 +76,7 @@ function tree(p,x,z,scale=1){
  return g;
 }
 export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onError}){
- const host=$('farm3d-host');if(!host)throw Error('Farm scene unavailable');let firstFrame=false,renderFailed=false;function renderFrame(scene,camera){try{renderer.render(scene,camera);if(!firstFrame){firstFrame=true;onReady?.();}return true;}catch(err){renderFailed=true;onError?.(err);return false;}}
+ const host=$('farm3d-host');if(!host)throw Error('Farm scene unavailable');let firstFrame=false,renderFailed=false,pendingPhoto=null;function renderFrame(scene,camera){try{renderer.render(scene,camera);if(pendingPhoto){const cb=pendingPhoto;pendingPhoto=null;try{const c=document.createElement('canvas'),source=renderer.domElement;c.width=Math.min(480,source.width);c.height=Math.round(source.height*c.width/source.width);c.getContext('2d').drawImage(source,0,0,c.width,c.height);cb(c.toDataURL('image/webp',.68));}catch{cb(null);}}if(!firstFrame){firstFrame=true;onReady?.();}return true;}catch(err){renderFailed=true;onError?.(err);return false;}}
  let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{renderer=new SoftwareRenderer();}
  host.dataset.renderer=renderer.software?'software-3d':'webgl';const resizeCanvas=createCanvasResizer(renderer,host),budget=createRenderBudget();renderer.shadowMap.enabled=!renderer.software;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
  renderer.outputColorSpace=T.SRGBColorSpace;host.prepend(renderer.domElement);renderer.domElement.setAttribute('aria-label','Интерактивная 3D-ферма');
@@ -139,7 +141,10 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function rebuildPen(s){const city=cityIndex(s),next=penBounds(s.levels.pen,city),fs=objectStage('feeder',s.levels.feeder,city),ws=objectStage('drinker',s.levels.drinker,city),ps=penAppearance(s.levels.pen,city),cs=careAppearance(s.levels.care,city),key=JSON.stringify([next,fs,ws,ps,cs,seasonalTheme().season]);if(key===penSig)return;penSig=key;bounds=next;clearObject(pen);clearObject(feed);clearObject(water);
   const F=(x,z,X,Z)=>makeFence(pen,x,z,X,Z,ps);F(bounds.left,bounds.back,0,bounds.back);F(2.30,bounds.back,bounds.right,bounds.back);penGate=makePenGate(pen,bounds.back,ps);setPenGate(penGate,gateOpen);F(bounds.right,bounds.back,bounds.right,bounds.front);F(bounds.right,bounds.front,bounds.left,bounds.front);F(bounds.left,bounds.front,bounds.left,bounds.back);makePenShelter(pen,ps,bounds,seasonalTheme().season==='winter');
   feedModel=makeTrough(feed,fs,false,cs>=1);waterModel=makeTrough(water,ws,true);feedMachine=makeCareModule(feed,cs,false,feedModel);waterMachine=makeCareModule(water,cs,true,waterModel);setTroughFill(feedModel,fillVisual.feed);setTroughFill(waterModel,fillVisual.water);feed.position.set(bounds.left+.89,0,bounds.back+.35);water.position.set(bounds.right-.89,0,bounds.back+.35);penSurface.position.set((bounds.left+bounds.right)/2,.006,(bounds.back+bounds.front)/2);penSurface.scale.set(bounds.width/6.65,1,bounds.depth/5.25);}
- const landscape=group(scene),festive=group(scene),festivalVisitor=group(scene),giftCollection=group(scene);const clientParking=group(scene);let clientCar=null,clientKey='',clientMode='hidden',clientCity='';
+ const landscape=group(scene),festive=group(scene),festivalVisitor=group(scene),giftCollection=group(scene);const clientParking=group(scene);let truck=null,truckRoute=null,truckLastX=null,truckCity='';const truckRoad=group(scene);truckRoad.visible=false;
+ function updateTruck(s){const c=s.network?.active||'kirov',p=activeDispatch(s);if(c!==truckCity){truckLastX=null;truckCity=c;truckRoute=null;}truckRoute=p;if(!p){if(truck)truck.root.visible=false;truckRoad.visible=false;return;}if(!truck){truck=makeMilkTruck(scene);truck.root.scale.setScalar(.68);truck.root.rotation.y=Math.PI/2;softShadow(truck.root,0,0,.8,1.9);}const z=bounds.front+3.45;if(truckRoad.children.length===0||Math.abs(truckRoad.position.z-z)>.01){clearObject(truckRoad);truckRoad.position.z=z;box(truckRoad,15,.02,1.6,matt(themeDate.season==='winter'?0xbcc9c8:0xbda991),0,.02,0);for(let i=-6;i<=6;i++)box(truckRoad,.5,.006,.04,paint.trim,i,.04,0);}truck.root.position.z=z;truckRoad.visible=true;frameTruck();}
+ function frameTruck(){if(!truck||!truckRoute)return;const now=Date.now(),a=(now-truckRoute.departure)/1000,b=(truckRoute.arrival-now)/1000;let x=null;if(a<5)x=Math.max(0,a)*1.5;else if(b<5)x=-Math.max(0,b)*1.5;truck.root.visible=x!==null;if(x===null){truckLastX=null;return;}truck.root.position.x=x;if(truckLastX!==null&&Math.abs(x-truckLastX)<2)rollMilkTruck(truck,x-truckLastX);truckLastX=x;}
+ let clientCar=null,clientKey='',clientMode='hidden',clientCity='';
  let specialist=null,specialistKey='',specialistWalk=0,giftCollectionKey='',visitor=null,visitorKey='',visitorMode='hidden',visitorTime=0;
  function updateClient(s){
   const city=s.network?.active||'kirov';if(city!==clientCity){clientCity=city;clientKey='';clientMode='hidden';if(clientCar)clientCar.root.visible=false;clientParking.visible=false;}
@@ -387,7 +392,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  }
  function update(s){
    const city=activeCity(s);const today=seasonalTheme();rebuildPen(s);updatePlay(s);themeDate=today;const seasonKey=city.id+':'+today.key;if(regionKey!==seasonKey){regionKey=seasonKey;regionScene(city);sig='';frameKey='';fixedFrame=null;frameTarget=null;frameRadius=null;manualView=null;cinematic=null;gateOpen=0;setPenGate(penGate,0);machineCycle=null;machineAgain=false;for(const w of assistants)scene.remove(w.root);assistants=[];fillPending={feed:false,water:false};fillVisual={feed:ensureProduction(s).feed,water:ensureProduction(s).water};if(worker){scene.remove(worker.root);worker=null;}if(careWorker){scene.remove(careWorker.root);careWorker=null;}careJob=null;careAgain=false;ship=null;workerQueue=[];previousTaps=null;previousCare=null;shipQueued=null;}else if($('season-badge'))$('season-badge').textContent=(today.event==='new-year'?'❄  ':today.event?'✿  ':'')+today.title;
-   updateVisitor(s,city);updateClient(s);updateSpecialist(s,city);const key=city.id+':'+Object.values(s.levels).join(':')+':territory-paid:'+landscapeDevelopment(s).paid+':honor:'+!!s.life?.cities?.[city.id]?.mastered;if(sig!==key){
+   updateVisitor(s,city);updateClient(s);updateTruck(s);updateSpecialist(s,city);const key=city.id+':'+Object.values(s.levels).join(':')+':territory-paid:'+landscapeDevelopment(s).paid+':honor:'+!!s.life?.cities?.[city.id]?.mastered;if(sig!==key){
     sig=key;while(buildings.children.length){const o=buildings.children[0];buildings.remove(o);o.traverse(v=>{if(v.geometry)v.geometry.dispose();});}
     targets.splice(2);
     const l=s.levels,old=s.economy!==2;pen.visible=old||l.cow>0;feed.visible=water.visible=pen.visible;roads.visible=old||l.barn>0;milkPath.visible=old||l.milker>0;coolPath.visible=old||l.cooler>0;labPath.visible=old||l.lab>0;const end=l.lab?farmPlan.lab.x+.56:l.cooler?farmPlan.cooler.x+.56:l.milker?1.15:1.15;lane.position.x=(end+farmPlan.barn.x-.56)/2;lane.scale.x=(end-farmPlan.barn.x+.56)/13.1;
@@ -507,7 +512,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  renderer.domElement.addEventListener('wheel',e=>{if(sceneMode==='inside')return;e.preventDefault();zoomView(Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.0025));},{passive:false});
  renderer.domElement.addEventListener('pointerdown',e=>{if(sceneMode==='inside'||cinematic)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});renderer.domElement.setPointerCapture(e.pointerId);if(pointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};pinch=null;}else if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={distance:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(drag)drag.moved=true;}});
  renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2&&pinch){const [a,b]=[...pointers.values()],d=Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)),x=(a.x+b.x)/2,y=(a.y+b.y)/2;panView(x-pinch.x,y-pinch.y);zoomView(pinch.distance/d);pinch={distance:d,x,y};return;}if(drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;if(drag.moved)panView(e.clientX-old.x,e.clientY-old.y);}});
- function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size){pinch=null;if(drag)drag.moved=true;return;}const was=drag;drag=null;pinch=null;if(cancel||!was||was.moved||sceneMode==='inside'||cinematic)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(pointer,camera);const objects=[...targets.filter(o=>o.visible),...(festivalVisitor.visible?[festivalVisitor]:[]),...(specialist?.root.visible?[specialist.root]:[]),...(clientCar?.root.visible?[clientCar.root]:[]),...playTargets,...cows.map(c=>c.root)];for(const hit of ray.intersectObjects(objects,true)){let obj=hit.object;while(obj&&!obj.userData.action)obj=obj.parent;if(obj?.userData.action){interact(obj.userData.action);break;}}}
+ function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size){pinch=null;if(drag)drag.moved=true;return;}const was=drag;drag=null;pinch=null;if(cancel||!was||was.moved||sceneMode==='inside'||cinematic)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(pointer,camera);const objects=[...targets.filter(o=>o.visible),...(festivalVisitor.visible?[festivalVisitor]:[]),...(specialist?.root.visible?[specialist.root]:[]),...(clientCar?.root.visible?[clientCar.root]:[]),...(truck?.root.visible?[truck.root]:[]),...(wildlife?.root.visible?[wildlife.root]:[]),...playTargets,...cows.map(c=>c.root)];for(const hit of ray.intersectObjects(objects,true)){let obj=hit.object;while(obj&&!obj.userData.action)obj=obj.parent;if(obj?.userData.action){let kind=obj.userData.action;if($('farm-scene').classList.contains('photo-mode')){if(kind==='cow')kind=obj.userData.rareCow?'photo:rare-cow':'photo:cow';else if(kind==='festival')kind='photo:santa';if(!kind.startsWith('photo:'))continue;}interact(kind);break;}}}
  renderer.domElement.addEventListener('pointerup',e=>endPointer(e));renderer.domElement.addEventListener('pointercancel',e=>endPointer(e,true));renderer.domElement.addEventListener('lostpointercapture',e=>endPointer(e,true));
  function reveal(id,duration=2950){let selected=[];if(id==='development')selected=[pen,buildings,...(growth?[growth.root]:[])];else if(id==='contract'&&clientCar?.root.visible)selected=[clientCar.root];else if(id==='festival'&&festivalVisitor.visible)selected=[festivalVisitor];else if(id==='cow'&&cows.length)selected=[(cows.find(c=>c!==ship?.cow)||cows[0]).root];else if(id==='pen')selected=[pen];else if(id==='feeder')selected=[feed];else if(id==='drinker')selected=[water];else if(id==='staff'&&worker)selected=[worker.root,...assistants.map(w=>w.root).filter(o=>o.position.distanceTo(worker.root.position)<3.0),...(careWorker&&careWorker.root.position.distanceTo(worker.root.position)<3?[careWorker.root]:[])];else if(id==='care'){
  const stage=careAppearance(getState().levels.care,cityIndex(getState()));
@@ -522,7 +527,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function cancelReveal(){cinematic=null;}
  function frame(now){
    if(renderFailed)return;requestAnimationFrame(frame);const dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;
-   if(document.hidden||$('panel-farm').hidden||host.hidden||$('rank-dialog')?.open||$('production-dialog').open||$('help-dialog').open||$('network-dialog').open||$('farm-play-dialog')?.open||$('object-intro')?.open||$('expert-dialog')?.open||$('life-dialog')?.open)return;
+   if(document.hidden||$('panel-farm').hidden||host.hidden||$('rank-dialog')?.open||$('production-dialog').open||$('help-dialog').open||$('network-dialog').open||$('farm-play-dialog')?.open||$('object-intro')?.open||$('expert-dialog')?.open||$('life-dialog')?.open||$('management-dialog')?.open||$('discovery-dialog')?.open||$('dispatch-dialog')?.open)return;
    if(sceneMode==='inside'){const size=resizeCanvas(budget.cap);if(!size)return;drawInterior(getState(),size.width,size.height,now);return;}
    if(cows.length<desiredCowCount&&now>nextSpawn){nextSpawn=now+650;addCow(cows.length,cowStage,cowSpawnPoints(desiredCowCount,bounds));}
    for(const c of cows){
@@ -533,7 +538,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
      else{c.wait-=dt;if(c.wait<=0){if(cows.filter(o=>o!==c&&o!==ship?.cow&&o.goal).length<2&&seeded()<.72){c.goal=wanderGoal(c);if(c.goal)play(c,'Idle');else{c.wait=2.8+seeded()*2.5;play(c,'Idle');}}else{c.wait=2.0+seeded()*3.2;play(c,'Eating');}}}animateCalf(c,dt);
    }
    village?.tick(now*.001,1-(scene.userData.daylight??1));wildlife?.tick(now*.001);for(let i=0;i<swayTrees.length;i++)swayTrees[i].rotation.z=Math.sin(now*.0014+i*1.7)*.010;
-   frameVisitor(dt);frameClient(dt);frameSpecialist(dt);frameJob(dt);if(ship?.cow)animateCalf(ship.cow,dt);const gateModel=buildings.children.find(o=>o.userData.asset==='milker')?.userData.gate;if(gateModel){const goal=ship?.kind==='milk'?Math.PI/2:0;gateModel.rotation.y+=(goal-gateModel.rotation.y)*Math.min(1,dt*4);}frameCare(dt);if(worker&&!ship)walkWorker(worker,dt,0);if(careWorker&&!careJob)walkWorker(careWorker,dt,0);frameMachine(dt);renderRefill();for(const w of assistants){w.body.position.y=Math.sin(now*.0015+w.root.position.x)*.007;w.head.rotation.y=Math.sin(now*.0008+w.root.position.x)*.09;}const prod=ensureProduction(getState());for(const [k,obj] of [['feed',feedModel],['water',waterModel]]){const target=fillPending[k]?Math.min(fillVisual[k],prod[k]):prod[k];fillVisual[k]+=(target-fillVisual[k])*Math.min(1,dt*4);setTroughFill(obj,fillVisual[k]);if(obj?.userData.stream)obj.userData.stream.visible=(careJob?.way[careJob.i]?.fill==='water'&&careJob.hold>0)||(machineCycle?.kinds[machineCycle.i]==='water'&&machineCycle.announced);}
+   frameVisitor(dt);frameClient(dt);frameTruck();frameSpecialist(dt);frameJob(dt);if(ship?.cow)animateCalf(ship.cow,dt);const gateModel=buildings.children.find(o=>o.userData.asset==='milker')?.userData.gate;if(gateModel){const goal=ship?.kind==='milk'?Math.PI/2:0;gateModel.rotation.y+=(goal-gateModel.rotation.y)*Math.min(1,dt*4);}frameCare(dt);if(worker&&!ship)walkWorker(worker,dt,0);if(careWorker&&!careJob)walkWorker(careWorker,dt,0);frameMachine(dt);renderRefill();for(const w of assistants){w.body.position.y=Math.sin(now*.0015+w.root.position.x)*.007;w.head.rotation.y=Math.sin(now*.0008+w.root.position.x)*.09;}const prod=ensureProduction(getState());for(const [k,obj] of [['feed',feedModel],['water',waterModel]]){const target=fillPending[k]?Math.min(fillVisual[k],prod[k]):prod[k];fillVisual[k]+=(target-fillVisual[k])*Math.min(1,dt*4);setTroughFill(obj,fillVisual[k]);if(obj?.userData.stream)obj.userData.stream.visible=(careJob?.way[careJob.i]?.fill==='water'&&careJob.hold>0)||(machineCycle?.kinds[machineCycle.i]==='water'&&machineCycle.announced);}
    if(!renderer.software)budget.sample(dt*1000);const size=resizeCanvas(budget.cap);if(!size)return;const {width:w,height:h}=size;if(size.changed||camera.aspect!==w/h){camera.aspect=w/h;camera.updateProjectionMatrix();}
    // Refit on expansion; preserve the user-controlled bounded view.
    applySky(now);const levels=getState().levels,k=[w,h,bounds.width,bounds.depth,...['cow','barn','milker','cooler','lab','territory'].map(id=>Number(levels[id]>0))].join(':');if(k!==frameKey||!fixedFrame){frameKey=k;fixedFrame=fitFarmCamera(levels,bounds,w/h);if(!frameTarget){frameTarget=new T.Vector3(...fixedFrame.target);frameRadius=fixedFrame.radius*defaultFarmZoom(w/h);}}
@@ -543,5 +548,5 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
 
  }
  function setMode(mode){sceneMode=mode;pointers.clear();drag=null;pinch=null;host.hidden=false;host.dataset.insideRender=String(mode==='inside');if(mode==='inside'){insideDraw=0;insideSize='';}else lastDraw=0;}
- update(getState());requestAnimationFrame(frame);return{update,setMode,interact,reveal,cancelReveal};
+ update(getState());requestAnimationFrame(frame);return{update,setMode,interact,reveal,cancelReveal,capturePhoto(cb){pendingPhoto=cb;}};
 }

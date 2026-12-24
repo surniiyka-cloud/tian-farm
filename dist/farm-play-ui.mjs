@@ -1,7 +1,7 @@
 import {ensurePlay,crops,plotPrice,mixerPrice,buyPlot,buyMixer,plant,harvest,queueFeed,collectFeed,buyFeed,emergencyFeed,marketList,claimMarket} from './farm-play.mjs?v=241';
-import {ensureProduction,canMilk,milkBatch,milkingCycle} from './production.mjs?v=2418';
-import {bindCareHold} from './hold-care.mjs?v=2418';
-import {saleQuote,sellMarket} from './economy.mjs?v=2418';
+import {ensureProduction,canMilk,milkBatch,milkingCycle} from './production.mjs?v=2419';
+import {bindCareHold} from './hold-care.mjs?v=2419';
+import {saleQuote,sellMarket} from './economy.mjs?v=2419';
 const $=id=>document.getElementById(id);
 const inf={raw:['🥛','Свежее'],chilled:['🧊','Охлаждённое'],certified:['🧪','После анализа'],grain:['🌾','Пшеница'],clover:['☘️','Клевер']};
 export function initPlayUI({getState,action,notify,fmt,icon,onRevenue,onMilk,onSound,openHerd,requestMilk}){

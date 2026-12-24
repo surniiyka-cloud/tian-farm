@@ -1,4 +1,4 @@
-import {ensureProduction,refillCare} from './production.mjs?v=2418';
+import {ensureProduction,refillCare} from './production.mjs?v=2419';
 export const holdDelay=300,holdStep=220,refillAmount=10;
 export function bindCareHold(root,{getState,action}){
  let active=null;

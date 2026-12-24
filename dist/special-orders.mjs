@@ -1,12 +1,13 @@
+import {managementTankCapacity} from './farm-management.mjs?v=2419';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 import {cityIndex} from './farm-rules.mjs?v=241';
 import {bookBonuses} from './catalog.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2418';
-import {ensureProduction,hasSensorTests,productionSize,milkingCycle,coolingTime,labDuration,labCapacity} from './production.mjs?v=2418';
+import {saleQuote} from './economy.mjs?v=2419';
+import {ensureProduction,hasSensorTests,productionSize,milkingCycle,coolingTime,labDuration,labCapacity} from './production.mjs?v=2419';
 import {addXP} from './farm-play.mjs?v=241';
 import {localBonus} from './regional-perks.mjs?v=2418';
-import {orderDay,nextOrderDay} from './order-board.mjs?v=2418';
+import {orderDay,nextOrderDay} from './order-board.mjs?v=2419';
 const int=(n,max=1e6)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export function cleanSpecial(raw){
  const contracts={},events={},offers={};
@@ -39,7 +40,7 @@ export function festivalOrder(s,now=Date.now()){
 // A visitor is offered only after the farm is established and a new waiting period. The shipment
 // grade, quantity, pay and countdown are frozen on arrival, independent by city.
 export function planContract(s,now=Date.now()){
- const index=cityIndex(s),day=orderDay(now),q=saleQuote(s),p=ensureProduction(s),l=s.levels,yieldSize=Math.max(1,productionSize(s)),capacity=100+150*l.cooler;
+ const index=cityIndex(s),day=orderDay(now),q=saleQuote(s),p=ensureProduction(s),l=s.levels,yieldSize=Math.max(1,productionSize(s)),capacity=managementTankCapacity(s);
  const canCheck=l.lab>0&&l.cooler>0&&l.cow>=2&&(hasSensorTests(s)||q.items.certified>=5);
  const grade=canCheck&&index%3!==1?'certified':l.cooler>0?'chilled':'raw';
  const target=Math.min(capacity*.35,yieldSize*(2+(day+index)%2),80+index*32,grade==='certified'?Math.min(2*labCapacity(s),q.items.certified+p.tests*labCapacity(s)):Infinity);

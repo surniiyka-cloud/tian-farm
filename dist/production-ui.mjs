@@ -1,10 +1,11 @@
+import {managementTankCapacity} from './farm-management.mjs?v=2419';
 import {labGuideSteps} from './lab-guide.mjs?v=248';
 import {investmentProgress} from './upgrade-investments.mjs?v=2414';
 import {makeLabSpectator} from './lab-spectator.mjs?v=2418';
-import {bindCareHold} from './hold-care.mjs?v=2418';
+import {bindCareHold} from './hold-care.mjs?v=2419';
 import {visualStage,cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=241';
-import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,coolingTime,autoCoolingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2418';
-import {buyEconomic,economyPrice,marketUnitPrices,saleQuote} from './economy.mjs?v=2418';
+import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,coolingTime,autoCoolingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2419';
+import {buyEconomic,economyPrice,marketUnitPrices,saleQuote} from './economy.mjs?v=2419';
 import {passportImage,cowNames,passportStage,cowPassport,coolerCard} from './passports.mjs?v=241';
 const $=id=>document.getElementById(id);
 export function initProductionUI({getState,action,notify,fmt,icon,requestMilk,onSell}){
@@ -83,7 +84,7 @@ export function initProductionUI({getState,action,notify,fmt,icon,requestMilk,on
   const prices=marketUnitPrices(s),quote=saleQuote(s),money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);
   $('cool-raw').textContent=money(p.raw)+' л';$('cool-working').textContent=money(p.cooling)+' л';$('cool-ready').textContent=money(p.cooled)+' л';
   const tankArt=$('cool-art'),tankSrc=coolerCard(objectStage('cooler',s.levels.cooler,cityIndex(s)));if(tankArt.getAttribute('src')!==tankSrc)tankArt.src=tankSrc;
-  $('cool-tank').textContent=money(storedMilk(s))+' / '+fmt(100+150*s.levels.cooler)+' л';
+  $('cool-tank').textContent=money(storedMilk(s))+' / '+fmt(managementTankCapacity(s))+' л';
   $('cool-price-raw').textContent=money(prices.raw)+' мон./л';$('cool-price-chilled').textContent=money(prices.chilled)+' мон./л';
   $('cool-start').hidden=!!p.auto;$('cool-start').disabled=p.raw<=0||p.cooling>0;
   $('cool-start').textContent=p.cooling>0?'Охлаждение · '+Math.ceil(p.coolingLeft)+' с':'Охладить сырое молоко';

@@ -125,36 +125,113 @@ export function disposeDecor(o){
  if(!o)return;const gs=new Set(),ms=new Set(),ts=new Set();o.traverse(m=>{if(m.geometry)gs.add(m.geometry);if(m.material)for(const v of Array.isArray(m.material)?m.material:[m.material])ms.add(v);if(m.userData.ownedTexture)ts.add(m.userData.ownedTexture);});o.removeFromParent();for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts)t.dispose();
 }
 
-// Low-poly, gently animated woodland animals. Decorative only.
+// Rounded original 3-D woodland wildlife. Body surfaces are continuous lofts,
+// articulated limbs pivot naturally and painted coat detail follows geometry.
+// Each animal group is the sole photo target; safe paths remain unchanged.
 export function makeWildlife(parent,paths,winter){
- const root=group(parent),fur={hare:material(winter?0xe9ece9:0xa8a491),fox:material(0xc76c36),deer:material(0x9c7658),squirrel:material(0xb96c42),cream:material(0xf4e4cb),nose:material(0x392c28),antler:material(0x8c7c64)};
- function create(kind,path,index){
-  const g=group(root),h=group(g),legs=[],mat=fur[kind];let tail;
-  const limb=(x,z,len,r)=>{const pivot=group(h,x,len,z);cyl(pivot,r*.72,r,len,mat,0,-len*.45,0,6);ball(pivot,r,fur.nose,.025,-len*.94,0,1.2,.52,.9);legs.push(pivot);};
-  if(kind==='deer'){
-   ball(h,.34,mat,0,.68,0,1.38,.83,.58);ball(h,.20,mat,.34,.92,0,.65,1.60,.76);ball(h,.19,mat,.47,1.19,0,1.25,.78,.70);ball(h,.11,fur.cream,.66,1.16,0,1.1,.70,.82);
-   for(const z of [-.12,.12]){ball(h,.095,mat,.37,1.36,z,1.0,1.7,.45);ball(h,.036,fur.nose,.54,1.22,z);bar(h,[.43,1.34,z],[.36,1.62,z*1.6],fur.antler,.038);bar(h,[.38,1.49,z*1.3],[.23,1.60,z*1.8],fur.antler,.026);}
-   for(const x of [-.26,.27])for(const z of [-.13,.13])limb(x,z,.49,.055);tail=group(h,-.42,.78,0);ball(tail,.12,fur.cream,-.08,.02,0,1.3,.62,.7);
-  }else if(kind==='fox'){
-   ball(h,.23,mat,0,.39,0,1.58,.85,.67);ball(h,.21,mat,.36,.53,0,1.10,1,.75);ball(h,.13,fur.cream,.52,.49,0,1.35,.72,.90);ball(h,.046,fur.nose,.67,.52,0);
-   for(const z of [-.12,.12]){const ear=cyl(h,0,.09,.19,mat,.29,.76,z,4);ear.rotation.z=-.12;ball(h,.035,fur.nose,.42,.59,z);}
-   for(const x of [-.26,.25])for(const z of [-.10,.10])limb(x,z,.25,.043);tail=group(h,-.35,.42,0);ball(tail,.16,mat,-.25,0,0,2.1,.86,.75);ball(tail,.115,fur.cream,-.51,0,0,1.2,.96,.8);
-  }else{
-   const rabbit=kind==='hare';ball(h,rabbit?.22:.18,mat,-.04,.26,0,1.18,1.04,.82);ball(h,.15,mat,.20,.36,0,1,.95,.85);
-   for(const z of [-.075,.075]){ball(h,rabbit?.08:.065,mat,.16,.51+(rabbit?.06:0),z,.66,rabbit?2.45:1.24,.52);if(rabbit)ball(h,.041,fur.cream,.19,.56,z,.35,2.3,.5);ball(h,.029,fur.nose,.27,.39,z);}
-   ball(h,.035,fur.nose,.34,.32,0);for(const x of [-.15,.17])for(const z of [-.085,.085])limb(x,z,.13,.057);
-   tail=group(h,-.25,.30,0);if(rabbit)ball(tail,.10,fur.cream,-.02,0,0,1,1,1);else{ball(tail,.15,mat,-.14,.20,0,.75,2.05,.74);ball(tail,.105,mat,-.02,.37,0,.85,1.25,.8);}
+ const root=group(parent),fur={
+  hare:winter?0xe8ebe5:0x9c9888,fox:0xc96b33,deer:0x9f7756,squirrel:0xb96c42,
+  hareDark:winter?0x91938d:0x625e51,foxDark:0x564137,deerDark:0x73513a,squirrelDark:0x855039,
+  cream:0xf5ebd8,pink:0xc8998a,nose:0x372d29,antler:0x8c7c64
+ };
+ const C=Object.fromEntries(Object.entries(fur).map(([k,v])=>[k,new T.Color(v)]));
+ const paint=material(0xffffff,.82,0,{vertexColors:true}),eyePaint=material(0x282422,.34),eyeRim=material(0x56483b,.64),glint=material(0xffffff,.32),nosePaint=material(fur.nose,.55),hoofPaint=material(0x473b32,.76),antlerPaint=material(fur.antler,.78);
+ const creamPaint=material(fur.cream,.84),pinkPaint=material(fur.pink,.78);
+ const sphere=new T.SphereGeometry(1,12,8);
+ const ell=(p,mat,x,y,z,sx,sy,sz)=>{const a=mesh(p,sphere,mat,x,y,z);a.scale.set(sx,sy,sz);return a;};
+ const smooth=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q);};
+ const col=(base,dark,belly)=>(t,n)=>C[base].clone().lerp(C[dark],smooth(.10,.92,n.y)*.37).lerp(C[belly],smooth(.12,.95,-n.y)*.70);
+ const plain=(base,dark=base)=>(t,n)=>C[base].clone().lerp(C[dark],smooth(.2,.98,n.y)*.23);
+ const tailColor=(kind,t,tint=.66)=>C[kind].clone().lerp(C.cream,smooth(tint,.94,t));
+ // Swept sculpted mesh. Elliptical sections follow a smooth 3-D centreline,
+ // so a rib cage, neck, jaw, leg or curled tail has no visible sphere joints.
+ function loft(p,profile,color,N=16,M=20){
+  N=Math.max(8,Math.round(N*.85));M=Math.max(10,Math.round(M*.80));
+  const center=new T.CatmullRomCurve3(profile.map(q=>new T.Vector3(q[0],q[1],q[2])),false,'centripetal');
+  const radii=new T.CatmullRomCurve3(profile.map(q=>new T.Vector3(q[3],q[4],0)),false,'catmullrom',.45);
+  const pos=[],rgb=[],uv=[],ix=[];
+  for(let i=0;i<=M;i++){const t=i/M,P=center.getPoint(t),D=center.getTangent(t).normalize(),U=new T.Vector3(-D.y,D.x,0);if(U.lengthSq()<.0001)U.set(0,1,0);U.normalize();const V=D.clone().cross(U).normalize(),r=radii.getPoint(t);
+   for(let j=0;j<=N;j++){const a=j/N*2*Math.PI,n=U.clone().multiplyScalar(Math.cos(a)).addScaledVector(V,Math.sin(a));const v=P.clone().addScaledVector(U,Math.max(.001,r.x)*Math.cos(a)).addScaledVector(V,Math.max(.001,r.y)*Math.sin(a)),c=color(t,n,v,P);pos.push(v.x,v.y,v.z);rgb.push(c.r,c.g,c.b);uv.push(j/N,t);if(i<M&&j<N){const k=i*(N+1)+j,l=k+N+1;ix.push(k,k+1,l,l,k+1,l+1);}}
   }
-  g.scale.setScalar(kind==='hare'?1.1:kind==='squirrel'?1.2:1);return{g,h,legs,tail,kind,path,index};
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
+  // Smooth the UV seam normals: it is one closed surface, not a sharp ridge.
+  const norm=geo.attributes.normal;for(let i=0;i<=M;i++){const k=i*(N+1),l=k+N,v=new T.Vector3(norm.getX(k)+norm.getX(l),norm.getY(k)+norm.getY(l),norm.getZ(k)+norm.getZ(l)).normalize();norm.setXYZ(k,v.x,v.y,v.z);norm.setXYZ(l,v.x,v.y,v.z);}norm.needsUpdate=true;
+  return mesh(p,geo,paint);
  }
- const kinds=['hare','fox','deer','squirrel','hare'];const animals=paths.slice(0,5).map((path,i)=>create(kinds[i],path,i));
+ function eye(p,x,y,z,r,side){ell(p,eyeRim,x,y,z,r*1.14,r*.91,r*.33);ell(p,eyePaint,x+.008,y+.001,z+side*r*.21,r*.79,r*.77,r*.31);const h=ell(p,glint,x+.017,y+r*.25,z+side*r*.45,r*.24,r*.23,r*.14);h.castShadow=false;}
+ function ear(p,base,tip,width,depth,baseColor,darkColor,innerColor){
+  const a=group(p,...base),v=new T.Vector3(...tip).sub(new T.Vector3(...base)),len=v.length(),at=t=>[v.x*t,v.y*t,v.z*t];
+  const points=[...at(0),width*.40,depth*.7,...at(.23),width,depth,...at(.53),width*.87,depth*.82,...at(.84),width*.49,depth*.48,...at(1),.002,.002];
+  const profile=[];for(let i=0;i<points.length;i+=5)profile.push(points.slice(i,i+5));
+  loft(a,profile,(t,n)=>C[baseColor].clone().lerp(C[darkColor],smooth(.68,1,t)*.65).lerp(C[innerColor],smooth(.30,.90,n.x)*smooth(.09,.30,t)*(1-smooth(.72,.93,t))*.82),12,16);
+  return a;
+ }
+ function paw(p,x,y,z,len,w,coat=hoofPaint){return ell(p,coat,x,y,z,len,w*.58,w);}
+ function leg(body,x,y,z,kind,rear){
+  const pivot=group(body,x,y,z),short=kind==='hare'||kind==='squirrel',long=kind==='deer';
+  const dark=kind+'Dark',r=long?.055:kind==='fox'?.060:rear?.085:.056,L=long?.62:kind==='fox'?.33:rear?.23:.20,upper=L*(rear?.51:.54),bend=rear?-L*.19:L*.035;
+  loft(pivot,[[0,.03,0,r*.8,r*.85],[0,-.045,0,r*(rear?1.54:1.04),r*(rear?1.18:.93)],[bend*.55,-upper*.62,0,r*.74,r*.70],[bend,-upper,0,r*.53,r*.54]],plain(kind,dark),12,14);
+  const knee=group(pivot,bend,-upper,0),lower=L-upper,end=rear?L*.21:-L*.03;
+  loft(knee,[[0,.028,0,r*.57,r*.60],[0,-lower*.24,0,r*.62,r*.57],[end*.62,-lower*.70,0,r*.46,r*.48],[end,-lower+.025,0,r*.43,r*.46]],(t,n)=>C[kind].clone().lerp(C[dark],kind==='fox'?smooth(.12,.82,t):long?smooth(.6,1,t)*.80:.15),10,10);
+  paw(knee,end+(short?.036:.021),-lower+.025,0,short?(rear?.105:.073):long?.056:.060,r*(short?.78:.72),long||kind==='fox'?hoofPaint:creamPaint);
+  if(long){const q=ell(knee,hoofPaint,end+.005,-lower+.031,0,.041,.039,r*.73);q.castShadow=false;}
+  return{pivot,knee,rear};
+ }
+ function create(kind,path,index){
+  const g=group(root),h=group(g),legs=[],ears=[];g.userData.action='photo:'+kind;g.userData.wildlife=kind;let tail,head;
+  if(kind==='deer'){
+   // Slim shoulder, deep ribcage, tapered croup and continuous angled neck.
+   loft(h,[[-.51,.71,0,.012,.014],[-.43,.715,0,.185,.155],[-.26,.70,0,.245,.205],[-.02,.715,0,.225,.180],[.22,.72,0,.255,.191],[.39,.76,0,.218,.153],[.47,.94,0,.150,.113],[.48,1.14,0,.115,.096],[.53,1.22,0,.062,.060]],col(kind,'deerDark','cream'),20,36);
+   head=group(h,.49,1.16,0);
+   loft(head,[[-.08,.005,0,.03,.025],[.01,.035,0,.112,.102],[.14,.043,0,.135,.113],[.25,.010,0,.093,.092],[.34,-.037,0,.065,.060],[.395,-.047,0,.042,.044]],(t,n)=>col(kind,'deerDark','cream')(t,n).lerp(C.cream,smooth(.57,.98,t)*.35),18,24);
+   ell(head,nosePaint,.402,-.047,0,.038,.033,.048);
+   for(const q of [-1,1]){eye(head,.179,.060,q*.101,.032,q);ears.push(ear(head,[-.015,.113,q*.055],[-.075,.295,q*.165],.059,.028,'deer','deerDark','cream'));
+    const branch=(pts,r)=>loft(head,pts.map((p,i)=>[...p,r*(1-i/(pts.length-1))+.002,r*.86*(1-i/(pts.length-1))+.002]),()=>C.antler,10,12);
+    branch([[.035,.13,q*.063],[.011,.23,q*.083],[-.002,.31,q*.103],[-.06,.40,q*.14]],.025);branch([[.003,.25,q*.103],[.028,.29,q*.137],[.09,.34,q*.157]],.017);branch([[-.012,.32,q*.103],[-.076,.36,q*.124],[-.14,.39,q*.155]],.016);
+   }
+   for(const x of [-.30,.31])for(const z of [-.12,.12])legs.push(leg(h,x,.61,z,kind,x<0));
+   tail=group(h,-.455,.78,0);loft(tail,[[0,0,0,.058,.052],[-.09,.035,0,.072,.062],[-.20,.005,0,.018,.024],[-.23,-.025,0,.002,.003]],(t,n)=>C.deer.clone().lerp(C.cream,smooth(.12,.8,t)*.75),12,15);
+  }else if(kind==='fox'){
+   // Long low body, full hindquarters and tapered chest/neck to the broad fox skull.
+   loft(h,[[-.43,.41,0,.006,.008],[-.36,.41,0,.16,.14],[-.21,.39,0,.195,.16],[.02,.40,0,.164,.133],[.22,.43,0,.18,.142],[.34,.49,0,.151,.117],[.41,.56,0,.116,.095],[.43,.58,0,.030,.026]],col(kind,'foxDark','cream'),20,30);
+   head=group(h,.35,.55,0);
+   loft(head,[[-.10,.014,0,.029,.026],[.01,.042,0,.135,.139],[.13,.027,0,.146,.120],[.22,-.005,0,.088,.083],[.31,-.035,0,.048,.045],[.356,-.042,0,.018,.020]],(t,n)=>C.fox.clone().lerp(C.foxDark,smooth(.1,.9,n.y)*.22).lerp(C.cream,smooth(.05,.82,-n.y)*.9+smooth(.65,1,t)*.1),18,22);
+   ell(head,nosePaint,.36,-.038,0,.034,.029,.039);
+   for(const q of [-1,1]){eye(head,.154,.055,q*.108,.030,q);ears.push(ear(head,[.012,.125,q*.087],[-.055,.377,q*.128],.078,.055,'fox','foxDark','pink'));}
+   for(const x of [-.28,.27])for(const z of [-.105,.105])legs.push(leg(h,x,.325,z,kind,x<0));
+   tail=group(h,-.37,.43,0);loft(tail,[[0,0,0,.082,.070],[-.13,.025,0,.133,.123],[-.32,.006,0,.147,.133],[-.50,-.050,.01,.121,.113],[-.68,-.06,.02,.065,.062],[-.78,-.012,.03,.003,.004]],(t,n)=>tailColor(kind,t,.63).lerp(C.foxDark,smooth(.2,.95,n.y)*.13*(1-t)),18,24);
+  }else if(kind==='hare'){
+   // Compact muscular hindquarters, long hare head and recognizable long ears.
+   loft(h,[[-.31,.27,0,.007,.008],[-.23,.27,0,.215,.165],[-.07,.27,0,.235,.18],[.10,.29,0,.175,.125],[.22,.35,0,.116,.10],[.27,.39,0,.042,.047]],col(kind,'hareDark','cream'),20,28);
+   head=group(h,.18,.39,0);
+   loft(head,[[-.09,.02,0,.02,.02],[0,.04,0,.102,.101],[.10,.04,0,.122,.105],[.18,-.012,0,.084,.085],[.235,-.035,0,.050,.055],[.26,-.041,0,.023,.025]],col(kind,'hareDark','cream'),18,20);
+   ell(head,nosePaint,.259,-.034,0,.025,.023,.029);
+   for(const q of [-1,1]){eye(head,.122,.055,q*.092,.033,q);ears.push(ear(head,[.015,.119,q*.061],[-.055,.47,q*.085],.056,.039,'hare','hareDark','pink'));}
+   for(const x of [-.18,.18])for(const z of [-.095,.095])legs.push(leg(h,x,x<0?.225:.195,z,kind,x<0));
+   tail=group(h,-.277,.31,0);loft(tail,[[0,0,0,.036,.035],[-.05,.03,0,.081,.068],[-.12,.035,0,.063,.050],[-.161,.04,0,.003,.004]],()=>C.cream,14,14);
+  }else{
+   // Red squirrel: lean body and gently curled, continuous brush tail.
+   loft(h,[[-.255,.27,0,.005,.006],[-.18,.275,0,.161,.136],[-.025,.285,0,.172,.143],[.11,.34,0,.130,.104],[.205,.40,0,.077,.073],[.223,.43,0,.030,.03]],col(kind,'squirrelDark','cream'),18,24);
+   head=group(h,.175,.43,0);
+   loft(head,[[-.08,.01,0,.022,.021],[.005,.014,0,.105,.093],[.085,.02,0,.105,.085],[.162,-.025,0,.065,.058],[.213,-.04,0,.027,.035],[.229,-.043,0,.010,.016]],col(kind,'squirrelDark','cream'),18,20);
+   ell(head,nosePaint,.229,-.04,0,.024,.021,.027);
+   for(const q of [-1,1]){eye(head,.102,.045,q*.081,.027,q);ears.push(ear(head,[-.001,.088,q*.061],[-.025,.236,q*.078],.048,.033,'squirrel','squirrelDark','pink'));}
+   for(const x of [-.15,.15])for(const z of [-.081,.081])legs.push(leg(h,x,x<0?.225:.195,z,kind,x<0));
+   tail=group(h,-.20,.29,0);loft(tail,[[0,0,0,.066,.059],[-.19,.10,0,.110,.107],[-.31,.28,0,.162,.148],[-.30,.49,0,.171,.149],[-.17,.65,0,.126,.112],[.015,.67,0,.060,.060],[.085,.60,0,.004,.004]],(t,n)=>C.squirrel.clone().lerp(C.squirrelDark,smooth(.05,.95,n.y)*.29).lerp(C.cream,smooth(.69,1,t)*.18),20,30);
+  }
+  g.scale.setScalar(kind==='hare'?.98:kind==='squirrel'?.86:kind==='fox'?.94:.96);h.position.y=.03;return{g,h,legs,tail,kind,path,index,head,ears,yaw:null};
+ }
+ const kinds=['hare','fox','deer','squirrel','hare'];const animals=paths.slice(0,5).map((path,i)=>create(kinds[i],path,i));let previous=NaN;
  function tick(t){
-  for(const a of animals){const speed=a.kind==='deer'?.115:a.kind==='fox'?.155:.19,q=(t*speed+a.index*.41)%4,forward=q<2,inPath=forward?q:4-q,j=Math.min(1,Math.floor(inPath)),u=inPath-j,[x,z]=a.path[j],[X,Z]=a.path[j+1];
-   a.g.position.set(x+(X-x)*u,0,z+(Z-z)*u);a.g.rotation.y=-Math.atan2((Z-z)*(forward?1:-1),(X-x)*(forward?1:-1));
-   const gait=t*(a.kind==='deer'?5:a.kind==='fox'?8:10)+a.index;
-   for(let i=0;i<a.legs.length;i++)a.legs[i].rotation.z=Math.sin(gait+((i===0||i===3)?0:Math.PI))*.34;
-   a.h.position.y=a.kind==='hare'||a.kind==='squirrel'?Math.max(0,Math.sin(gait))*.10:Math.sin(gait*2)*.018;
-   if(a.tail)a.tail.rotation.y=Math.sin(t*3+a.index)*.24;
+  if(!Number.isFinite(t))return;const dt=Number.isFinite(previous)?Math.max(0,Math.min(.2,t-previous)):1;previous=t;
+  for(const a of animals){const speed=a.kind==='deer'?.115:a.kind==='fox'?.155:.19,q=((t*speed+a.index*.41)%4+4)%4,forward=q<2,inPath=forward?q:4-q,j=Math.min(1,Math.floor(inPath)),u=inPath-j,[x,z]=a.path[j],[X,Z]=a.path[j+1];
+   a.g.position.set(x+(X-x)*u,0,z+(Z-z)*u);const yaw=-Math.atan2((Z-z)*(forward?1:-1),(X-x)*(forward?1:-1));if(a.yaw===null)a.yaw=yaw;else a.yaw+=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))*Math.min(1,dt*8);a.g.rotation.y=a.yaw;
+   const hop=a.kind==='hare'||a.kind==='squirrel',gait=t*(a.kind==='deer'?5:a.kind==='fox'?8:10)+a.index;
+   for(let i=0;i<a.legs.length;i++){const l=a.legs[i],phase=gait+(hop?(l.rear?0:Math.PI):((i===0||i===3)?0:Math.PI)),step=Math.sin(phase);l.pivot.rotation.z=step*(hop?.43:a.kind==='deer'?.26:.34);l.knee.rotation.z=Math.max(0,-step)*(hop?.44:.37)*(l.rear?-1:1);}
+   a.h.position.y=.03+(hop?Math.max(0,Math.sin(gait))*.10:Math.sin(gait*2)*.012);
+   if(a.tail){a.tail.rotation.y=Math.sin(t*3+a.index)*(a.kind==='deer'?.12:.23);a.tail.rotation.z=Math.sin(gait*.5)*(a.kind==='squirrel'?.10:.045);}
+   if(a.head)a.head.rotation.z=Math.sin(gait*.5+a.index)*.035;
+   for(let i=0;i<a.ears.length;i++)a.ears[i].rotation.y=Math.sin(t*2.35+a.index+i*.8)*.055;
   }
  }
  return{root,tick,count:animals.length};

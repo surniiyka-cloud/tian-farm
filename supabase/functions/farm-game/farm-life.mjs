@@ -1,3 +1,4 @@
+import {managementScenarioBonus} from './farm-management.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {cityIndex,cityFactor} from './farm-rules.mjs';
 import {regionalPerk} from './regional-perks.mjs';
@@ -60,7 +61,7 @@ export function startLifeEvent(s,id,product,now=Date.now()){
 export function activeLife(s,now=Date.now()){
  if(!available(s))return null;const e=entry(s).event;if(!e||e.day!==day(now)||e.status!=='active')return null;const m=byId(e.id);
  const n=m.mode==='care'?Math.floor(Math.min(prod(s).feed||0,prod(s).water||0)):m.mode==='identity'?0:Math.max(0,metric(s,m.mode)-e.base);
- return {...m,...e,progress:Math.min(e.goal,n),ready:m.mode!=='identity'&&n>=e.goal,reward:Math.ceil(24*cityFactor(cityIndex(s))*(s.campaign?.owned?.includes(m.product)?1.25:1)),cowProfile:herdProfile(cityIndex(s),e.cow,entry(s).mastered)};
+ return {...m,...e,progress:Math.min(e.goal,n),ready:m.mode!=='identity'&&n>=e.goal,reward:Math.ceil(24*cityFactor(cityIndex(s))*(s.campaign?.owned?.includes(m.product)?1.25:1)*(1+managementScenarioBonus(s,({identity:'care',care:'care',milk:'milking',cold:'logistics',check:'lab',order:'logistics'})[m.mode],m.product))),cowProfile:herdProfile(cityIndex(s),e.cow,entry(s).mastered)};
 }
 export function finishLifeEvent(s,proof,now=Date.now()){
  const e=activeLife(s,now),q=quota(s,now);if(!e||q.done>=3||(e.mode==='identity'?proof!==e.cow:!e.ready))return 0;

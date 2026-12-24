@@ -1,3 +1,4 @@
+import {managementTime,managementScenarioBonus} from './farm-management.mjs';
 // Delivery routes use the same six real order slots and milk inventory as the
 // existing order board. A departure reserves milk/slots, and payment becomes
 // claimable only after the server clock reaches arrival. All prices are derived
@@ -80,8 +81,8 @@ export function quoteDispatch(s,ids,now=Date.now()){
  const demandBonus=Math.round(orders.reduce((sum,o)=>sum+(o.grade===demand.grade?o.reward*demand.bonus:0),0));
  const loyaltyBonus=Math.round(orders.reduce((sum,o)=>sum+o.reward*o.loyalty*.025,0));
  // Route efficiency matters: good paths earn up to 8%, distant zigzags 0%.
- const routeBonus=Math.round(base*Math.max(0,Math.min(.08,(ratio-.65)*.08/.35)));
- const duration=Math.min(90,Math.max(15,Math.round(9+km*1.25+ids.length*3)));
+ const routeBonus=Math.round(base*(Math.max(0,Math.min(.08,(ratio-.65)*.08/.35))+managementScenarioBonus(s,'logistics')));
+ const duration=Math.min(90,Math.max(15,Math.round((9+km*1.25+ids.length*3)*managementTime(s,'dispatch'))));
  return {ready:true,ids:[...ids],orders:orders.map(o=>({id:o.id,name:o.name,grade:o.grade,milk:o.milk,x:o.x,y:o.y})),stock,milk,capacity,km,optimalKm,efficient,base,demandBonus,loyaltyBonus,routeBonus,reward:base+demandBonus+loyaltyBonus+routeBonus,duration,rep:orders.reduce((x,o)=>x+o.rep,0),origin:depot};
 }
 export function startDispatch(s,ids,now=Date.now()){

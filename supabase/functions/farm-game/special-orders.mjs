@@ -1,3 +1,4 @@
+import {managementTankCapacity} from './farm-management.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {tutorialStep} from './tutorial-core.mjs';
 import {cityIndex} from './farm-rules.mjs';
@@ -39,7 +40,7 @@ export function festivalOrder(s,now=Date.now()){
 // A visitor is offered only after the farm is established and a new waiting period. The shipment
 // grade, quantity, pay and countdown are frozen on arrival, independent by city.
 export function planContract(s,now=Date.now()){
- const index=cityIndex(s),day=orderDay(now),q=saleQuote(s),p=ensureProduction(s),l=s.levels,yieldSize=Math.max(1,productionSize(s)),capacity=100+150*l.cooler;
+ const index=cityIndex(s),day=orderDay(now),q=saleQuote(s),p=ensureProduction(s),l=s.levels,yieldSize=Math.max(1,productionSize(s)),capacity=managementTankCapacity(s);
  const canCheck=l.lab>0&&l.cooler>0&&l.cow>=2&&(hasSensorTests(s)||q.items.certified>=5);
  const grade=canCheck&&index%3!==1?'certified':l.cooler>0?'chilled':'raw';
  const target=Math.min(capacity*.35,yieldSize*(2+(day+index)%2),80+index*32,grade==='certified'?Math.min(2*labCapacity(s),q.items.certified+p.tests*labCapacity(s)):Infinity);

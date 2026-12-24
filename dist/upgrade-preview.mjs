@@ -1,7 +1,8 @@
+import {managementTankCapacity} from './farm-management.mjs?v=2419';
 
 import {investmentPlan,recordInvestment} from './upgrade-investments.mjs?v=2414';
-import {upgradeRequirement,marketUnitPrices,territoryBonus} from './economy.mjs?v=2418';
-import {productionSize,milkingCycle,autoCoolingTime,feederSaving,drinkerSaving,careInterval,labDuration,labCapacity} from './production.mjs?v=2418';
+import {upgradeRequirement,marketUnitPrices,territoryBonus} from './economy.mjs?v=2419';
+import {productionSize,milkingCycle,autoCoolingTime,feederSaving,drinkerSaving,careInterval,labDuration,labCapacity} from './production.mjs?v=2419';
 import {penCapacity,cityIndex,hasVisualTransition} from './farm-rules.mjs?v=241';
 import {landscapingProfile} from './landscape-upgrades.mjs?v=2412';
 const n=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v);
@@ -42,7 +43,7 @@ export function upgradeForecast(s,id){
  case 'cow':if(complete)push(diff('Коров в стаде',l.cow,L.cow,''));push(milk());if(!complete)note='Новая корова появится после финального платежа.';break;
  case 'barn':push(milk());if(!l.barn)note='Откроются автодоение и охладитель.';break;
  case 'milker':push(l.milker?diff('Время до надоя',milkingCycle(s),milkingCycle(next),'с'):row('Доение','Вручную','Авто · '+v(milkingCycle(next),'с')));push(milk());break;
- case 'cooler':push(l.cooler?diff('Вместимость',100+150*l.cooler,100+150*L.cooler,'л'):diff('Вместимость',100,100+150*L.cooler,'л'));push(l.cooler?diff('Охлаждение партии',autoCoolingTime(s),autoCoolingTime(next),'с'):row('Охлаждение','Нет',v(autoCoolingTime(next),'с')));push(l.cooler?diff('Базовая цена охлаждённого',marketUnitPrices(s).chilled,marketUnitPrices(next).chilled,'мон./л'):diff('Базовая цена за литр',marketUnitPrices(s).raw,marketUnitPrices(next).chilled,'мон./л'));if(!complete)note='Объём бака увеличится после финального платежа.';break;
+ case 'cooler':push(l.cooler?diff('Вместимость',managementTankCapacity(s),managementTankCapacity(next),'л'):diff('Вместимость',100,managementTankCapacity(next),'л'));push(l.cooler?diff('Охлаждение партии',autoCoolingTime(s),autoCoolingTime(next),'с'):row('Охлаждение','Нет',v(autoCoolingTime(next),'с')));push(l.cooler?diff('Базовая цена охлаждённого',marketUnitPrices(s).chilled,marketUnitPrices(next).chilled,'мон./л'):diff('Базовая цена за литр',marketUnitPrices(s).raw,marketUnitPrices(next).chilled,'мон./л'));if(!complete)note='Объём бака увеличится после финального платежа.';break;
  case 'lab':push(l.lab?diff('Время проверки',labDuration(s),labDuration(next),'с'):row('Проверка 4Sensor','Нет',v(labDuration(next),'с')));push(l.lab?diff('Базовая цена проверенного',marketUnitPrices(s).certified,marketUnitPrices(next).certified,'мон./л'):diff('Базовая цена за литр',marketUnitPrices(s).chilled,marketUnitPrices(next).certified,'мон./л'));if(l.lab)push(diff('Объём проверки',labCapacity(s),labCapacity(next),'л'));else note='Для анализа нужен набор 4Sensor со склада.';break;
  case 'pen':push(diff('Мест для коров',penCapacity(l.pen),penCapacity(L.pen),''));push(milk());if(!complete)note='Ещё 2 места откроются после финального платежа.';break;
  case 'staff':if(complete)push(diff('Сотрудников',l.staff,L.staff,''));push(milk());if(!l.staff)note='Откроется автоматический уход.';else if(!complete)note='Новый работник появится после финального платежа.';break;

@@ -1,11 +1,12 @@
+import {managementTankCapacity} from './farm-management.mjs?v=2419';
 import {trainingDelivery} from './tutorial-core.mjs?v=2415';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {localBonus} from './regional-perks.mjs?v=2418';
 import {bookBonuses} from './catalog.mjs?v=241';
 import {cityIndex} from './farm-rules.mjs?v=241';
 import {addXP} from './farm-play.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2418';
-import {ensureProduction} from './production.mjs?v=2418';
+import {saleQuote} from './economy.mjs?v=2419';
+import {ensureProduction} from './production.mjs?v=2419';
 const slots=[
  {grade:'raw',amount:12,customer:'Кафе',names:['Кофейня «Утро»','Пекарня «Колос»','Кафе «Ваниль»']},
  {grade:'raw',amount:18,customer:'Пекарня',names:['Пекарня «Хлебный дом»','Кондитерская «Сладко»','Пекарня «Булочка»']},
@@ -41,7 +42,7 @@ const mod=(n,d)=>((n%d)+d)%d;
 export function boardOrders(s,now=Date.now()){
  const q=saleQuote(s),board=state(s),daily=dailyOrderStatus(s,now),region=cityIndex(s),trainingSlot=trainingDelivery(s)?[0,1,2].find(i=>board[i]?.doneDay!==daily.day):-1;
  return slots.map((slot,i)=>{const entry=board[i]||{},done=entry.doneDay===daily.day,limit=daily.remaining===0,round=(entry.round||0)+(entry.doneDay!==null&&entry.doneDay!==undefined&&entry.doneDay!==daily.day?1:0),until=entry.until||0;
-   const training=i===trainingSlot,variant=mod(daily.day+round,3),milk=training?5:Math.min(100+150*s.levels.cooler,slot.amount+Math.min(57,region*3)+variant*3+(region?mod(region*(i+1),5):0));
+   const training=i===trainingSlot,variant=mod(daily.day+round,3),milk=training?5:Math.min(managementTankCapacity(s),slot.amount+Math.min(57,region*3)+variant*3+(region?mod(region*(i+1),5):0));
    const name=training?'Учебная поставка':region===0?slot.names[variant]:localTypes[i]+' «'+localNames[region][mod(variant+i,3)]+'»';
    const lock=slot.grade==='chilled'&&s.levels.cooler<1?'Нужен охладитель':slot.grade==='certified'&&s.levels.lab<1?'Нужна лаборатория':slot.grade==='certified'&&s.rulesRevision===3&&q.items.certified<1&&ensureProduction(s).tests<1?'Нужны тесты 4Sensor':'';
    const available=slot.grade==='raw'?q.total:slot.grade==='chilled'?q.items.chilled+q.items.certified:q.items.certified;

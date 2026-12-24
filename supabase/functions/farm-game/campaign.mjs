@@ -1,3 +1,4 @@
+import {managementTankCapacity} from './farm-management.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {refillTests} from './production.mjs';
 /* Brand assets and product names from https://tian-trade.ru/catalog/ .
@@ -59,7 +60,7 @@ export function answerScenario(s,questionId,answer){recordCommand('answerScenari
 }
 export function routeQuote(s,id){
  const c=ensureCampaign(s),r=routes.find(x=>x.id===id);if(!r)return null;
- const capacity=100+150*s.levels.cooler, count=c.delivered[id];
+ const capacity=managementTankCapacity(s), count=c.delivered[id];
  const litres=Math.min(capacity,Math.max(20,r.litres+Math.min(count,12)*15));
  const missing=r.required.filter(k=>!c.owned.includes(k));
  return{...r,count,litres,missing,ready:missing.length===0&&c.rep>=r.rep&&s.milk>=litres,

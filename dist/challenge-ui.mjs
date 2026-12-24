@@ -1,5 +1,5 @@
 import {products,productById,shopProducts,bookBonuses} from './catalog.mjs?v=241';
-import {ensureCampaign,claimAdvancedCase,claimGameChallenge} from './campaign.mjs?v=2418';
+import {ensureCampaign,claimAdvancedCase,claimGameChallenge} from './campaign.mjs?v=2419';
 import {cityIndex} from './farm-rules.mjs?v=241';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 import {cases} from './advanced-cases.mjs?v=241';

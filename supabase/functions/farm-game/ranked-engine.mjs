@@ -1,3 +1,5 @@
+import {claimDiscovery,claimSeasonFair} from './farm-discovery.mjs';
+import {setShift,configureEquipment,setLoadout} from './farm-management.mjs';
 import {startDispatch,claimDispatch,acceptCooperative} from './dispatch-game.mjs';
 import {startLifeEvent,finishLifeEvent,abandonLifeEvent,claimCityMastery} from './farm-life.mjs';
 import {fresh,restore} from './game.mjs';
@@ -52,6 +54,11 @@ function execute(s,cmd,now){
  case 'answerScenario':return !learning&&featureUnlocked(s,'academy')&&text(a)&&text(b)?answerScenario(s,a,b):false;
  case 'fulfillFestival':return !learning?fulfillFestival(s,now):null;
  case 'fulfillContract':return !learning?fulfillContract(s,now):0;
+ case 'setShift':return !learning&&setShift(s,a,now);
+ case 'configureEquipment':return !learning&&configureEquipment(s,a,b,now);
+ case 'setLoadout':return !learning&&setLoadout(s,a);
+ case 'claimDiscovery':return !learning&&claimDiscovery(s,a,now);
+ case 'claimSeasonFair':return !learning&&claimSeasonFair(s,now);
  case 'startDispatch':return !learning&&startDispatch(s,a,now);
  case 'claimDispatch':return !learning&&claimDispatch(s,now);
  case 'acceptCooperative':return !learning&&acceptCooperative(s,a,now);

@@ -34,6 +34,8 @@ export function createRankedClient({onState,onStatus}){
   async login(code){return enqueue(async()=>{const r=await request({op:'resume'},code.trim());setToken(code.trim());accept(r);return r;});},
   resume,
   submit(commands){return enqueue(async()=>{if(!token||!ready)throw Error('Сначала дождись подключения к рейтингу.');const r=await request({op:'action',revision,commands},token);accept(r);return r;});},
+  community:()=>request({op:'community'},token),
+  claimCommunity:()=>enqueue(async()=>{if(!token||!ready)throw Error('Сначала войди в аккаунт.');const r=await request({op:'communityClaim',revision},token);accept(r);return r;}),
   leaders:()=>request({op:'leaderboard'}),
   leave(){setToken('');ready=false;profile=null;revision=0;onStatus?.();}
  };
