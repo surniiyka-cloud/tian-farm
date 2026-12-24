@@ -1,6 +1,6 @@
-import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert,expertProductImage,ensureExpert,caseById} from './expert.mjs?v=2414';
+import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert,expertProductImage,ensureExpert,caseById} from './expert.mjs?v=2415';
 import {productById,productPrice,bonusLabel} from './catalog.mjs?v=241';
-import {formatSaleAmount} from './tutorial-core.mjs?v=241';
+import {formatSaleAmount} from './tutorial-core.mjs?v=2415';
 export function initExpertUI({getState,action,fmt,notify,onReward,openProduct,learning}){
  const $=id=>document.getElementById(id),dialog=$('expert-dialog'),body=$('expert-body');
  const preloaded=new Set();

@@ -1,9 +1,9 @@
 import {recordCommand} from './command-capture.mjs?v=241';
 import {cityFactor,penLevelFor} from './farm-rules.mjs?v=241';
 import {cleanPlay} from './farm-play.mjs?v=241';
-import {ensureProduction,cleanProduction} from './production.mjs?v=2414';
+import {ensureProduction,cleanProduction} from './production.mjs?v=2415';
 import {cleanCityClaims} from './city-achievements.mjs?v=241';
-import {cleanBoard} from './order-board.mjs?v=2414';
+import {cleanBoard} from './order-board.mjs?v=2415';
 // Cities reflect the company's published regional contacts. Themes are fictional
 // game environments inspired by the regions, not representations of real offices.
 export const cities=[

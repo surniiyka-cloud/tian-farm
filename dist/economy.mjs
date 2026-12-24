@@ -1,9 +1,10 @@
+import {trainingPrice} from './tutorial-core.mjs?v=2415';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {investmentPlan,recordInvestment,effectiveUpgrade,progressBonus} from './upgrade-investments.mjs?v=2414';
 import {localBonus} from './regional-perks.mjs?v=241';
 import {bookBonuses} from './catalog.mjs?v=241';
 import {cityPrice,penCapacity,cityIndex,cityHerdLimit} from './farm-rules.mjs?v=241';
-import {ensureProduction,storedMilk,careInterval,milkingCycle,coolingTime,autoCoolingTime,labDuration} from './production.mjs?v=2414';
+import {ensureProduction,storedMilk,careInterval,milkingCycle,coolingTime,autoCoolingTime,labDuration} from './production.mjs?v=2415';
 // Economy v2: the player owns an empty plot and exactly the cost of the first cow.
 // All prices and milk categories below are fictional game values, not real pricing
 // or guidance on the commercial circulation of untested milk.
@@ -13,6 +14,7 @@ export const economyPrices={
 };
 export function economyPrice(s,id){
  const config=economyPrices[id];if(!config)return Infinity;
+ const starter=trainingPrice(s,id);if(starter!==null)return starter;
  const plan=investmentPlan(s,id),level=s.levels[id]||0;
  // Early levels grow geometrically; later levels use a long, bounded curve.
  // Each stage retains ordinary installment pricing and a premium final payment.

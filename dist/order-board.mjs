@@ -1,10 +1,11 @@
+import {trainingDelivery} from './tutorial-core.mjs?v=2415';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {localBonus} from './regional-perks.mjs?v=241';
 import {bookBonuses} from './catalog.mjs?v=241';
 import {cityIndex} from './farm-rules.mjs?v=241';
 import {addXP} from './farm-play.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2414';
-import {ensureProduction} from './production.mjs?v=2414';
+import {saleQuote} from './economy.mjs?v=2415';
+import {ensureProduction} from './production.mjs?v=2415';
 const slots=[
  {grade:'raw',amount:12,customer:'Кафе',names:['Кофейня «Утро»','Пекарня «Колос»','Кафе «Ваниль»']},
  {grade:'raw',amount:18,customer:'Пекарня',names:['Пекарня «Хлебный дом»','Кондитерская «Сладко»','Пекарня «Булочка»']},
@@ -38,15 +39,15 @@ const localNames=[
 const localTypes=['Кофейня','Пекарня','Лавка','Сыроварня','Кондитерская','Молочный контракт'];
 const mod=(n,d)=>((n%d)+d)%d;
 export function boardOrders(s,now=Date.now()){
- const q=saleQuote(s),board=state(s),daily=dailyOrderStatus(s,now),region=cityIndex(s);
+ const q=saleQuote(s),board=state(s),daily=dailyOrderStatus(s,now),region=cityIndex(s),trainingSlot=trainingDelivery(s)?[0,1,2].find(i=>board[i]?.doneDay!==daily.day):-1;
  return slots.map((slot,i)=>{const entry=board[i]||{},done=entry.doneDay===daily.day,limit=daily.remaining===0,round=(entry.round||0)+(entry.doneDay!==null&&entry.doneDay!==undefined&&entry.doneDay!==daily.day?1:0),until=entry.until||0;
-   const variant=mod(daily.day+round,3),milk=Math.min(100+150*s.levels.cooler,slot.amount+Math.min(57,region*3)+variant*3+(region?mod(region*(i+1),5):0));
-   const name=region===0?slot.names[variant]:localTypes[i]+' «'+localNames[region][mod(variant+i,3)]+'»';
+   const training=i===trainingSlot,variant=mod(daily.day+round,3),milk=training?5:Math.min(100+150*s.levels.cooler,slot.amount+Math.min(57,region*3)+variant*3+(region?mod(region*(i+1),5):0));
+   const name=training?'Учебная поставка':region===0?slot.names[variant]:localTypes[i]+' «'+localNames[region][mod(variant+i,3)]+'»';
    const lock=slot.grade==='chilled'&&s.levels.cooler<1?'Нужен охладитель':slot.grade==='certified'&&s.levels.lab<1?'Нужна лаборатория':slot.grade==='certified'&&s.rulesRevision===3&&q.items.certified<1&&ensureProduction(s).tests<1?'Нужны тесты 4Sensor':'';
    const available=slot.grade==='raw'?q.total:slot.grade==='chilled'?q.items.chilled+q.items.certified:q.items.certified;
    const modern=s.rulesRevision===3;
    const unit=slot.grade==='raw'?q.prices.raw*(modern?1.35:1.55):slot.grade==='chilled'?q.prices.chilled*(modern?1.25:1.35):q.prices.certified*(modern?1.35:1.5);
-   return {id:i,name,customer:slot.customer,grade:slot.grade,milk,reward:Math.ceil(milk*unit*(1+bookBonuses(s).orders+localBonus(s,'orders')+(slot.grade==='raw'?bookBonuses(s).rawOrders:0))*(s.rulesRevision===3?1+cityIndex(s)*.015:1)),rep:slot.grade==='certified'?2:1,available,lock,done,limit,wait:done||limit?0:Math.max(0,Math.ceil((until-now)/1000)),ready:!done&&!limit&&!lock&&until<=now&&available>=milk};
+   return {id:i,name,customer:training?'Стартовая поддержка':slot.customer,grade:slot.grade,milk,training,reward:training?100:Math.ceil(milk*unit*(1+bookBonuses(s).orders+localBonus(s,'orders')+(slot.grade==='raw'?bookBonuses(s).rawOrders:0))*(s.rulesRevision===3?1+cityIndex(s)*.015:1)),rep:slot.grade==='certified'?2:1,available,lock,done,limit,wait:done||limit||training?0:Math.max(0,Math.ceil((until-now)/1000)),ready:!done&&!limit&&!lock&&(training||until<=now)&&available>=milk};
  });
 }
 export function fulfillBoard(s,id,now=Date.now()){recordCommand('fulfillBoard',[id]);
@@ -57,5 +58,5 @@ export function fulfillBoard(s,id,now=Date.now()){recordCommand('fulfillBoard',[
  const daily=dailyOrderStatus(s,now),e=state(s)[id];if(e.doneDay!==null&&e.doneDay!==daily.day)e.round++;e.doneDay=daily.day;e.until=0;return o.reward;
 }
 export function discardBoard(s,id,now=Date.now()){recordCommand('discardBoard',[id]);
- const o=boardOrders(s,now).find(o=>o.id===id);if(!o||o.lock||o.wait||o.done||o.limit)return false;const e=state(s)[id];const day=orderDay(now);if(e.doneDay!==null&&e.doneDay!==day){e.round++;e.doneDay=null;}e.round++;e.until=Math.min(nextOrderDay(now),now+Math.round(45000*(1-bookBonuses(s).orderRefresh)));return true;
+ const o=boardOrders(s,now).find(o=>o.id===id);if(!o||o.training||o.lock||o.wait||o.done||o.limit)return false;const e=state(s)[id];const day=orderDay(now);if(e.doneDay!==null&&e.doneDay!==day){e.round++;e.doneDay=null;}e.round++;e.until=Math.min(nextOrderDay(now),now+Math.round(45000*(1-bookBonuses(s).orderRefresh)));return true;
 }

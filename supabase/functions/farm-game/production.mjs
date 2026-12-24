@@ -1,3 +1,4 @@
+import {trainingFastCycle} from './tutorial-core.mjs';
 import {effectiveUpgrade,progressBonus} from './upgrade-investments.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {localBonus} from './regional-perks.mjs';
@@ -22,7 +23,7 @@ export const staffYield=s=>progressBonus(effectiveUpgrade(s,'staff'),.025,.25);
 export const productionSize=s=>s.economy===2?(s.levels.cow>0?(s.rulesRevision===3?round2((5*effectiveUpgrade(s,'cow')+2*effectiveUpgrade(s,'barn')+2*effectiveUpgrade(s,'milker'))*(1+(bookBonuses(s).yield||0)+feederYield(s)+penYield(s)+staffYield(s)+localBonus(s,'yield'))):Math.round((5*s.levels.cow+2*(s.levels.barn||0)+2*s.levels.milker)*(1+(bookBonuses(s).yield||0)+Math.min(.30,(s.levels.feeder||0)*.025)+Math.min(.20,(s.levels.pen||0)*.02)+Math.min(.25,Math.max(0,(s.levels.staff||0)-1)*.025)+localBonus(s,'yield')))):0):12+6*s.levels.cow+Math.floor(s.levels.milker/2);
 const legacyMilking=s=>Math.max(4,Math.round((16-Math.min(12,s.levels.milker))*(1-bookBonuses(s).cycle)));
 export const milkingTime=s=>s.rulesRevision!==3?legacyMilking(s):round2(Math.max(.6,(effectiveUpgrade(s,'milker')<=6?11-effectiveUpgrade(s,'milker'):1.7+3.3/(1+.14*(effectiveUpgrade(s,'milker')-6)))*(1-bookBonuses(s).cycle)) + 5);
-export const milkingCycle=s=>s.rulesRevision===3?(s.production?.auto?round2(milkingTime(s)-5):milkingTime(s)):s.production?.auto?Math.max(5,legacyMilking(s)-5):legacyMilking(s);
+export const milkingCycle=s=>{const normal=s.rulesRevision===3?(s.production?.auto?round2(milkingTime(s)-5):milkingTime(s)):s.production?.auto?Math.max(5,legacyMilking(s)-5):legacyMilking(s);return trainingFastCycle(s)?Math.min(5,normal):normal;};
 export const coolingTime=s=>s.rulesRevision===3?round2(Math.max(.65,(effectiveUpgrade(s,'cooler')<=7?10-effectiveUpgrade(s,'cooler'):1.3+1.7/(1+.1*(effectiveUpgrade(s,'cooler')-7)))*(1-bookBonuses(s).cycle)*(1-(bookBonuses(s).cooling||0))*(1-localBonus(s,'cooling')))):Math.max(3,Math.round((10-Math.min(7,s.levels.cooler))*(1-bookBonuses(s).cycle)*(1-(bookBonuses(s).cooling||0))*(1-localBonus(s,'cooling'))));
 export const autoCoolingTime=s=>s.rulesRevision===3?round2(Math.max(.35,coolingTime(s)*.55)):Math.max(1,Math.min(3,coolingTime(s)/3));
 export const careInterval=s=>{const base=55*(1-bookBonuses(s).careSpeed)*(1-localBonus(s,'care')),l=Math.max(0,(s.rulesRevision===3?effectiveUpgrade(s,'care'):s.levels.care||0)-1),old=base/(1+.38*l);return s.rulesRevision===3?round2(old>=8?old:3+5/(1+.18*Math.max(0,l-Math.max(0,(base/8-1)/.38)))):Math.max(8,Math.round(old));};

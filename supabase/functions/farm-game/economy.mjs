@@ -1,3 +1,4 @@
+import {trainingPrice} from './tutorial-core.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {investmentPlan,recordInvestment,effectiveUpgrade,progressBonus} from './upgrade-investments.mjs';
 import {localBonus} from './regional-perks.mjs';
@@ -13,6 +14,7 @@ export const economyPrices={
 };
 export function economyPrice(s,id){
  const config=economyPrices[id];if(!config)return Infinity;
+ const starter=trainingPrice(s,id);if(starter!==null)return starter;
  const plan=investmentPlan(s,id),level=s.levels[id]||0;
  // Early levels grow geometrically; later levels use a long, bounded curve.
  // Each stage retains ordinary installment pricing and a premium final payment.

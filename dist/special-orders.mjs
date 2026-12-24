@@ -1,12 +1,12 @@
 import {recordCommand} from './command-capture.mjs?v=241';
-import {tutorialStep} from './tutorial-core.mjs?v=241';
+import {tutorialStep} from './tutorial-core.mjs?v=2415';
 import {cityIndex} from './farm-rules.mjs?v=241';
 import {bookBonuses} from './catalog.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2414';
-import {ensureProduction,hasSensorTests,productionSize,milkingCycle,coolingTime,labDuration,labCapacity} from './production.mjs?v=2414';
+import {saleQuote} from './economy.mjs?v=2415';
+import {ensureProduction,hasSensorTests,productionSize,milkingCycle,coolingTime,labDuration,labCapacity} from './production.mjs?v=2415';
 import {addXP} from './farm-play.mjs?v=241';
 import {localBonus} from './regional-perks.mjs?v=241';
-import {orderDay,nextOrderDay} from './order-board.mjs?v=2414';
+import {orderDay,nextOrderDay} from './order-board.mjs?v=2415';
 const int=(n,max=1e6)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export function cleanSpecial(raw){
  const contracts={},events={},offers={};

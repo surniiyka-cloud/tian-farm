@@ -1,4 +1,4 @@
-import {makeBackup,readBackup} from './save-backup.mjs?v=2414';
+import {makeBackup,readBackup} from './save-backup.mjs?v=2415';
 export function initBackupUI({getState,save,currentMode,applyBackup,cityName,fmt}){
  const $=id=>document.getElementById(id);
  const status=$('backup-status'),entry=$('backup-import-code'),file=$('backup-file'),confirm=$('backup-confirm'),inspect=$('backup-inspect');

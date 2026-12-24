@@ -1,12 +1,12 @@
 import {cleanInvestments} from './upgrade-investments.mjs?v=2414';
-import {cleanExpert} from './expert.mjs?v=2414';
+import {cleanExpert} from './expert.mjs?v=2415';
 import {cleanIntros} from './object-intro.mjs?v=241';
-import {cleanSpecial} from './special-orders.mjs?v=2414';
-import {cleanTutorial} from './tutorial-core.mjs?v=241';
-import {cleanCampaign} from './campaign.mjs?v=2414';
-import {cleanProduction,advanceProduction,ensureSensorEconomy} from './production.mjs?v=2414';
-import {cleanNetwork,advanceNetwork,ensureNetwork} from './network.mjs?v=2414';
-import {economyPrice} from './economy.mjs?v=2414';
+import {cleanSpecial} from './special-orders.mjs?v=2415';
+import {cleanTutorial} from './tutorial-core.mjs?v=2415';
+import {cleanCampaign} from './campaign.mjs?v=2415';
+import {cleanProduction,advanceProduction,ensureSensorEconomy} from './production.mjs?v=2415';
+import {cleanNetwork,advanceNetwork,ensureNetwork} from './network.mjs?v=2415';
+import {economyPrice} from './economy.mjs?v=2415';
 export const KEY = 'tian-farm-v1';
 export const TEST_BONUS_ID = '20261223';
 export function grantTestCoins(s, token) {

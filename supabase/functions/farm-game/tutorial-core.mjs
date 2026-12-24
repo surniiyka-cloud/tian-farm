@@ -1,4 +1,4 @@
-// Tutorial records actions, not an arbitrary list of taps, and never modifies resources.
+// Tutorial records actual actions; starter benefits are restricted to the active Kirov onboarding.
 export const tutorialSteps=['cow','milk','sell','care','order','barn','milker','cooler','map','done'];
 export function cleanTutorial(raw){if(!raw||typeof raw!=='object')return null;return {version:1,dismissed:!!raw.dismissed,finished:!!raw.finished,feed:!!raw.feed,water:!!raw.water,map:!!raw.map};}
 export function ensureTutorial(s){
@@ -21,6 +21,13 @@ export function tutorialStep(s,preview=false){
  if(!t.map)return 'map';
  return 'done';
 }
+export const trainingPrices=Object.freeze({barn:25,milker:35,cooler:45});
+export function trainingPrice(s,id){
+ if(s.rulesRevision!==3||!Object.hasOwn(trainingPrices,id)||(s.levels[id]||0)!==0||tutorialStep(s)!==id)return null;
+ return trainingPrices[id];
+}
+export function trainingDelivery(s){return s.rulesRevision===3&&tutorialStep(s)==='order'&&(s.network?.orders?.kirov||0)===0&&(s.orders||0)===0;}
+export function trainingFastCycle(s){return s.rulesRevision===3&&!s.levels.barn&&s.network?.active==='kirov'&&s.network?.unlocked?.length===1&&!s.tutorial?.finished&&!s.tutorial?.dismissed;}
 export function formatSaleAmount(value){
  let n=Math.max(0,Math.floor(Number(value)||0));if(!Number.isFinite(n))return '—';
  if(n<1000)return String(n);
