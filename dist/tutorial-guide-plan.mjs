@@ -1,0 +1,35 @@
+import {price} from './game.mjs?v=241';
+import {saleQuote} from './economy.mjs?v=241';
+import {boardOrders} from './order-board.mjs?v=241';
+
+export function guidePlan(s,step,fmt=String){
+ const p=s.production||{}, t=s.tutorial||{}, qty=saleQuote(s).total;
+ const plan=(title,text,tab,target,extra={})=>({title,text,tab,target,...extra});
+ const care=(kind,reason='')=>plan(kind==='feed'?'Пополни кормушку':'Наполни поилку',reason+'Удерживай выделенную кнопку до 100%. Пополнение бесплатное.','farm','[data-refill="'+kind+'"]',{care:true});
+ const milk=(title,text)=>{
+  if(p.feed<10||p.water<10)return care(p.feed<10?'feed':'water','Корове не хватает запасов. ');
+  const waiting=p.milkingLeft>0;
+  return plan(title,text+' '+(waiting?'Дождись заполнения полосы надоя.':'Нажми «Доить».') ,'farm',waiting||s.levels.milker>0?'#live-yield':'#yield-action',{waiting:waiting||s.levels.milker>0});
+ };
+ if(step==='cow')return plan('Купи первую корову','У тебя 30 монет. Нажми выделенную кнопку, чтобы поселить корову на ферме.','farm','#first-cow');
+ if(step==='milk')return milk('Первый надой','Корова даёт молоко — это твой основной источник монет.');
+ if(step==='sell'&&qty<1)return milk('Собери молоко для продажи','Заполни запас молока, чтобы получить первые монеты.');
+ if(step==='sell')return plan('Продай молоко','Нажми «Продать». Монеты поступят на твой баланс вверху экрана.','farm','#yield-sell');
+ if(step==='care')return care(!t.feed?'feed':'water');
+ if(step==='order'){
+  const list=boardOrders(s).filter(o=>!o.lock&&!o.done&&!o.limit&&!o.wait);
+  const first=list.find(o=>o.ready)||list.find(o=>o.grade==='raw');
+  if(first?.ready)return plan('Отправь первый заказ','За заказ платят больше, чем за обычную продажу. Отправь готовую партию грузовиком.','orders','#board-send',{order:first.id});
+  if(first)return milk('Собери молоко для заказа','Накопи '+fmt(first.milk)+' л (сейчас '+fmt(first.available)+' л). Не продавай его — за заказ получишь больше.');
+  return milk('Подготовь молоко','Заказы скоро обновятся. Собери молоко для следующего клиента.');
+ }
+ if(['barn','milker','cooler'].includes(step)){
+  const cost=price(s,step), [name,description]={barn:['Купи коровник','Коровник увеличивает надой.'],milker:['Купи автодоение','Молоко будет собираться автоматически.'],cooler:['Купи охладитель','Охлаждённое молоко стоит дороже.']}[step];
+  if(s.money>=cost)return plan(name,description+' Нажми оранжевую кнопку покупки · '+fmt(cost)+' монет.','upgrades','[data-buy="'+step+'"]',{upgrade:step});
+  const short='Накопи ещё '+fmt(Math.ceil(cost-s.money))+' монет. ';
+  if(qty>=1)return plan(name,short+'Продай накопленное молоко.','farm','#yield-sell');
+  return milk(name,short+description);
+ }
+ if(step==='map')return plan('Посмотри карту городов','На карте видны требования для открытия следующего города.','farm','#region-map',{map:true});
+ return plan('Отлично, ты освоил основы!','Теперь развивай ферму, выполняй заказы, покупай оборудование и открывай города. При появлении нового объекта покажем, как им пользоваться.','farm',null,{finish:true});
+}
