@@ -1,9 +1,9 @@
 import {recordCommand} from './command-capture.mjs?v=241';
-import {investmentPlan,recordInvestment} from './upgrade-investments.mjs?v=241';
+import {investmentPlan,recordInvestment,effectiveUpgrade,progressBonus} from './upgrade-investments.mjs?v=2414';
 import {localBonus} from './regional-perks.mjs?v=241';
 import {bookBonuses} from './catalog.mjs?v=241';
 import {cityPrice,penCapacity,cityIndex,cityHerdLimit} from './farm-rules.mjs?v=241';
-import {ensureProduction,storedMilk,careInterval} from './production.mjs?v=241';
+import {ensureProduction,storedMilk,careInterval,milkingCycle,coolingTime,autoCoolingTime,labDuration} from './production.mjs?v=2414';
 // Economy v2: the player owns an empty plot and exactly the cost of the first cow.
 // All prices and milk categories below are fictional game values, not real pricing
 // or guidance on the commercial circulation of untested milk.
@@ -13,8 +13,11 @@ export const economyPrices={
 };
 export function economyPrice(s,id){
  const config=economyPrices[id];if(!config)return Infinity;
- const plan=investmentPlan(s,id),exponent=s.rulesRevision===3?plan.exponent:s.levels[id]||0;
- const normal=Math.max(1,Math.ceil(cityPrice(s,Math.floor(config.base*config.growth**exponent))*(1-(bookBonuses(s)[id+'Cost']||0))));
+ const plan=investmentPlan(s,id),level=s.levels[id]||0;
+ // Early levels grow geometrically; later levels use a long, bounded curve.
+ // Each stage retains ordinary installment pricing and a premium final payment.
+ const factor=s.rulesRevision===3?config.growth**Math.min(5,level)*(1+Math.max(0,level-5)*.16)**2.4:config.growth**level;
+ const normal=Math.max(1,Math.ceil(cityPrice(s,Math.floor(config.base*factor))*(1-(bookBonuses(s)[id+'Cost']||0))));
  return s.rulesRevision===3&&plan.final?Math.ceil(normal*plan.multiplier):normal;
 }
 export function ensureEconomy(s,newGame=false){
@@ -50,19 +53,24 @@ export function upgradeRequirement(s,id){
 export function buyEconomic(s,id){recordCommand('buyEconomic',[id]);
  if(!economyPrices[id]||upgradeRequirement(s,id))return false;
  const price=economyPrice(s,id);if(s.money<price||!Number.isFinite(price))return false;
- s.money-=price;if(s.rulesRevision===3&&!recordInvestment(s,id,investmentPlan(s,id)))return true;
- s.levels[id]=(s.levels[id]||0)+1;
- if(id==='care')ensureProduction(s).careLeft=Math.min(ensureProduction(s).careLeft||0,careInterval(s));
- if(id==='lab'&&s.levels.lab===1){const p=ensureProduction(s);if(!p.sensorAutoChosen)p.autoTest=p.tests>0;}
+ const p=ensureProduction(s),oldCycle=milkingCycle(s),oldCooling=p.auto?autoCoolingTime(s):coolingTime(s),oldCare=careInterval(s),oldLab=labDuration(s);
+ s.money-=price;const complete=s.rulesRevision!==3||recordInvestment(s,id,investmentPlan(s,id));
+ if(complete)s.levels[id]=(s.levels[id]||0)+1;
+ // Rescale the remaining portion of a running cycle after every investment.
+ if(s.rulesRevision===3){if(p.milkingLeft>0)p.milkingLeft=Math.max(0,p.milkingLeft*milkingCycle(s)/oldCycle);if(p.coolingLeft>0)p.coolingLeft*=((p.auto?autoCoolingTime(s):coolingTime(s))/oldCooling);if(p.careLeft>0)p.careLeft*=careInterval(s)/oldCare;if(p.lab?.left>0&&id==='lab'){p.lab.left*=labDuration(s)/oldLab;p.lab.duration=labDuration(s);}}
+ if(id==='care'&&complete)ensureProduction(s).careLeft=Math.min(ensureProduction(s).careLeft||0,careInterval(s));
+ if(id==='lab'&&complete&&s.levels.lab===1){const p=ensureProduction(s);if(!p.sensorAutoChosen)p.autoTest=p.tests>0;}
  return true;
 }
+export const territoryBonus=s=>s.rulesRevision===3?progressBonus(effectiveUpgrade(s,'territory'),.02,.20,.15):Math.min(.20,(s.levels.territory||0)*.02);
 export function marketUnitPrices(s){
- const factor=s.rulesRevision===3?Math.pow(1.14,cityIndex(s)):1;return{raw:Math.round(2*factor*(1+localBonus(s,'raw'))),chilled:Math.round((3+Math.min(3,Math.floor(s.levels.cooler/4)))*factor*(1+localBonus(s,'chilled'))),certified:Math.round((5+Math.min(12,s.levels.lab)+(s.rulesRevision===3?0:Math.min(4,(s.campaign?.owned||[]).filter(x=>['test','ekomilk','scan'].includes(x)).length)))*factor*(1+localBonus(s,'premium')))};
+ const modern=s.rulesRevision===3,factor=modern?Math.pow(1.14,cityIndex(s)):1,round=n=>modern?Math.round(n*100)/100:Math.round(n);
+ return{raw:Math.round(2*factor*(1+localBonus(s,'raw'))),chilled:round((3+(modern?progressBonus(effectiveUpgrade(s,'cooler'),.25,3,1.5):Math.min(3,Math.floor(s.levels.cooler/4))))*factor*(1+localBonus(s,'chilled'))),certified:round((5+(modern?progressBonus(effectiveUpgrade(s,'lab'),1,12,8):Math.min(12,s.levels.lab)+Math.min(4,(s.campaign?.owned||[]).filter(x=>['test','ekomilk','scan'].includes(x)).length)))*factor*(1+localBonus(s,'premium')))};
 }
 export function saleQuote(s){
  const p=ensureProduction(s),prices=marketUnitPrices(s),items={raw:Math.floor(p.raw),chilled:Math.floor(p.cooled),certified:Math.floor(s.milk)};
  const total=Object.values(items).reduce((a,b)=>a+b,0);
- const b=bookBonuses(s),value=Math.ceil((Object.entries(items).reduce((a,[k,n])=>a+n*prices[k]*(k==='certified'?1+b.premium:k==='raw'?1+b.raw:1+b.chilled),0))*(1+b.sale+Math.min(.20,(s.levels.territory||0)*.02)));
+ const b=bookBonuses(s),value=Math.ceil((Object.entries(items).reduce((a,[k,n])=>a+n*prices[k]*(k==='certified'?1+b.premium:k==='raw'?1+b.raw:1+b.chilled),0))*(1+b.sale +territoryBonus(s)));
  return{total,value,items,prices};
 }
 function consume(s,items){const p=ensureProduction(s);p.raw-=items.raw||0;p.cooled-=items.chilled||0;s.milk-=items.certified||0;}

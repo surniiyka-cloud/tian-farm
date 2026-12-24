@@ -1,10 +1,10 @@
 import {labGuideSteps} from './lab-guide.mjs?v=248';
-import {investmentProgress} from './upgrade-investments.mjs?v=241';
+import {investmentProgress} from './upgrade-investments.mjs?v=2414';
 import {makeLabSpectator} from './lab-spectator.mjs?v=241';
-import {bindCareHold} from './hold-care.mjs?v=241';
+import {bindCareHold} from './hold-care.mjs?v=2414';
 import {visualStage,cowAppearance,cityIndex} from './farm-rules.mjs?v=241';
-import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=241';
-import {buyEconomic,economyPrice,marketUnitPrices} from './economy.mjs?v=241';
+import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2414';
+import {buyEconomic,economyPrice,marketUnitPrices} from './economy.mjs?v=2414';
 import {passportImage,cowNames,passportStage,cowPassport} from './passports.mjs?v=241';
 const $=id=>document.getElementById(id);
 export function initProductionUI({getState,action,notify,fmt,icon}){
@@ -76,10 +76,10 @@ export function initProductionUI({getState,action,notify,fmt,icon}){
   $('prod-water').textContent=Math.ceil(p.water)+'%';$('water-fill').style.width=p.water+'%';
   for(const kind of ['feed','water']){const b=$(kind+'-herd');b.disabled=p[kind]>=100;b.textContent=b.disabled?'Заполнено':'Удерживать';b.style.setProperty('--care-fill',p[kind]+'%');}
   const cowStage=s.rulesRevision===3?cowAppearance(s.levels.cow,cityIndex(s)):passportStage(s.levels.cow),art=$('herd-cow-art'),path=cowPassport(cowStage);if(art.getAttribute('src')!==path)art.src=path;$('herd-cow-name').textContent=cowNames[cowStage];
-  $('herd-yield').textContent=fmt(productionSize(s))+' л';
+  $('herd-yield').textContent=productionSize(s).toLocaleString('ru-RU',{maximumFractionDigits:2})+' л';
   $('herd-raw').textContent=fmt(p.raw)+' л';
   $('milk-cycle').disabled=!canMilk(s);
-  const cycle=p.auto?Math.max(5,milkingTime(s)-5):milkingTime(s),percent=Math.max(0,Math.min(100,100*(1-p.milkingLeft/cycle)));$('milk-progress-fill').style.width=percent+'%';$('milk-progress').setAttribute('aria-valuenow',String(Math.round(percent)));$('milk-timer').textContent=p.milkingLeft>0?Math.ceil(p.milkingLeft)+' с':'Готово';$('milk-cycle').textContent=p.milkingLeft>0?'Молоко копится':p.feed<10||p.water<10?'Нужен уход':canMilk(s)?'Собрать молоко':'Танк заполнен';$('herd-auto').textContent=s.levels.care>0?'Автоуход · '+Math.ceil(p.careLeft||0)+' с до пополнения':s.levels.milker>0?'Автодоение · '+cycle+' с':'Ручная дойка · '+cycle+' с';
+  const cycle=milkingCycle(s),percent=Math.max(0,Math.min(100,100*(1-p.milkingLeft/cycle)));$('milk-progress-fill').style.width=percent+'%';$('milk-progress').setAttribute('aria-valuenow',String(Math.round(percent)));$('milk-timer').textContent=p.milkingLeft>0?Math.ceil(p.milkingLeft)+' с':'Готово';$('milk-cycle').textContent=p.milkingLeft>0?'Молоко копится':p.feed<10||p.water<10?'Нужен уход':canMilk(s)?'Собрать молоко':'Танк заполнен';$('herd-auto').textContent=s.levels.care>0?'Автоуход · '+Math.ceil(p.careLeft||0)+' с до пополнения':s.levels.milker>0?'Автодоение · '+cycle+' с':'Ручная дойка · '+cycle+' с';
   $('cool-raw').textContent=fmt(p.raw)+' л';$('cool-working').textContent=fmt(p.cooling)+' л';$('cool-ready').textContent=fmt(p.cooled)+' л';
   $('cool-start').disabled=p.raw<=0||p.cooling>0;
   $('cool-start').textContent=p.cooling>0?'Охлаждение · '+Math.ceil(p.coolingLeft)+' с':'Охладить сырое молоко';

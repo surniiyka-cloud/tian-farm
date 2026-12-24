@@ -1,7 +1,7 @@
 // Lightweight original stylized scenery. All meshes are decorative; no new
 // hit targets, navigation, money or server operations are introduced.
 import * as T from './vendor/three/three.module.min.mjs';
-import {villagePlan,developmentPlan} from './world-development.mjs?v=2413';
+import {villagePlan,developmentPlan} from './world-development.mjs?v=2414';
 const material=(color,roughness=.78,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g;};
 const mesh=(p,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);p.add(m);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;return m;};
@@ -26,13 +26,13 @@ function windowAt(p,P,x,y,z,w=.43,h=.53){
 }
 function cottage(p,plan,P,winter){
  const g=group(p,plan.x,0,plan.z),s=plan.scale;g.scale.setScalar(s);
- const rural=['forest','siberia','north'].includes(plan.kind),southern=['south','field'].includes(plan.kind);
+ const rural=['forest','siberia','north'].includes(plan.kind),southern=['south','field'].includes(plan.kind),distant=Math.abs(plan.x)>15||plan.z<-15;
  const w=2.8,d=2.1,h=1.5,rise=southern?.60:.92;
  const wall=material(rural?[0xad8059,0xc3a17c,0x829c83][plan.style]:[0xe0c2a0,0xe6d6b8,0xb7c9bf][plan.style]);
  const roofMat=material([0x6a8188,0xa05f50,0x596e64][plan.style]);
  box(g,w+.18,.13,d+.18,P.dark,0,.065,0);box(g,w,h,d,wall,0,h*.5+.09,0);gable(g,w+.12,d,h+.1,rise,roofMat,P.snow,winter);
- if(rural)for(let y=.22;y<h;y+=.22)box(g,w,.035,.035,P.wood,0,y,d/2+.02);
- windowAt(g,P,-.77,.91,d/2+.04);windowAt(g,P,.77,.91,d/2+.04);
+ if(rural&&!distant)for(let y=.22;y<h;y+=.22)box(g,w,.035,.035,P.wood,0,y,d/2+.02);
+ if(distant){for(const x of [-.77,.77])box(g,.43,.53,.06,P.window,x,.91,d/2+.045);}else{windowAt(g,P,-.77,.91,d/2+.04);windowAt(g,P,.77,.91,d/2+.04);}
  box(g,.45,.83,.08,P.dark,0,.54,d/2+.05);box(g,.62,.12,.38,P.trim,0,.12,d/2+.21);
  box(g,.75,.10,.55,P.roof,0,1.10,d/2+.24);
  box(g,.29,.85,.30,P.dark,-.69,h+rise*.60,-.28);
@@ -54,8 +54,8 @@ function bird(p,P){
  for(const side of [-1,1]){const pivot=group(g,0,0,side*.08),wing=box(pivot,.18,.035,.32,P.dark,-.055,0,side*.16);wing.rotation.y=side*.15;wings.push(pivot);}
  return {g,wings};
 }
-export function makeVillage(parent,city,winter){
- const root=group(parent),P=palette(winter),plan=villagePlan(city),r=plan.road;
+export function makeVillage(parent,city,winter,grade=0){
+ const root=group(parent),P=palette(winter),plan=villagePlan(city,grade),r=plan.road;
  let range=r.right-r.left;
  if(!plan.capital){
   for(let start=r.left;start<r.right;start+=5){const length=Math.min(5,r.right-start);box(root,length,.045,r.width+.30,P.snow,start+length/2,.027,r.z);box(root,length,.05,r.width,P.asphalt,start+length/2,.05,r.z);}
@@ -63,7 +63,7 @@ export function makeVillage(parent,city,winter){
   for(let x=r.left+1;x<r.right-1;x+=2.6)box(root,.86,.009,.055,P.white,x,.081,r.z);
  }
  const smokeMat=material(winter?0xe0e7eb:0xd3dbdb,.95,0,{transparent:true,opacity:.54,depthWrite:false}),smoke=[];
- for(const h of plan.houses){const chimney=cottage(root,h,P,winter);for(let i=0;i<3;i++){const puff=ball(chimney,.14,smokeMat,0,0,0,1.1,.9,1.0);smoke.push({puff,i,offset:h.x*.08});}}
+ for(const [houseIndex,h] of plan.houses.entries()){const chimney=cottage(root,h,P,winter);if(houseIndex%3!==0)continue;for(let i=0;i<3;i++){const puff=ball(chimney,.14,smokeMat,0,0,0,1.1,.9,1.0);smoke.push({puff,i,offset:h.x*.08});}}
  const car=vehicle(root,P),birds=[bird(root,P),bird(root,P),bird(root,P)];
  function tick(t,night=0){
   const cycle=(t/23)%1,forward=Math.floor(t/23)%2===0;
@@ -123,4 +123,39 @@ export function makeDevelopment(parent,levels,bounds,winter){
 }
 export function disposeDecor(o){
  if(!o)return;const gs=new Set(),ms=new Set(),ts=new Set();o.traverse(m=>{if(m.geometry)gs.add(m.geometry);if(m.material)for(const v of Array.isArray(m.material)?m.material:[m.material])ms.add(v);if(m.userData.ownedTexture)ts.add(m.userData.ownedTexture);});o.removeFromParent();for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts)t.dispose();
+}
+
+// Low-poly, gently animated woodland animals. Decorative only.
+export function makeWildlife(parent,paths,winter){
+ const root=group(parent),fur={hare:material(winter?0xe9ece9:0xa8a491),fox:material(0xc76c36),deer:material(0x9c7658),squirrel:material(0xb96c42),cream:material(0xf4e4cb),nose:material(0x392c28),antler:material(0x8c7c64)};
+ function create(kind,path,index){
+  const g=group(root),h=group(g),legs=[],mat=fur[kind];let tail;
+  const limb=(x,z,len,r)=>{const pivot=group(h,x,len,z);cyl(pivot,r*.72,r,len,mat,0,-len*.45,0,6);ball(pivot,r,fur.nose,.025,-len*.94,0,1.2,.52,.9);legs.push(pivot);};
+  if(kind==='deer'){
+   ball(h,.34,mat,0,.68,0,1.38,.83,.58);ball(h,.20,mat,.34,.92,0,.65,1.60,.76);ball(h,.19,mat,.47,1.19,0,1.25,.78,.70);ball(h,.11,fur.cream,.66,1.16,0,1.1,.70,.82);
+   for(const z of [-.12,.12]){ball(h,.095,mat,.37,1.36,z,1.0,1.7,.45);ball(h,.036,fur.nose,.54,1.22,z);bar(h,[.43,1.34,z],[.36,1.62,z*1.6],fur.antler,.038);bar(h,[.38,1.49,z*1.3],[.23,1.60,z*1.8],fur.antler,.026);}
+   for(const x of [-.26,.27])for(const z of [-.13,.13])limb(x,z,.49,.055);tail=group(h,-.42,.78,0);ball(tail,.12,fur.cream,-.08,.02,0,1.3,.62,.7);
+  }else if(kind==='fox'){
+   ball(h,.23,mat,0,.39,0,1.58,.85,.67);ball(h,.21,mat,.36,.53,0,1.10,1,.75);ball(h,.13,fur.cream,.52,.49,0,1.35,.72,.90);ball(h,.046,fur.nose,.67,.52,0);
+   for(const z of [-.12,.12]){const ear=cyl(h,0,.09,.19,mat,.29,.76,z,4);ear.rotation.z=-.12;ball(h,.035,fur.nose,.42,.59,z);}
+   for(const x of [-.26,.25])for(const z of [-.10,.10])limb(x,z,.25,.043);tail=group(h,-.35,.42,0);ball(tail,.16,mat,-.25,0,0,2.1,.86,.75);ball(tail,.115,fur.cream,-.51,0,0,1.2,.96,.8);
+  }else{
+   const rabbit=kind==='hare';ball(h,rabbit?.22:.18,mat,-.04,.26,0,1.18,1.04,.82);ball(h,.15,mat,.20,.36,0,1,.95,.85);
+   for(const z of [-.075,.075]){ball(h,rabbit?.08:.065,mat,.16,.51+(rabbit?.06:0),z,.66,rabbit?2.45:1.24,.52);if(rabbit)ball(h,.041,fur.cream,.19,.56,z,.35,2.3,.5);ball(h,.029,fur.nose,.27,.39,z);}
+   ball(h,.035,fur.nose,.34,.32,0);for(const x of [-.15,.17])for(const z of [-.085,.085])limb(x,z,.13,.057);
+   tail=group(h,-.25,.30,0);if(rabbit)ball(tail,.10,fur.cream,-.02,0,0,1,1,1);else{ball(tail,.15,mat,-.14,.20,0,.75,2.05,.74);ball(tail,.105,mat,-.02,.37,0,.85,1.25,.8);}
+  }
+  g.scale.setScalar(kind==='hare'?1.1:kind==='squirrel'?1.2:1);return{g,h,legs,tail,kind,path,index};
+ }
+ const kinds=['hare','fox','deer','squirrel','hare'];const animals=paths.slice(0,5).map((path,i)=>create(kinds[i],path,i));
+ function tick(t){
+  for(const a of animals){const speed=a.kind==='deer'?.115:a.kind==='fox'?.155:.19,q=(t*speed+a.index*.41)%4,forward=q<2,inPath=forward?q:4-q,j=Math.min(1,Math.floor(inPath)),u=inPath-j,[x,z]=a.path[j],[X,Z]=a.path[j+1];
+   a.g.position.set(x+(X-x)*u,0,z+(Z-z)*u);a.g.rotation.y=-Math.atan2((Z-z)*(forward?1:-1),(X-x)*(forward?1:-1));
+   const gait=t*(a.kind==='deer'?5:a.kind==='fox'?8:10)+a.index;
+   for(let i=0;i<a.legs.length;i++)a.legs[i].rotation.z=Math.sin(gait+((i===0||i===3)?0:Math.PI))*.34;
+   a.h.position.y=a.kind==='hare'||a.kind==='squirrel'?Math.max(0,Math.sin(gait))*.10:Math.sin(gait*2)*.018;
+   if(a.tail)a.tail.rotation.y=Math.sin(t*3+a.index)*.24;
+  }
+ }
+ return{root,tick,count:animals.length};
 }

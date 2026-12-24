@@ -7,14 +7,17 @@ export function development(levels){
  return {...v,next,percent:next===null?100:Math.round((v.total-from)*100/(next-from)),description:developmentDescriptions[v.grade]};
 }
 // Village and roadway are outside the playable farm and on the dry side of rivers.
-export function villagePlan(city){
- const wet=['volga','north'].includes(city.theme),capital=city.theme==='capital';
+export function villagePlan(city,grade=0){
+ const wet=['volga','north'].includes(city.theme),capital=city.theme==='capital',g=Math.min(5,Math.max(0,grade));
  const road={left:wet?-6.65:-29,right:29,z:-8.9,width:2.55};
- const houses=capital?[]:(wet?[[ -4.8,-12.5],[1.0,-13.1],[7.0,-12.25]]:[[-6.8,-12.6],[-.7,-13.5],[5.7,-12.6],[11.3,-13.1]]).map(([x,z],i)=>({x,z,style:(city.index+i)%3,scale:.82+.1*((city.index+i)%3),kind:city.theme}));
+ const base=capital?[[-19,-12.5],[19,-12.5]]:wet?[[-4.8,-12.5],[1,-13.1],[7,-12.25],[12.5,-12.9],[18,-12.3]]:[[-11.8,-12.7],[-6.8,-12.6],[-.7,-13.5],[5.7,-12.6],[11.3,-13.1],[16.4,-12.5]];
+ const additions=capital?[[-23.5,-12.2],[23.5,-12.2],[-18,-17],[18,-17],[-23,-17],[23,-17],[-7,-18],[7,-18],[-13,-18],[13,-18]]:wet?[[23,-12.8],[3.3,-17.2],[-2.8,-17.1],[9.3,-17.2],[14.5,-17.3],[20,-17.1],[25,-17.3],[14.7,-21.5],[20.6,-21.6],[25,-21.8]]:[[-17,-12.5],[21.5,-12.7],[-22,-12.8],[2.5,-17],[-4,-17.2],[8.6,-17.3],[-10,-17.2],[14.4,-17.3],[-15.7,-17.5],[20,-17.5]];
+ const houses=[...base,...additions.slice(0,g*2)].map(([x,z],i)=>({x,z,style:(city.index+i)%3,scale:.82+.1*((city.index+i)%3),kind:city.theme}));
  return {road,houses,capital,wet};
 }
 export function villageClearance(city,x,z,r=0){
- const {road,houses,wet}=villagePlan(city);
+ // Reserve future plots so new homes never intersect the already generated forest.
+ const {road,houses,wet}=villagePlan(city,5);
  if(wet&&Math.hypot(x-road.left,z-road.z)<1.50+r)return false;
  if(x>road.left-r&&x<road.right+r&&Math.abs(z-road.z)<road.width/2+r+.25)return false;
  if(city.theme==='capital'&&Math.abs(z+12)<1.9+r&&Math.abs(x)<15.8+r)return false;
@@ -31,4 +34,20 @@ export function developmentClearance(plan,x,z,r=0){
  if(plan.grade>=4)areas.push([plan.annex.x,plan.annex.z,1.4,1.2]);
  if(plan.grade>=5)areas.push([plan.solar.x,plan.solar.z,1.45,1.2]);
  return !areas.some(([a,b,w,h])=>Math.abs(x-a)<w+r+.18&&Math.abs(z-b)<h+r+.18);
+}
+
+// Tiny wildlife follows short routes in the woodland fringe, not the player yard.
+export function wildlifePaths(city,bounds,trees=[],dry=()=>true){
+ const candidates=[
+  [[-8.5,4.2],[-9.5,6.1],[-8.8,8.5]],[[9.8,5],[10.8,6.7],[10.2,9.3]],
+  [[-7.5,9.7],[-9.0,11.3],[-8.5,13.2]],[[10.1,10.6],[11.6,12.2],[10.5,14]],
+  [[-10.5,.9],[-11.4,2.1],[-10.8,4]],[[12.5,-.4],[13.2,1.3],[12.6,3.8]],
+  [[-7.8,12.2],[-6.1,14.4],[-8.3,15.2]],[[5.9,14.4],[7.4,15.9],[9.2,14.9]],
+  [[-9.2,-4],[-9.4,-1.7],[-9.3,.3]],[[12.6,5],[13.1,7],[12.8,9]],
+  [[-5.8,11.5],[-5.7,13.4],[-6.8,15.7]],[[8.2,12.4],[9.7,13.6],[10.8,15.1]]
+ ];
+ const max=developmentPlan({cow:50},bounds),safe=(x,z)=>dry(city,x,z,.7)&&villageClearance(city,x,z,.3)&&developmentClearance(max,x,z,.4)&&!(x>bounds.left-.8&&x<bounds.right+.8&&z>bounds.back-.8&&z<bounds.front+.8)&&!trees.some(t=>Math.hypot(x-t[0],z-t[1])<.57);
+ for(const x of [-12.2,-10.7,-9.2,-7.2,9.5,10.8,12.4,14])for(const z of [-2,1.1,4.2,7.3,10.4,13.5])candidates.push([[x,z],[x+.4,z+.65],[x-.2,z+1.3]]);
+ const routes=candidates.filter(points=>points.slice(1).every(([x,z],i)=>{const [a,b]=points[i];for(let j=0;j<=10;j++){const t=j/10;if(!safe(a+(x-a)*t,b+(z-b)*t))return false;}return true;}));
+ const selected=[];for(const p of routes){if(!selected.some(q=>Math.hypot(p[0][0]-q[0][0],p[0][1]-q[0][1])<2.1))selected.push(p);if(selected.length>=5)break;}return selected;
 }

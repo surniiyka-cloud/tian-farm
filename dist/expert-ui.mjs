@@ -1,4 +1,4 @@
-import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert,expertProductImage,ensureExpert,caseById} from './expert.mjs?v=241';
+import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert,expertProductImage,ensureExpert,caseById} from './expert.mjs?v=2414';
 import {productById,productPrice,bonusLabel} from './catalog.mjs?v=241';
 import {formatSaleAmount} from './tutorial-core.mjs?v=241';
 export function initExpertUI({getState,action,fmt,notify,onReward,openProduct,learning}){

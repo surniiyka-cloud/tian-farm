@@ -1,4 +1,4 @@
-import {festivalOrder,contractOrder,fulfillFestival,fulfillContract} from './special-orders.mjs?v=241';
+import {festivalOrder,contractOrder,fulfillFestival,fulfillContract} from './special-orders.mjs?v=2414';
 import {regionalPerk} from './regional-perks.mjs?v=241';
 import {formatSaleAmount} from './tutorial-core.mjs?v=241';
 export function initSpecialUI({getState,action,fmt,notify,onReward,openOrders,onFestival,onContractArrive,onContractDone}){

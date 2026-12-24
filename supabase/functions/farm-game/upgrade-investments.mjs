@@ -36,3 +36,17 @@ export function investmentProgress(s,id){
  const steps=4+Math.floor(city/7)+(next-from-1),done=Math.max(0,level-from)+paid;
  return {stage,percent:Math.min(99,Math.round(done/steps*100)),label:q.final?'Финальный платёж · новый облик':`Облик · ${done} / ${steps} вложений`,final:q.final,paid,steps:installments,done,total:steps};
 }
+
+// Investments improve performance immediately; completed levels alone govern
+// physical quantities, unlocks, ranking and model changes.
+export function effectiveUpgrade(s,id){
+ const level=s.levels[id]||0;if(s.rulesRevision!==3)return level;
+ const city=s.network?.active||'kirov',saved=s.upgradeInvestments?.[city]?.[id];
+ if(!saved||saved.level!==level||saved.paid<=0)return level;
+ const q=investmentPlan(s,id);return level+q.paid/q.installments;
+}
+// Preserve established early-game increments, then taper instead of stalling.
+export function progressBonus(level,step,limit,extra=limit*.5){
+ const n=Math.max(0,level),threshold=limit/step;
+ return n<=threshold?n*step:limit+extra*(1-1/(1+(n-threshold)*step/Math.max(.001,extra)));
+}

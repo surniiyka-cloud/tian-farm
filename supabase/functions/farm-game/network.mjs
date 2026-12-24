@@ -63,7 +63,7 @@ export function activeCity(s){return cityById(ensureNetwork(s).active);}
 export function cityRequirements(index){
  const i=Math.max(0,Math.min(19,index||0));if(i<2)return {upgrades:12,orders:6,revenueMultiplier:1,levels:{cow:4,barn:1,milker:1,cooler:1}};
  const equipment=Math.min(6,2+Math.floor((i-2)/4));
- return {upgrades:18+(i-2)*3,orders:10+(i-2)*2,revenueMultiplier:1.35+(i-2)*.22,
+ return {upgrades:18+(i-2)*3,orders:10+(i-2)*2,revenueMultiplier:1.55+(i-2)*.25,
   levels:{cow:Math.min(16,6+Math.floor((i-2)/2)),barn:equipment,milker:equipment,cooler:equipment,...(i>=5?{staff:Math.min(4,1+Math.floor((i-5)/5))}:{}),...(i>=8?{territory:Math.min(6,2+Math.floor((i-8)/3))}:{}),...(i>=10?{care:Math.min(4,1+Math.floor((i-10)/3))}:{})}};
 }
 const infrastructureNames={cow:'Коровы',barn:'Коровник',milker:'Автодоение',cooler:'Охладитель',staff:'Сотрудники',territory:'Благоустройство',care:'Автоуход'};
@@ -105,7 +105,7 @@ export function travel(s,id){recordCommand('travel',[id]);
 }
 export function passiveRate(s){
  const n=ensureNetwork(s);
- return Object.values(n.farms).reduce((sum,f)=>sum+.13+Math.min(2.5,totalUpgrades(f.levels)*.035),0);
+ return Object.values(n.farms).reduce((sum,f)=>sum+(s.rulesRevision===3?(.04+Math.min(.6,totalUpgrades(f.levels)*.012)):(.13+Math.min(2.5,totalUpgrades(f.levels)*.035))),0);
 }
 export function advanceNetwork(s,seconds){
  const n=ensureNetwork(s);n.passive=Math.min(100000,n.passive+passiveRate(s)*nonnegative(seconds,7200));

@@ -3,7 +3,7 @@ import {tutorialStep} from './tutorial-core.mjs';
 import {cityIndex} from './farm-rules.mjs';
 import {bookBonuses} from './catalog.mjs';
 import {saleQuote} from './economy.mjs';
-import {ensureProduction,hasSensorTests,productionSize,milkingTime,coolingTime,labDuration,labCapacity} from './production.mjs';
+import {ensureProduction,hasSensorTests,productionSize,milkingCycle,coolingTime,labDuration,labCapacity} from './production.mjs';
 import {addXP} from './farm-play.mjs';
 import {localBonus} from './regional-perks.mjs';
 import {orderDay,nextOrderDay} from './order-board.mjs';

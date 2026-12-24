@@ -1,6 +1,6 @@
-import {price} from './game.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=241';
-import {boardOrders} from './order-board.mjs?v=241';
+import {price} from './game.mjs?v=2414';
+import {saleQuote} from './economy.mjs?v=2414';
+import {boardOrders} from './order-board.mjs?v=2414';
 
 export function guidePlan(s,step,fmt=String){
  const p=s.production||{}, t=s.tutorial||{}, qty=saleQuote(s).total;

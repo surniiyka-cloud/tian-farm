@@ -1,3 +1,4 @@
+import {effectiveUpgrade,progressBonus} from './upgrade-investments.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {localBonus} from './regional-perks.mjs';
 import {bookBonuses,productById,productPrice} from './catalog.mjs';
@@ -12,17 +13,26 @@ export const LAB_CHECKS=[
  {id:'ekomilk',name:'EKOMILK-120',label:'Состав молока',desc:'Ультразвуковой анализ шести параметров состава.',image:'ekomilk'},
  {id:'scan',name:'EKOMILK-Skan',label:'Соматические клетки',desc:'Прибор для определения количества соматических клеток.',image:'scan'}
 ];
-export const productionSize=s=>s.economy===2?(s.levels.cow>0?Math.round((5*s.levels.cow+2*(s.levels.barn||0)+2*s.levels.milker)*(1+(bookBonuses(s).yield||0)+Math.min(.30,(s.levels.feeder||0)*.025)+Math.min(.20,(s.levels.pen||0)*.02)+Math.min(.25,Math.max(0,(s.levels.staff||0)-1)*.025)+localBonus(s,'yield'))):0):12+6*s.levels.cow+Math.floor(s.levels.milker/2);
-export const milkingTime=s=>Math.max(4,Math.round((16-Math.min(12,s.levels.milker))*(1-bookBonuses(s).cycle)));
-export const coolingTime=s=>Math.max(3,Math.round((10-Math.min(7,s.levels.cooler))*(1-bookBonuses(s).cycle)*(1-(bookBonuses(s).cooling||0))*(1-localBonus(s,'cooling'))));
-export const careInterval=s=>Math.max(8,Math.round(55*(1-bookBonuses(s).careSpeed)*(1-localBonus(s,'care'))/(1+.38*Math.max(0,(s.levels.care||0)-1))));
+const round2=n=>Math.round(n*100)/100;
+export const feederYield=s=>progressBonus(effectiveUpgrade(s,'feeder'),.025,.30);
+export const feederSaving=s=>progressBonus(effectiveUpgrade(s,'feeder'),.04,.50,.23);
+export const drinkerSaving=s=>progressBonus(effectiveUpgrade(s,'drinker'),.06,.50,.23);
+export const penYield=s=>progressBonus(effectiveUpgrade(s,'pen'),.02,.20);
+export const staffYield=s=>progressBonus(effectiveUpgrade(s,'staff'),.025,.25);
+export const productionSize=s=>s.economy===2?(s.levels.cow>0?(s.rulesRevision===3?round2((5*effectiveUpgrade(s,'cow')+2*effectiveUpgrade(s,'barn')+2*effectiveUpgrade(s,'milker'))*(1+(bookBonuses(s).yield||0)+feederYield(s)+penYield(s)+staffYield(s)+localBonus(s,'yield'))):Math.round((5*s.levels.cow+2*(s.levels.barn||0)+2*s.levels.milker)*(1+(bookBonuses(s).yield||0)+Math.min(.30,(s.levels.feeder||0)*.025)+Math.min(.20,(s.levels.pen||0)*.02)+Math.min(.25,Math.max(0,(s.levels.staff||0)-1)*.025)+localBonus(s,'yield')))):0):12+6*s.levels.cow+Math.floor(s.levels.milker/2);
+const legacyMilking=s=>Math.max(4,Math.round((16-Math.min(12,s.levels.milker))*(1-bookBonuses(s).cycle)));
+export const milkingTime=s=>s.rulesRevision!==3?legacyMilking(s):round2(Math.max(.6,(effectiveUpgrade(s,'milker')<=6?11-effectiveUpgrade(s,'milker'):1.7+3.3/(1+.14*(effectiveUpgrade(s,'milker')-6)))*(1-bookBonuses(s).cycle)) + 5);
+export const milkingCycle=s=>s.rulesRevision===3?(s.production?.auto?round2(milkingTime(s)-5):milkingTime(s)):s.production?.auto?Math.max(5,legacyMilking(s)-5):legacyMilking(s);
+export const coolingTime=s=>s.rulesRevision===3?round2(Math.max(.65,(effectiveUpgrade(s,'cooler')<=7?10-effectiveUpgrade(s,'cooler'):1.3+1.7/(1+.1*(effectiveUpgrade(s,'cooler')-7)))*(1-bookBonuses(s).cycle)*(1-(bookBonuses(s).cooling||0))*(1-localBonus(s,'cooling')))):Math.max(3,Math.round((10-Math.min(7,s.levels.cooler))*(1-bookBonuses(s).cycle)*(1-(bookBonuses(s).cooling||0))*(1-localBonus(s,'cooling'))));
+export const autoCoolingTime=s=>s.rulesRevision===3?round2(Math.max(.35,coolingTime(s)*.55)):Math.max(1,Math.min(3,coolingTime(s)/3));
+export const careInterval=s=>{const base=55*(1-bookBonuses(s).careSpeed)*(1-localBonus(s,'care')),l=Math.max(0,(s.rulesRevision===3?effectiveUpgrade(s,'care'):s.levels.care||0)-1),old=base/(1+.38*l);return s.rulesRevision===3?round2(old>=8?old:3+5/(1+.18*Math.max(0,l-Math.max(0,(base/8-1)/.38)))):Math.max(8,Math.round(old));};
 export const SENSOR_PACK_SIZE=10;
 export const canAutoLab=s=>s.levels.lab>=1;
 export const sensorBatchTarget=s=>Math.max(1,Math.min(labCapacity(s),Math.floor(tankCapacity(s)*.7)));
 export const hasSensorTests=s=>ensureProduction(s).tests>0;
 export const hasAnalyzer=s=>['ekomilk','scan'].some(id=>s.campaign?.owned?.includes(id));
-export const labCapacity=s=>40+20*Math.max(1,s.levels.lab||1)+(bookBonuses(s).batch||0);
-export const labDuration=s=>Math.max(.7,Math.round((8/(1+.17*Math.max(0,(s.levels.lab||1)-1)))*(1-bookBonuses(s).lab)*(1-localBonus(s,'lab'))*10)/10);
+export const labCapacity=s=>Math.floor(40+20*Math.max(1,s.rulesRevision===3?effectiveUpgrade(s,'lab'):s.levels.lab||1)+(bookBonuses(s).batch||0));
+export const labDuration=s=>{const raw=(8/(1+.17*Math.max(0,(s.rulesRevision===3?effectiveUpgrade(s,'lab'):s.levels.lab||1)-1)))*(1-bookBonuses(s).lab)*(1-localBonus(s,'lab'));return s.rulesRevision===3?round2(Math.max(.4,raw)):Math.max(.7,Math.round(raw*10)/10);};
 export function newProduction(s) {
  return {version:1,feed:85,water:85,raw:Math.min(tankCapacity(s),s.milk||0),cooling:0,cooled:0,coolingLeft:0,milkingLeft:0,tests:s.rulesRevision===3?0:3,...(s.rulesRevision===3?{sensorStockVersion:1}:{}),batches:0,released:0,isolated:0,careLeft:0,careEvents:0,totalMilk:0,cycles:0,lab:null};
 }
@@ -76,8 +86,8 @@ export function milkBatch(s){recordCommand('milkBatch',[]);
  const p=ensureProduction(s);
  if(!canMilk(s))return 0;
  const n=Math.min(productionSize(s),tankCapacity(s)-storedMilk(s));if(n<=0)return 0;
- p.raw+=n;const reduction=1-bookBonuses(s).care;p.feed=Math.max(0,p.feed-(p.auto?6:12)*reduction*(1-bookBonuses(s).feed)*(1-Math.min(.50,(s.levels.feeder||0)*.04)));p.water=Math.max(0,p.water-(p.auto?5:10)*reduction*(1-bookBonuses(s).water)*(1-Math.min(.50,(s.levels.drinker||0)*.06)));
- p.milkingLeft=p.auto?Math.max(5,milkingTime(s)-5):milkingTime(s);s.collected+=n;s.taps++;p.totalMilk=(p.totalMilk||0)+n;p.cycles=(p.cycles||0)+1;if(p.playMode)addXP(s,Math.max(1,Math.floor(n/5)));return n;
+ p.raw+=n;const reduction=1-bookBonuses(s).care;p.feed=Math.max(0,p.feed-(p.auto?6:12)*reduction*(1-bookBonuses(s).feed)*(1-(s.rulesRevision===3?feederSaving(s):Math.min(.50,(s.levels.feeder||0)*.04))));p.water=Math.max(0,p.water-(p.auto?5:10)*reduction*(1-bookBonuses(s).water)*(1-(s.rulesRevision===3?drinkerSaving(s):Math.min(.50,(s.levels.drinker||0)*.06))));
+ p.milkingLeft=milkingCycle(s);s.collected+=n;s.taps++;p.totalMilk=(p.totalMilk||0)+n;p.cycles=(p.cycles||0)+1;if(p.playMode)addXP(s,Math.max(1,Math.floor(n/5)));return n;
 }
 export function startCooling(s){recordCommand('startCooling',[]);
  const p=ensureProduction(s);if(p.raw<=0||p.cooling>0||(p.market&&s.levels.cooler<1))return false;
@@ -166,7 +176,7 @@ export function advanceProduction(s,seconds){
    const slice=Math.min(1,remaining);remaining-=slice;
    if(s.rulesRevision===3&&s.levels.care>0){p.careLeft=Math.max(0,(p.careLeft||0)-slice);if(p.careLeft<=0&&(p.feed<85||p.water<85)){care(s,'feed');care(s,'water');p.careEvents=(p.careEvents||0)+1;p.careLeft=careInterval(s);}}else if(s.rulesRevision!==3&&s.levels.milker>=3){if(p.feed<24)care(s,'feed');if(p.water<24)care(s,'water');}
    made+=advanceManual(s,slice);
-   if(p.raw>0&&p.cooling===0&&(!p.market||s.levels.cooler>0)){startCooling(s);p.coolingLeft=s.rulesRevision===3?Math.max(1,coolingTime(s)*.55):Math.max(1,Math.min(3,coolingTime(s)/3));}
+   if(p.raw>0&&p.cooling===0&&(!p.market||s.levels.cooler>0)){startCooling(s);p.coolingLeft=autoCoolingTime(s);}
    if(s.rulesRevision===3){
     const automatic=p.autoTest&&canAutoLab(s);
     const lab=p.lab;

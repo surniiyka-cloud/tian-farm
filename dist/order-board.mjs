@@ -3,8 +3,8 @@ import {localBonus} from './regional-perks.mjs?v=241';
 import {bookBonuses} from './catalog.mjs?v=241';
 import {cityIndex} from './farm-rules.mjs?v=241';
 import {addXP} from './farm-play.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=241';
-import {ensureProduction} from './production.mjs?v=241';
+import {saleQuote} from './economy.mjs?v=2414';
+import {ensureProduction} from './production.mjs?v=2414';
 const slots=[
  {grade:'raw',amount:12,customer:'Кафе',names:['Кофейня «Утро»','Пекарня «Колос»','Кафе «Ваниль»']},
  {grade:'raw',amount:18,customer:'Пекарня',names:['Пекарня «Хлебный дом»','Кондитерская «Сладко»','Пекарня «Булочка»']},
@@ -44,8 +44,9 @@ export function boardOrders(s,now=Date.now()){
    const name=region===0?slot.names[variant]:localTypes[i]+' «'+localNames[region][mod(variant+i,3)]+'»';
    const lock=slot.grade==='chilled'&&s.levels.cooler<1?'Нужен охладитель':slot.grade==='certified'&&s.levels.lab<1?'Нужна лаборатория':slot.grade==='certified'&&s.rulesRevision===3&&q.items.certified<1&&ensureProduction(s).tests<1?'Нужны тесты 4Sensor':'';
    const available=slot.grade==='raw'?q.total:slot.grade==='chilled'?q.items.chilled+q.items.certified:q.items.certified;
-   const unit=slot.grade==='raw'?q.prices.raw*1.55:slot.grade==='chilled'?q.prices.chilled*1.35:q.prices.certified*1.5;
-   return {id:i,name,customer:slot.customer,grade:slot.grade,milk,reward:Math.ceil(milk*unit*(1+bookBonuses(s).orders+localBonus(s,'orders')+(slot.grade==='raw'?bookBonuses(s).rawOrders:0))*(s.rulesRevision===3?1+cityIndex(s)*.025:1)),rep:slot.grade==='certified'?2:1,available,lock,done,limit,wait:done||limit?0:Math.max(0,Math.ceil((until-now)/1000)),ready:!done&&!limit&&!lock&&until<=now&&available>=milk};
+   const modern=s.rulesRevision===3;
+   const unit=slot.grade==='raw'?q.prices.raw*(modern?1.35:1.55):slot.grade==='chilled'?q.prices.chilled*(modern?1.25:1.35):q.prices.certified*(modern?1.35:1.5);
+   return {id:i,name,customer:slot.customer,grade:slot.grade,milk,reward:Math.ceil(milk*unit*(1+bookBonuses(s).orders+localBonus(s,'orders')+(slot.grade==='raw'?bookBonuses(s).rawOrders:0))*(s.rulesRevision===3?1+cityIndex(s)*.015:1)),rep:slot.grade==='certified'?2:1,available,lock,done,limit,wait:done||limit?0:Math.max(0,Math.ceil((until-now)/1000)),ready:!done&&!limit&&!lock&&until<=now&&available>=milk};
  });
 }
 export function fulfillBoard(s,id,now=Date.now()){recordCommand('fulfillBoard',[id]);
