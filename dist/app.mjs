@@ -1,6 +1,6 @@
 import {beginCommands,endCommands} from './command-capture.mjs?v=241';
 import {createRankedClient} from './ranked-client.mjs?v=241';
-import {initRankedUI} from './ranked-ui.mjs?v=241';
+import {initRankedUI} from './ranked-ui.mjs?v=242';
 import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=241';
 import {initBackupUI} from './backup-ui.mjs?v=241';
 import {setupMobileViewport} from './mobile-viewport.mjs?v=241';
@@ -62,8 +62,8 @@ settingsView('sound');
 let nextMoo=Date.now()+18000;
 
 function notify(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
-function save(){if(restoringBackup||rankClient?.active)return;s.last=Date.now();try{localStorage.setItem(storageKey,JSON.stringify(s));storageOk=true;}catch{storageOk=false;}$('save-status').textContent=storageOk?'Прогресс сохраняется на устройстве':'Сохранение недоступно в этом браузере';}
-function tick(){ensureRules(s);ensureSensorEconomy(s);ensureProduction(s).playMode=true;ensurePlay(s);const now=Date.now();const dt=Math.min(7200,Math.max(0,(now-lastFrame)/1000)),before=soundSnapshot(s);advanceProduction(s,dt);const pending=claimMarket(s,now);if(pending)recordCityRevenue(s,pending);advanceNetwork(s,dt);lastFrame=now;if(dt<2&&farmVisible()){for(const name of soundChanges(before,soundSnapshot(s),'auto'))audioEvent(name,{volume:.42,minInterval:9});if(now>=nextMoo&&s.levels.cow>0){nextMoo=now+25000+Math.random()*18000;audioEvent('moo',{volume:.55,minInterval:20});}}}
+function save(){if(restoringBackup||publicRelease||rankClient?.active)return;s.last=Date.now();try{localStorage.setItem(storageKey,JSON.stringify(s));storageOk=true;}catch{storageOk=false;}$('save-status').textContent=storageOk?'Прогресс сохраняется на устройстве':'Сохранение недоступно в этом браузере';}
+function tick(){if(publicRelease&&!rankClient?.ready){lastFrame=Date.now();return;}ensureRules(s);ensureSensorEconomy(s);ensureProduction(s).playMode=true;ensurePlay(s);const now=Date.now();const dt=Math.min(7200,Math.max(0,(now-lastFrame)/1000)),before=soundSnapshot(s);advanceProduction(s,dt);const pending=claimMarket(s,now);if(pending)recordCityRevenue(s,pending);advanceNetwork(s,dt);lastFrame=now;if(dt<2&&farmVisible()){for(const name of soundChanges(before,soundSnapshot(s),'auto'))audioEvent(name,{volume:.42,minInterval:9});if(now>=nextMoo&&s.levels.cow>0){nextMoo=now+25000+Math.random()*18000;audioEvent('moo',{volume:.55,minInterval:20});}}}
 const effect=(id)=>({cow:`+5 л за дойку`,barn:'+2 л за дойку',milker:`Автоцикл · ${Math.max(5,milkingTime(s)-5)} с`,cooler:'+150 л к вместимости',lab:'Премиальная цена молока',pen:`Мест: ${penCapacity(s.levels.pen)} · +${Math.min(20,s.levels.pen*2)}% надой`,staff:s.levels.staff?`Команда · +${Math.round(Math.min(.25,Math.max(0,s.levels.staff-1)*.025)*100)}% к надою`:'Откроет сотрудников',care:`${assetNames.care[objectStage('care',s.levels.care,cityIndex(s))]} · ${careInterval(s)} с`,feeder:`+${Math.round(Math.min(.30,(s.levels.feeder||0)*.025)*100)}% к надою`,drinker:`−${Math.round(Math.min(.50,(s.levels.drinker||0)*.06)*100)}% расхода воды`,territory:`+${Math.round(Math.min(.20,(s.levels.territory||0)*.02)*100)}% выручки`})[id];
 $('upgrade-list').innerHTML=upgrades.map(u=>`<article class="upgrade" id="upgrade-${u.id}"><span class="upgrade-level" id="lv-${u.id}"></span><div class="upgrade-art">${`<img src="./assets/${['cow','barn'].includes(u.id)||Object.hasOwn(assetNames,u.id)?'upgrade-cards/'+u.id+'-1.webp':'upgrades/'+u.id+'.svg'}" alt="">`}</div><h2>${u.name}</h2><p>${u.text}</p><span class="upgrade-effect" id="effect-${u.id}"></span><div class="upgrade-visual"><small class="visual-progress" id="visual-${u.id}"></small><div class="object-progress" id="object-progress-${u.id}" role="progressbar" aria-label="Прогресс внешнего вида" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><button class="buy-button" data-buy="${u.id}" aria-label="Купить: ${u.name}">${icon('coin')}<span id="cost-${u.id}"></span></button></article>`).join('');
 const awardsUI=initAchievements({getState:()=>s,action,fmt,icon,onReward:n=>coinFeedback(n)});
@@ -148,6 +148,7 @@ function render(){
 }
 function onlineCommand(kind,args=[]){if(rankClient?.active&&rankClient.ready)rankClient.submit([{kind,args}]).catch(e=>notify(e.message));}
 function action(fn,{quiet=false}={}){
+ if(publicRelease&&!rankClient?.ready){rankUI?.openEntry();return;}
  if(rankClient?.active&&(!rankClient.ready||rankClient.busy)){if(!quiet)notify(rankClient.ready?'Подтверждаем действие…':'Подключение к серверу…');return;}
  tick();const before=soundSnapshot(s),ordersBefore=s.orders,earnedBefore=s.earned;
  if(rankClient?.active)beginCommands();let commands=[];try{fn();}finally{if(rankClient?.active)commands=endCommands();}
@@ -213,8 +214,8 @@ setInterval(()=>{if(document.hidden||restoringBackup)return;tick();const now=Dat
 function resetRankViews(){networkUI.reset();productionUI.reset();campaignUI.reset();awardsUI.reset();boardUI.reset();specialUI.reset();expertUI.reset();playUI.reset();world.reset();chooseTab('farm');}
 if(!previewMode&&!trainingMode){
  rankClient=createRankedClient({onState:r=>{const wasRanked=!!s.ranked,oldCity=s.network?.active;for(const k of Object.keys(s))delete s[k];Object.assign(s,r.state);s.ranked=true;lastFrame=Date.now();rankLastSync=Date.now();if(!wasRanked||oldCity!==s.network?.active)resetRankViews();render();$('save-status').textContent='Прогресс проверяется и хранится на сервере';rankUI?.draw();},onStatus:()=>rankUI?.draw()});
- rankUI=initRankedUI(rankClient,{onRegister:()=>save(),onLeave:()=>{let raw=null;try{raw=localStorage.getItem(storageKey);}catch{}s=restore(raw).state;ensureCampaign(s);ensureProduction(s);ensureEconomy(s,!raw);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,!raw);ensureProduction(s).playMode=true;ensurePlay(s);lastFrame=Date.now();resetRankViews();render();save();},notify});
- rankUI.draw();if(rankClient.active)rankClient.resume().catch(e=>{notify(e.message);rankUI.open();});
+ rankUI=initRankedUI(rankClient,{required:publicRelease,onRegister:()=>save(),onLeave:()=>{let raw=null;try{raw=localStorage.getItem(storageKey);}catch{}s=restore(raw).state;ensureCampaign(s);ensureProduction(s);ensureEconomy(s,!raw);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,!raw);ensureProduction(s).playMode=true;ensurePlay(s);lastFrame=Date.now();resetRankViews();render();save();},notify});
+ rankUI.draw();if(publicRelease&&!rankClient.ready)rankUI.openEntry();if(rankClient.active)rankClient.resume().catch(e=>{notify(e.message);rankUI.open();});
  setInterval(()=>{if(rankClient.active&&rankClient.ready&&!rankClient.busy&&!document.hidden&&Date.now()-rankLastSync>=60000)rankClient.resume().catch(()=>{});},15000);
 }else{$('player-profile').hidden=true;$('profile-settings').hidden=true;}
 const bonusUrl=new URL(location.href);
@@ -228,4 +229,4 @@ if((bonusUrl.searchParams.has('test-coins') || bonusUrl.searchParams.has('test-l
 }
 if(testLevels)notify('Тестовый режим: все улучшения достигли 50 уровня!');
 else if(testBonus)notify('Тестовый бонус: +1 000 000 монет!');
-if(!testBonus && !testLevels && offline>=1)setTimeout(()=>notify(`Пока тебя не было: +${fmt(offline)} л сырого молока`),700);
+if(!publicRelease && !testBonus && !testLevels && offline>=1)setTimeout(()=>notify(`Пока тебя не было: +${fmt(offline)} л сырого молока`),700);

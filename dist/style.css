@@ -977,3 +977,14 @@ html.installed-app .game-shell{position:fixed;inset:0;width:100%;height:var(--in
 .rank-empty{text-align:center;padding:15px}
 @media(min-width:760px) and (min-height:450px){.player-profile{right:26px;top:165px;font-size:13px;padding:9px 13px;max-width:210px}.rank-dialog{width:min(580px,90vw);max-width:580px}.rank-body{padding:22px}}
 .preview-mode .player-profile{display:none!important}
+
+/* Mandatory name entry before the public farm starts. */
+.rank-dialog[data-entry="true"]{inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:linear-gradient(145deg,#fff3e2,#f3ead6 72%,#dde8d8);padding:calc(24px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));align-items:center;justify-content:center;overflow:auto}
+.rank-dialog[data-entry="true"]::backdrop{background:#f6ecda}
+.rank-dialog[data-entry="true"] .rank-head{background:none;color:#365644;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 12px 18px;flex-shrink:0}
+#rank-entry-brand{display:flex;align-items:center;flex-direction:column;gap:4px;margin:0 0 17px;color:#e85222;font-size:23px;font-weight:650;letter-spacing:.04em}
+#rank-entry-brand[hidden],.rank-dialog[data-entry="true"] #rank-close,.rank-dialog[data-entry="true"] .rank-list-head,.rank-dialog[data-entry="true"] .rank-list{display:none!important}
+.rank-dialog[data-entry="true"] .rank-head small{color:#7a8b76}.rank-dialog[data-entry="true"] .rank-head h2{color:#34563e;font-size:32px}.rank-dialog[data-entry="true"] .rank-head p{color:#6b816a;font-size:13px}
+.rank-dialog[data-entry="true"] .rank-body{background:#fffaf0;width:min(420px,100%);border:1px solid #fff;border-radius:22px;padding:22px;box-shadow:0 15px 40px #6f6a4b22;min-height:0;flex-shrink:0}
+.rank-dialog[data-entry="true"] .rank-primary{min-height:50px;font-size:15px}.rank-dialog[data-entry="true"] #rank-status:empty{display:none}
+@media(max-height:560px){.rank-dialog[data-entry="true"]{justify-content:flex-start}.rank-dialog[data-entry="true"] .rank-head{padding-bottom:10px}#rank-entry-brand{margin-bottom:5px}}
