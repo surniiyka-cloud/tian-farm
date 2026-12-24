@@ -1,4 +1,4 @@
-import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert,expertProductImage,ensureExpert,caseById} from './expert.mjs?v=2415';
+import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert,expertProductImage,ensureExpert,caseById} from './expert.mjs?v=2418';
 import {productById,productPrice,bonusLabel} from './catalog.mjs?v=241';
 import {formatSaleAmount} from './tutorial-core.mjs?v=2415';
 export function initExpertUI({getState,action,fmt,notify,onReward,openProduct,learning}){
@@ -16,7 +16,7 @@ export function initExpertUI({getState,action,fmt,notify,onReward,openProduct,le
  function open(){
   const v=visit();if(!v)return;active=null;round=null;view='jobs';hint='';result=null;lastKey='';draw(v,true);if(!dialog.open)dialog.showModal();
  }
- $('expert-jump').addEventListener('click',open);$('expert-catalog').addEventListener('click',open);
+ $('expert-catalog').addEventListener('click',open);
  $('expert-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>stop());
  function timer(){
   stop();phaseStart=performance.now();pointer=0;
@@ -75,8 +75,8 @@ export function initExpertUI({getState,action,fmt,notify,onReward,openProduct,le
  });
  function render(s){
   const v=visit(),e=ensureExpert(s),count=e.learned.length;
-  $('expert-jump').hidden=!v||v.done>=v.jobs.length;$('expert-catalog').hidden=!v||v.done>=v.jobs.length;
-  if(v){for(const id of v.jobs.flatMap(j=>[j.id,...j.options])){const path=expertProductImage(productById(id));if(path&&!preloaded.has(path)){preloaded.add(path);const image=new Image();image.src=path;}}$('expert-farm-count').textContent=v.done===v.jobs.length?'До завтра':v.done+' из '+v.jobs.length;$('expert-ready').hidden=v.done===v.jobs.length;$('expert-catalog-count').textContent=count+' / '+v.total;}
+  $('expert-catalog').hidden=!v||v.done>=v.jobs.length;
+  if(v){for(const id of v.jobs.flatMap(j=>[j.id,...j.options])){const path=expertProductImage(productById(id));if(path&&!preloaded.has(path)){preloaded.add(path);const image=new Image();image.src=path;}}$('expert-catalog-count').textContent=count+' / '+v.total;}
   const stamp=e.learned.join(',');
   if(stamp!==lastVisit||document.querySelector('.product-card:not([data-expert-rendered])')){lastVisit=stamp;document.querySelectorAll('.product-card[id^="product-"]').forEach(card=>{card.dataset.expertRendered='true';const art=card.querySelector('.product-art');if(!art)return;let badge=art.querySelector('.expert-tried');const has=e.learned.includes(card.id.slice(8));if(has&&!badge){badge=document.createElement('span');badge.className='expert-tried';badge.textContent='✓ Изучено';art.append(badge);}else if(!has)badge?.remove();});}
   if(dialog.open&&v)draw(v);

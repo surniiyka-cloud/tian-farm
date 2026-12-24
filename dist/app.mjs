@@ -1,5 +1,7 @@
-import {goalPlan} from './goal-plan.mjs?v=2416';
-import {upgradeForecast,upgradeDescriptions} from './upgrade-preview.mjs?v=2416';
+import {initDispatchUI} from './dispatch-ui.mjs?v=2418';
+import {initLifeUI} from './life-ui.mjs?v=2418';
+import {goalPlan} from './goal-plan.mjs?v=2418';
+import {upgradeForecast,upgradeDescriptions} from './upgrade-preview.mjs?v=2418';
 import {initMilkingUI} from './milking-ui.mjs?v=2415';
 import {development} from './world-development.mjs?v=2414';
 import {landscapingProfile} from './landscape-upgrades.mjs?v=2412';
@@ -8,34 +10,34 @@ import {beginCommands,endCommands} from './command-capture.mjs?v=241';
 import {createRankedClient} from './ranked-client.mjs?v=2410';
 import {initRankedUI} from './ranked-ui.mjs?v=246';
 import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=2414';
-import {initBackupUI} from './backup-ui.mjs?v=2415';
+import {initBackupUI} from './backup-ui.mjs?v=2418';
 import {setupMobileViewport} from './mobile-viewport.mjs?v=241';
-import {initExpertUI} from './expert-ui.mjs?v=2415';
+import {initExpertUI} from './expert-ui.mjs?v=2418';
 import {initObjectIntro,queueIntro} from './object-intro.mjs?v=248';
 import {tutorialStep,tutorialAllowsTab,tutorialAllowsUpgrade} from './tutorial-core.mjs?v=2415';
-import {initSpecialUI} from './special-ui.mjs?v=2415';
-import {festivalOrder,contractOrder} from './special-orders.mjs?v=2415';
+import {initSpecialUI} from './special-ui.mjs?v=2418';
+import {festivalOrder,contractOrder} from './special-orders.mjs?v=2418';
 import {formatSaleAmount} from './tutorial-core.mjs?v=2415';
-import {initTutorial} from './tutorial-ui.mjs?v=2416';
-import {PREVIEW_KEY,initPreviewNetwork} from './preview-network.mjs?v=2415';
-import {initAchievements} from './achievement-ui.mjs?v=2415';
+import {initTutorial} from './tutorial-ui.mjs?v=2418';
+import {PREVIEW_KEY,initPreviewNetwork} from './preview-network.mjs?v=2418';
+import {initAchievements} from './achievement-ui.mjs?v=2418';
 import {featureUnlocked} from './achievements.mjs?v=241';
 import {createAudioEngine,soundSnapshot,soundChanges} from './audio.mjs?v=241';
 import {ensureRules,penCapacity,cityIndex,objectStage,objectNext,stageProgress,visualStage,cowAppearance,barnAppearance,hasVisualTransition} from './farm-rules.mjs?v=241';
-import {assetNames} from './farm-assets.mjs?v=241';
-import {initPlayUI} from './farm-play-ui.mjs?v=2416';
+import {assetNames} from './farm-assets.mjs?v=2418';
+import {initPlayUI} from './farm-play-ui.mjs?v=2418';
 import {ensurePlay,addXP,claimMarket} from './farm-play.mjs?v=241';
-import {initBoard} from './board-ui.mjs?v=2415';
-import {boardOrders} from './order-board.mjs?v=2415';
-import {ensureEconomy,buyEconomic,upgradeRequirement,saleQuote,sellMarket,marketOrder,fulfillMarket,territoryBonus,marketUnitPrices} from './economy.mjs?v=2415';
-import {initNetworkUI} from './network-ui.mjs?v=2416';
-import {ensureNetwork,advanceNetwork,recordCityOrders,recordCityRevenue,activeCity,cities} from './network.mjs?v=2415';
-import {initProductionUI} from './production-ui.mjs?v=2417';
-import {ensureSensorEconomy,ensureProduction,storedMilk,productionSize,milkingCycle,autoCoolingTime,feederYield,drinkerSaving,penYield,staffYield,labDuration,advanceProduction,canMilk,care,milkBatch,startCooling,startLab,needsManualCheck,careInterval} from './production.mjs?v=2415';
-import {makeWorld} from './world.mjs?v=2415';
-import {initCampaignUI} from './campaign-ui.mjs?v=2415';
-import {ensureCampaign} from './campaign.mjs?v=2415';
-import {KEY,upgrades,fresh,restore,grantTestCoins,grantTestLevels,price,perTap,perSecond,capacity,milkPrice,farmLevel,advance,tap,sell,buy,order,fulfill} from './game.mjs?v=2415';
+import {initBoard} from './board-ui.mjs?v=2418';
+import {boardOrders} from './order-board.mjs?v=2418';
+import {ensureEconomy,buyEconomic,upgradeRequirement,saleQuote,sellMarket,marketOrder,fulfillMarket,territoryBonus,marketUnitPrices} from './economy.mjs?v=2418';
+import {initNetworkUI} from './network-ui.mjs?v=2418';
+import {ensureNetwork,advanceNetwork,recordCityOrders,recordCityRevenue,activeCity,cities} from './network.mjs?v=2418';
+import {initProductionUI} from './production-ui.mjs?v=2418';
+import {ensureSensorEconomy,ensureProduction,storedMilk,productionSize,milkingCycle,autoCoolingTime,feederYield,drinkerSaving,penYield,staffYield,labDuration,advanceProduction,canMilk,care,milkBatch,startCooling,startLab,needsManualCheck,careInterval} from './production.mjs?v=2418';
+import {makeWorld} from './world.mjs?v=2418';
+import {initCampaignUI} from './campaign-ui.mjs?v=2418';
+import {ensureCampaign} from './campaign.mjs?v=2418';
+import {KEY,upgrades,fresh,restore,grantTestCoins,grantTestLevels,price,perTap,perSecond,capacity,milkPrice,farmLevel,advance,tap,sell,buy,order,fulfill} from './game.mjs?v=2418';
 import {cowNames,barnNames,milkerCard,coolerCard,labCard,feederCard,drinkerCard,staffCard,territoryCard} from './passports.mjs?v=241';
 setupMobileViewport();
 const $=id=>document.getElementById(id);
@@ -96,7 +98,9 @@ const expertUI=initExpertUI({getState:()=>s,action,fmt,notify,onReward:n=>coinFe
 const objectIntro=initObjectIntro({getState:()=>s,save,preview:previewMode,onlineCommand,onLabGuide:done=>productionUI.startLabGuide(done)});
 const specialUI=initSpecialUI({getState:()=>s,action,fmt,notify,onReward:n=>coinFeedback(n),openOrders:()=>chooseTab('orders'),onFestival:()=>{chooseTab('farm');requestAnimationFrame(()=>farm3d?.reveal('festival',4200));},onContractArrive:()=>{notify('Для тебя доступен особый контракт!');if(farmVisible()&&!tutorialStep(s,previewMode)){farm3d?.update(s);requestAnimationFrame(()=>farm3d?.reveal('contract',4200));}},onContractDone:()=>{chooseTab('farm');requestAnimationFrame(()=>farm3d?.reveal('contract',4200));}});
 const boardUI=initBoard({getState:()=>s,action,notify,fmt,icon,onDelivered:n=>coinFeedback(n)});
+const dispatchUI=initDispatchUI({getState:()=>s,action,fmt,notify,onReward:coinFeedback,onDepart:()=>{farm3d?.update(s);}});
 const playUI=initPlayUI({getState:()=>s,action,notify,fmt,icon,requestMilk,onRevenue:n=>{recordCityRevenue(s,n);coinFeedback(n);},onMilk:n=>{popWallet('milk');smallFeedback(n,'milk');},openHerd:()=>productionUI.open('herd')});
+const lifeUI=initLifeUI({getState:()=>s,action,fmt,notify,onReward:coinFeedback,learning:()=>!!tutorialStep(s,previewMode),openExpert:()=>expertUI.open(),go:mode=>{if(mode==='order'){chooseTab('orders');return;}chooseTab('farm');if(mode==='cold'){productionUI.open('cooling');return;}if(mode==='check'){productionUI.open('lab');return;}if(mode==='care')playUI.tools('cow');else if(mode==='milk'){if(canMilk(s))playUI.doCare('milk');else notify('Надой собирается на ферме.');}}});
 const tutorialUI=initTutorial({getState:()=>s,preview:previewMode,save,openTab:chooseTab,openCare:()=>playUI.tools('cow'),closeCare:()=>playUI.closeTray(),openMap:()=>$('region-map').click(),closeSettings:()=>closeHelp(),fmt,onlineCommand});
 $('tool-care').addEventListener('click',()=>s.levels.cow?playUI.tools('cow'):document.querySelector('[data-tab="upgrades"]').click());
 $('tool-market').addEventListener('click',sellNow);$('tool-lab').addEventListener('click',()=>productionUI.open('lab'));$('yield-action').addEventListener('click',()=>canMilk(s)?playUI.doCare('milk'):playUI.tools('cow'));$('yield-sell').addEventListener('click',sellNow);$('tool-inventory').addEventListener('click',()=>playUI.open('inventory'));$('feed-stock').addEventListener('click',()=>playUI.tools('cow'));$('build-plot').addEventListener('click',()=>playUI.build('plot'));$('build-mixer').addEventListener('click',()=>playUI.build('mixer'));
@@ -107,7 +111,7 @@ $('level-goals').addEventListener('click',()=>document.querySelector('[data-tab=
 let farm3d=null;
 const world=makeWorld({getState:()=>s,icon,onCollect:collectMilk,onFacility:id=>{if(id==='barn'&&s.levels.barn<1){notify('Сначала построй коровник');document.querySelector('[data-tab="upgrades"]').click();}else productionUI.open(id==='cooler'?'cooling':id==='lab'?'lab':'herd');},onMode:mode=>farm3d?.setMode(mode)});
 function worldAction(kind){
- if(kind==='expert'){if(!tutorialStep(s,previewMode)){expertUI.open();return true;}return false;}
+ if(kind==='dispatch'){dispatchUI.open();return true;}if(kind==='expert'){if(!tutorialStep(s,previewMode)){expertUI.open();return true;}return false;}
  if(kind.startsWith('plot:')||kind==='mixer')return false;if(kind==='market')return false;if(kind==='cow'){if(canMilk(s))playUI.doCare('milk');else playUI.tools('cow');return true;}if(kind==='feed'||kind==='water'){playUI.doCare(kind);return true;}
  if(kind==='contract'){if(tutorialAllowsTab(s,previewMode,'orders'))specialUI.openContract();return true;}if(kind==='festival'){if(!tutorialStep(s,previewMode)){specialUI.open();return true;}return false;}if(kind==='orders'){document.querySelector('[data-tab="orders"]').click();return true;}
  let success=false;
@@ -130,7 +134,7 @@ function startFarmScene(){
  sceneStarted=true;
  setTimeout(()=>{
   loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').textContent='Загрузка занимает чуть больше времени';loadingRetry.hidden=false;}},12000);
-  import('./farm3d.mjs?v=2417').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
+  import('./farm3d.mjs?v=2418').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
    farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
   }).catch(farmSceneFailed);
  },80);
@@ -174,7 +178,7 @@ payButton.title=maxed?'MAX':reason||detail;bar.firstElementChild.style.width=per
   $('upgrade-dot').hidden=available===0;
   $('order-hint').textContent=o.milk>cap?'Нужен танк побольше. Загляни в улучшения.':'Обычные заказы принимают молоко любой игровой категории.';
   const track=document.querySelector('.storage-track');track.setAttribute('aria-valuenow',Math.floor(Math.min(100,used/cap*100)));track.setAttribute('aria-valuetext',`${fmt(used)} из ${fmt(cap)} литров`);
-  awardsUI.render(s);for(const id of ['academy','event'])document.querySelector('.bottom-nav [data-tab="'+id+'"]').hidden=!featureUnlocked(s,id);document.querySelector('.bottom-nav').style.setProperty('--nav-count',String(5+Number(featureUnlocked(s,'academy'))+Number(featureUnlocked(s,'event'))));campaignUI.render(s);expertUI.render(s);productionUI.render(s);networkUI.render(s);boardUI.render(s);specialUI.render(s,!!tutorialStep(s,previewMode),!tutorialStep(s,previewMode));playUI.render(s);tutorialUI.render(s);if(!purchaseInProgress&&!revealTimer)objectIntro.render(s);const learning=tutorialStep(s,previewMode);for(const b of document.querySelectorAll('.tab')){const locked=!tutorialAllowsTab(s,previewMode,b.dataset.tab);b.classList.toggle('tutorial-locked',locked);b.setAttribute('aria-disabled',String(locked));} $('region-map').classList.toggle('tutorial-locked',!!learning&&!['map','done'].includes(learning));$('level-goals').classList.toggle('has-award',!$('award-dot').hidden);$('inventory-raw').textContent=fmt(q.items.raw)+' л · '+q.prices.raw+'/л';$('inventory-cold').textContent=fmt(q.items.chilled)+' л · '+q.prices.chilled+'/л';$('inventory-tested').textContent=fmt(q.items.certified)+' л · '+q.prices.certified+'/л';
+  awardsUI.render(s);for(const id of ['academy','event'])document.querySelector('.bottom-nav [data-tab="'+id+'"]').hidden=!featureUnlocked(s,id);document.querySelector('.bottom-nav').style.setProperty('--nav-count',String(5+Number(featureUnlocked(s,'academy'))+Number(featureUnlocked(s,'event'))));campaignUI.render(s);expertUI.render(s);lifeUI.render(s);productionUI.render(s);networkUI.render(s);boardUI.render(s);dispatchUI.render(s);specialUI.render(s,!!tutorialStep(s,previewMode),!tutorialStep(s,previewMode));playUI.render(s);tutorialUI.render(s);if(!purchaseInProgress&&!revealTimer)objectIntro.render(s);const learning=tutorialStep(s,previewMode);for(const b of document.querySelectorAll('.tab')){const locked=!tutorialAllowsTab(s,previewMode,b.dataset.tab);b.classList.toggle('tutorial-locked',locked);b.setAttribute('aria-disabled',String(locked));} $('region-map').classList.toggle('tutorial-locked',!!learning&&!['map','done'].includes(learning));$('level-goals').classList.toggle('has-award',!$('award-dot').hidden);$('inventory-raw').textContent=fmt(q.items.raw)+' л · '+q.prices.raw+'/л';$('inventory-cold').textContent=fmt(q.items.chilled)+' л · '+q.prices.chilled+'/л';$('inventory-tested').textContent=fmt(q.items.certified)+' л · '+q.prices.certified+'/л';
 }
 function onlineCommand(kind,args=[]){if(rankClient?.active&&rankClient.ready)rankClient.submit([{kind,args}]).catch(e=>notify(e.message));}
 function action(fn,{quiet=false}={}){
@@ -236,12 +240,12 @@ let resetting=false;
 $('reset').addEventListener('click',()=>{
   if(rankClient?.active){notify('Онлайн-ферма сохраняется на сервере.');return;}
   if(!resetting){resetting=true;$('reset').textContent='Точно начать заново? Нажми ещё раз';setTimeout(()=>{resetting=false;$('reset').textContent='Начать заново';},5000);return;}
-  s=fresh();ensureCampaign(s);ensureProduction(s);ensureEconomy(s,true);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,true);networkUI.reset();productionUI.reset();campaignUI.reset();awardsUI.reset();boardUI.reset();specialUI.reset();expertUI.reset();playUI.reset();ensureProduction(s).playMode=true;ensurePlay(s);world.reset();if(previewMode){initPreviewNetwork(s,true);ensurePlay(s);}s.seen=true;lastFrame=Date.now();resetting=false;$('reset').textContent='Начать заново';save();render();$('help-dialog').close();notify('Новый день. Новая ферма!');
+  s=fresh();ensureCampaign(s);ensureProduction(s);ensureEconomy(s,true);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,true);networkUI.reset();productionUI.reset();campaignUI.reset();awardsUI.reset();boardUI.reset();dispatchUI.reset();specialUI.reset();expertUI.reset();lifeUI.reset();playUI.reset();ensureProduction(s).playMode=true;ensurePlay(s);world.reset();if(previewMode){initPreviewNetwork(s,true);ensurePlay(s);}s.seen=true;lastFrame=Date.now();resetting=false;$('reset').textContent='Начать заново';save();render();$('help-dialog').close();notify('Новый день. Новая ферма!');
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)farmAudio.pause();else farmAudio.resume();tick();save();if(!document.hidden)render();});
 window.addEventListener('pagehide',()=>{farmAudio.pause();tick();save();});window.addEventListener('pageshow',()=>{if(!document.hidden)farmAudio.resume();});
 setInterval(()=>{if(document.hidden||restoringBackup)return;tick();const now=Date.now();if(now-lastRender>200){render();lastRender=now;}if(now-lastSave>5000){save();lastSave=now;}},100);
-function resetRankViews(){networkUI.reset();productionUI.reset();campaignUI.reset();awardsUI.reset();boardUI.reset();specialUI.reset();expertUI.reset();playUI.reset();world.reset();chooseTab('farm');}
+function resetRankViews(){networkUI.reset();productionUI.reset();campaignUI.reset();awardsUI.reset();boardUI.reset();dispatchUI.reset();specialUI.reset();expertUI.reset();lifeUI.reset();playUI.reset();world.reset();chooseTab('farm');}
 if(!previewMode&&!trainingMode){
  rankClient=createRankedClient({onState:r=>{const wasRanked=!!s.ranked,oldCity=s.network?.active,reset=Object.keys(s.levels||{}).some(k=>(s.levels[k]||0)>(r.state.levels?.[k]||0));for(const k of Object.keys(s))delete s[k];Object.assign(s,r.state);s.ranked=true;lastFrame=Date.now();rankLastSync=Date.now();rankUI?.draw();if(!wasRanked||reset||oldCity!==s.network?.active)resetRankViews();render();$('save-status').textContent='Прогресс проверяется и хранится на сервере';startFarmScene();},onStatus:()=>rankUI?.draw()});
  rankUI=initRankedUI(rankClient,{required:publicRelease,onRegister:()=>save(),onLeave:()=>{let raw=null;try{raw=localStorage.getItem(storageKey);}catch{}s=restore(raw).state;ensureCampaign(s);ensureProduction(s);ensureEconomy(s,!raw);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,!raw);ensureProduction(s).playMode=true;ensurePlay(s);lastFrame=Date.now();resetRankViews();render();save();},notify});

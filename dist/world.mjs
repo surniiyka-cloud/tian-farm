@@ -1,5 +1,5 @@
 import {visualStage,cowAppearance,barnAppearance,cityIndex,objectStage,objectNext} from './farm-rules.mjs?v=241';
-import {upgradeRequirement} from './economy.mjs?v=2415';
+import {upgradeRequirement} from './economy.mjs?v=2418';
 import {tracks,stageFor,nextStage,evolution} from './evolution.mjs?v=241';
 import {passportStage,passportNext,passportImage,cowNames,barnNames,interiorNames,passportRanges,cowPassport,cowCard,barnPassport,barnCard,insidePassport} from './passports.mjs?v=241';
 import {mapViewBox,mapGround,mapAnimals,frontFence} from './isometric.mjs?v=241';

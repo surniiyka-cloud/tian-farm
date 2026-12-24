@@ -1,5 +1,6 @@
 import * as T from './vendor/three/three.module.min.mjs';
-import {equipmentPaint as B,equipmentGroup as group,equipmentMesh as mesh,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentLine as line,equipmentRod as rod,equipmentRound as round,equipmentLogo as logo,equipmentDisplay as display} from './milker-city.mjs?v=241';
+import {detailPalette} from './material-detail.mjs?v=2418';
+import {prepareEquipmentPaint,equipmentPaint as B,equipmentGroup as group,equipmentMesh as mesh,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentLine as line,equipmentRod as rod,equipmentRound as round,equipmentLogo as logo,equipmentDisplay as display} from './milker-city.mjs?v=2418';
 // Twenty local 3D laboratory buildings, modeled from the approved cards.
 // Transparent windows show miniature artistic benches and lab props, not
 // actual testing instructions or results.
@@ -65,7 +66,7 @@ function steps(p,x,z,width){round(p,width+.18,.09,.36,P.stone,x,.055,z+.26,.022)
 function canopy(p,x,z,w,y,color=P.orange){round(p,w+.17,.20,.38,color,x,y,z+.18,.045);round(p,w*.72,.041,.052,P.light,x,y-.102,z+.32,.012);}
 function portal(p,x,z,w,h){for(const q of [-1,1])round(p,.15,h,.20,P.orange,x+q*(w/2+.06),h/2+.22,z+.075,.035);round(p,w+.29,.20,.32,P.orange,x,h+.19,z+.16,.05);round(p,w*.73,.044,.045,P.light,x,h+.077,z+.27,.01);}
 function annex(p,w,d,c){const x=w/2+.14,g=group(p,x,0,-.17),aw=.57,ad=d*.80,ah=1.25;round(g,aw,ah,ad,P.cream,0,ah/2+.16,0,.042);round(g,aw+.15,.12,ad+.13,P.cream,0,ah+.23,0,.034);pane(g,.0,.91,ad/2+.014,.42,.56,1);if(c.door==='side')glassDoor(g,0,ad/2+.04,.43,.98,true,false);extBox(g,.04,ad/2+.30,false);}
-export function makeCityLab(parent,index){const stage=Math.max(0,Math.min(19,index|0)),c=labCityConfigs[stage],g=group(parent),w=c.annex?2.45:stage===19?3.12:2.48+Math.min(stage,14)*.033,d=1.72+Math.min(stage,15)*.024,h=c.tall?2.38:1.75+Math.min(stage,12)*.018,z=d/2;
+export function makeCityLab(parent,index){prepareEquipmentPaint();detailPalette(P,{"plaster":["cream","cream2","creamDark","white","bench"],"concrete":["stone"],"painted":["orange","deepOrange","green","gray","frame"],"steel":["steel"],"roof":["roof","darkRoof"],"solar":["solar"],"timber":["wood"]});const stage=Math.max(0,Math.min(19,index|0)),c=labCityConfigs[stage],g=group(parent),w=c.annex?2.45:stage===19?3.12:2.48+Math.min(stage,14)*.033,d=1.72+Math.min(stage,15)*.024,h=c.tall?2.38:1.75+Math.min(stage,12)*.018,z=d/2;
  g.userData={asset:'lab',action:'lab',stage,cityStage:stage};
  round(g,w+.17,.15,d+.20,P.stone,0,.08,0,.035);round(g,w,.16,d,P.cream2,0,.23,0,.025);round(g,w,h,.12,P.cream,0,h/2+.24,-d/2+.045,.025);round(g,.12,h,d,P.cream,-w/2+.05,h/2+.24,0,.025);if(!c.sideGlass)round(g,.12,h,d,P.cream,w/2-.05,h/2+.24,0,.025);
  else{round(g,.12,.25,d,P.cream,w/2-.05,.36,0,.025);round(g,.12,.35,d,P.cream,w/2-.05,h+.08,0,.025);pane(g,w/2+.025,h/2+.16,0,d-.20,h-.42,3,true);}

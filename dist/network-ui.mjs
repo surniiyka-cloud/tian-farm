@@ -1,5 +1,5 @@
-import {regionalPerk} from './regional-perks.mjs?v=241';
-import {cities,cityById,activeCity,cityStatus,cityProgress,ensureNetwork,travel,passiveRate,claimNetworkIncome,finishNetwork} from './network.mjs?v=2415';
+import {regionalPerk} from './regional-perks.mjs?v=2418';
+import {cities,cityById,activeCity,cityStatus,cityProgress,ensureNetwork,travel,passiveRate,claimNetworkIncome,finishNetwork} from './network.mjs?v=2418';
 import {mapPoint,russiaPath,russiaMini} from './map-geometry.mjs?v=241';
 const $=id=>document.getElementById(id);
 const themeEmoji={forest:'🌲',volga:'🌊',ural:'⛰',siberia:'🌲',field:'🌾',south:'🌻',north:'❄',capital:'🏢'};

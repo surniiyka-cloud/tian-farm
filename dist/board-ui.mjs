@@ -1,5 +1,5 @@
-import {boardOrders,fulfillBoard,discardBoard,grades,dailyOrderStatus,ORDER_LIMIT} from './order-board.mjs?v=2415';
-import {activeCity} from './network.mjs?v=2415';
+import {boardOrders,fulfillBoard,discardBoard,grades,dailyOrderStatus,ORDER_LIMIT} from './order-board.mjs?v=2418';
+import {activeCity} from './network.mjs?v=2418';
 const marks={raw:'milk',chilled:'snow',certified:'lab'};
 export function initBoard({getState,action,notify,fmt,icon,onDelivered}){
  const $=id=>document.getElementById(id);let selected=0,sig='',discardConfirm=null,discardUntil=0,lastCity=null;

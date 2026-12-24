@@ -22,5 +22,5 @@ const profiles=[
  ['premium',.22,'Балтийское качество','+22% к цене проверенного'],
  ['contract',.30,'Головной офис ТИАН','+30% к особым контрактам']
 ];
-export function regionalPerk(s){const [kind,value,name,label]=profiles[cityIndex(s)];return{kind,value,name,label};}
+export function regionalPerk(s){const [kind,value,name,label]=profiles[cityIndex(s)];const mastered=!!s.life?.cities?.[s.network?.active||'kirov']?.mastered,extra=mastered?.04:0;return{kind,value:value+extra,name,label:mastered?label+' · +4 п.п. мастерства':label};}
 export function localBonus(s,kind){const p=regionalPerk(s);return s.rulesRevision===3&&p.kind===kind?p.value:0;}

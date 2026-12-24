@@ -1,4 +1,4 @@
-import {restore} from './game.mjs?v=2415';
+import {restore} from './game.mjs?v=2418';
 const FORMAT='tian-farm-backup',MAX_SIZE=2*1024*1024;
 const modes=['normal','preview','training'];
 export function makeBackup(state,mode='normal',now=Date.now()){

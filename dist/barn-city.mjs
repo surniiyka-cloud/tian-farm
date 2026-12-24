@@ -1,4 +1,5 @@
 import * as T from './vendor/three/three.module.min.mjs';
+import {detailSurface,detailPalette} from './material-detail.mjs?v=2418';
 // Twenty architectural configurations correspond one-to-one to the approved
 // exterior reference cards (not just five reskins). All are real 3D geometry.
 const mat=(color,roughness=.77,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
@@ -12,17 +13,18 @@ const geoBox=new T.BoxGeometry(1,1,1),geoSphere=new T.SphereGeometry(1,10,7);
 const group=(p,x=0,y=0,z=0)=>{const a=new T.Group();a.position.set(x,y,z);p.add(a);return a;};
 const mesh=(p,geometry,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;};
 const box=(p,w,h,d,m,x,y,z)=>mesh(p,geoBox,m,x,y,z,w,h,d);
+// A soft molded rim catches the light on cabinets, doors and stone plinths.
+// The unit geometry is cached; its bound is identical to the former box.
+const bevelBoxGeo=new T.BoxGeometry(1,1,1,6,6,6);
+{const p=bevelBoxGeo.attributes.position,n=bevelBoxGeo.attributes.normal;const remap=x=>Math.sign(x)*(Math.abs(x)>.49?.5:Math.abs(x)>.30?.465:Math.abs(x)>.12?.43:0);for(let i=0;i<p.count;i++){const a=remap(p.getX(i)),b=remap(p.getY(i)),c=remap(p.getZ(i)),cl=x=>Math.max(-.43,Math.min(.43,x)),u=new T.Vector3(a-cl(a),b-cl(b),c-cl(c)).normalize();p.setXYZ(i,cl(a)+u.x*.07,cl(b)+u.y*.07,cl(c)+u.z*.07);n.setXYZ(i,u.x,u.y,u.z);}p.needsUpdate=true;n.needsUpdate=true;bevelBoxGeo.computeBoundingSphere();}
+const easedBox=(p,w,h,d,m,x,y,z)=>mesh(p,bevelBoxGeo,m,x,y,z,w,h,d);
 const ball=(p,x,y,z,r,m,sx=1,sy=1,sz=1)=>mesh(p,geoSphere,m,x,y,z,r*sx,r*sy,r*sz);
 function beam(p,a,b,m,w=.10,d=w){const v=new T.Vector3(...a),q=new T.Vector3(...b),dir=q.clone().sub(v),c=box(p,w,dir.length(),d,m,0,0,0);c.position.copy(v.add(q).multiplyScalar(.5));c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return c;}
 function cyl(p,r1,r2,h,m,x,y,z){return mesh(p,new T.CylinderGeometry(r1,r2,h,20),m,x,y,z);}
 function face(p,w,h,rise,z,m){const shape=new T.Shape();shape.moveTo(-w/2,h);shape.lineTo(w/2,h);shape.lineTo(0,h+rise);shape.closePath();const mat=m.clone();mat.side=T.DoubleSide;return mesh(p,new T.ShapeGeometry(shape),mat,0,0,z);}
 function materialTexture(){
- if(typeof document==='undefined')return; if(M.wood.map)return;
- // Subtle directional grain on timber. The color follows the approved ochre
- // palette, rather than high-contrast procedural planks of the old building.
- const canvas=document.createElement('canvas');canvas.width=192;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#ded0b3';ctx.fillRect(0,0,192,256);
- for(let i=0;i<180;i++){const x=(i*17.477)%192;ctx.strokeStyle=i%4===0?'#ab8c68':'#c9b592';ctx.globalAlpha=.16+(i%7)*.035;ctx.lineWidth=.4+i%3*.45;ctx.beginPath();ctx.moveTo(x,0);for(let y=0;y<256;y+=16)ctx.lineTo(x+Math.sin(y*.025+i*.57)*(1.1+i%3*.5),y);ctx.stroke();}
- ctx.globalAlpha=1;const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);M.wood.map=t;for(const m of woods)m.map=t;M.woodLight.map=t;M.woodDark.map=t;
+ detailPalette(M,{timber:['wood','woodLight','woodDark','woodDeep'],plaster:['cream','cream2'],concrete:['stone','stoneDark','mortar','brick','brick2'],roof:['greenRoof','darkRoof','tanRoof','redRoof'],painted:['greenDoor','grayDoor','gray','greenStripe'],steel:['steel','solarEdge'],iron:['iron'],glass:['pane','glass','amberGlass'],solar:['solar']});
+ for(const m of woods)detailSurface(m,'timber');for(const m of panels)detailSurface(m,'plaster');for(const m of [...brickMats,...stoneMats])detailSurface(m,'concrete');
 }
 let logo=null;
 function brand(p,x,y,z,w,h){if(typeof document==='undefined')return;if(!logo){const t=new T.TextureLoader().load('./brand/pegasus.svg');t.colorSpace=T.SRGBColorSpace;logo=new T.MeshBasicMaterial({map:t,transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});}const q=mesh(p,new T.PlaneGeometry(w,h),logo,x,y,z);q.castShadow=false;return q;}
@@ -69,7 +71,7 @@ function window(p,x,y,z,w,h,frame,yaw=0,glazed=false){const g=group(p,x,y,z);g.r
 function doors(p,x,z,w,h,config,frame){const g=group(p,x,0,z),glass=config.glassEntry||config.glassFront;
  box(g,w+.14,h+.10,.12,frame,0,h/2+.18,.02);
  if(glass){const n=config.glassFront?6:4,span=w/n;box(g,w,h,.055,M.amberGlass,0,h/2+.18,.101);for(let i=0;i<=n;i++)box(g,.060,h+.03,.045,M.cream2,-w/2+i*span,h/2+.18,.135);box(g,w,.065,.045,M.cream2,0,h*.72+.18,.135);for(const q of [-1,1])box(g,.05,.33,.06,M.iron,q*.08,1.05,.17);}
- else{const doorMat=M[config.door];for(const q of [-1,1]){const x=q*w*.25;box(g,w*.48,h,.092,doorMat,x,h/2+.18,.10);for(let i=1;i<5;i++)box(g,.022,h-.04,.023,config.door==='wood'?M.woodDeep:frame,x-w*.24+i*w*.48/5,h/2+.18,.156);if(!config.simpleDoor){for(const y of [.29,h+.04])box(g,w*.47,.11,.07,frame,x,y,.169);beam(g,[x-w*.20,.33,.173],[x+w*.20,h-.02,.173],doorMat,.09,.062);beam(g,[x+w*.20,.33,.173],[x-w*.20,h-.02,.173],doorMat,.09,.062);}for(const y of [.47,h-.21])box(g,.24,.065,.05,M.iron,x+q*w*.14,y,.204);box(g,.055,.23,.06,M.iron,q*.085,1.08,.208);}}
+ else{const doorMat=M[config.door];for(const q of [-1,1]){const x=q*w*.25;easedBox(g,w*.48,h,.092,doorMat,x,h/2+.18,.10);for(let i=1;i<5;i++)box(g,.022,h-.04,.023,config.door==='wood'?M.woodDeep:frame,x-w*.24+i*w*.48/5,h/2+.18,.156);if(!config.simpleDoor){for(const y of [.29,h+.04])box(g,w*.47,.11,.07,frame,x,y,.169);beam(g,[x-w*.20,.33,.173],[x+w*.20,h-.02,.173],doorMat,.09,.062);beam(g,[x+w*.20,.33,.173],[x-w*.20,h-.02,.173],doorMat,.09,.062);}for(const y of [.47,h-.21])box(g,.24,.065,.05,M.iron,x+q*w*.14,y,.204);box(g,.055,.23,.06,M.iron,q*.085,1.08,.208);}}
  return g;
 }
 function lamp(p,x,y,z){box(p,.12,.17,.10,M.iron,x,y,z);box(p,.096,.155,.14,M.light,x,y-.02,z+.08);box(p,.16,.055,.17,M.iron,x,y+.106,z+.08);}
@@ -86,7 +88,7 @@ function annex(p,config,w,d,h){const right=['right','garage'].includes(config.an
 export function makeCityBarn(parent,index){
  materialTexture();const stage=Math.max(0,Math.min(19,index|0)),c=configs[stage],g=group(parent),w=c.annex?3.92:4.20+Math.min(stage,12)*.032,d=3.45+Math.min(stage,15)*.027,h=2.28+Math.min(stage,15)*.021,rise=c.shed?.70:.90+Math.min(stage,10)*.015,z=d/2,frame=trimMaterial(c),base=c.base==='block'?.53:c.base==='stone'?.27:.16;
  g.userData={asset:'barn',action:'barn',cityStage:stage,width:w,depth:d,height:h,rise};
- box(g,w+.24,.12,d+.25,M.stone,0,.06,0);
+ easedBox(g,w+.24,.12,d+.25,M.stone,0,.06,0);
  box(g,w,h,d,M[c.wall],0,h/2+.12,0);
  if(c.wall==='wood')cladding(g,w,d,base,h-base+.12,woods);
  else if(c.wall==='brick'){masonry(g,w,d,base,h-base+.12,brickMats,true);}
@@ -112,7 +114,7 @@ export function makeCityBarn(parent,index){
  if(c.portal){for(const q of [-1,1]){box(g,.16,h+.06,.20,M.brandOrange,q*(dw/2+.18),h/2+.1,z+.13);beam(g,[q*(dw/2+.18),h+.12,z+.16],[0,h+rise+.12,z+.16],M.brandOrange,.16,.18);}box(g,dw+.34,.15,.25,M.brandOrange,0,dh+.28,z+.18);}
  if(c.logo)brand(g,0,h+.40,z+.126,.86,.46);if(c.word)brandWord(g,0,h+.07,z+.14,1.48,.26);
  if(c.lamp||c.porch){for(const q of [-1,1])lamp(g,q*(dw/2+.26),1.83,z+.15);}
- box(g,dw+.20,.075,.55,M.stone,0,.055,z+.26);if(c.step)box(g,dw+.37,.10,.53,M.woodLight,0,.11,z+.32);
+ easedBox(g,dw+.20,.075,.55,M.stone,0,.055,z+.26);if(c.step)box(g,dw+.37,.10,.53,M.woodLight,0,.11,z+.32);
  if(c.hay){for(let i=0;i<3;i++){box(g,.47,.35,.42,M.hay,w/2-.30+(i%2)*.14,.28+(i>1?.33:0),z+.23);for(const q of [-1,1])box(g,.025,.36,.43,M.hayDark,w/2-.30+(i%2)*.14+q*.13,.28+(i>1?.33:0),z+.23);}}
  if(c.bollards){for(const q of [-1,1])cyl(g,.065,.073,.51,M.orange,q*(dw/2+.45),.28,z+.39);}
  if(c.potted){for(const q of [-1,1])planter(g,q*(dw/2+.40),z+.36);}

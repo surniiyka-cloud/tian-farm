@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.mjs';
-import {equipmentPaint as P,equipmentGroup as group,equipmentRound as round,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentRod as rod,equipmentLine as line,equipmentMesh as mesh,equipmentLogo as logo,equipmentDisplay as display} from './milker-city.mjs?v=241';
+import {equipmentPaint as P,equipmentGroup as group,equipmentRound as round,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentRod as rod,equipmentLine as line,equipmentMesh as mesh,equipmentLogo as logo,equipmentDisplay as display} from './milker-city.mjs?v=2418';
 // The same low, open feeding front is maintained as the rear modules develop.
 const mat=(color,roughness=.8,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const wood=mat(0xc89356),woodDark=mat(0xa67241),grain=mat(0x92643c),cream=mat(0xf3e6ca),green=mat(0x668746),orange=mat(0xe88739),steel=mat(0xb7b2a1,.42,.55),dark=mat(0x85857b,.65,.26),gold=mat(0xe2af43),straws=[mat(0xf1c764),mat(0xd79d3f),mat(0xf7d784)],lamp=mat(0xffd790,.4,0,{emissive:0xffae48,emissiveIntensity:.65});

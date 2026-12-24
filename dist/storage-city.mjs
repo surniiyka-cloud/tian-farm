@@ -1,5 +1,6 @@
 import * as T from './vendor/three/three.module.min.mjs';
-import {equipmentPaint as B,equipmentGroup as group,equipmentMesh as mesh,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentLine as line,equipmentRod as rod,equipmentRound as round,equipmentLogo as logo,equipmentDisplay as display,equipmentArch as arch} from './milker-city.mjs?v=241';
+import {detailPalette} from './material-detail.mjs?v=2418';
+import {prepareEquipmentPaint,equipmentPaint as B,equipmentGroup as group,equipmentMesh as mesh,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentLine as line,equipmentRod as rod,equipmentRound as round,equipmentLogo as logo,equipmentDisplay as display,equipmentArch as arch} from './milker-city.mjs?v=2418';
 // Exterior appearance of each approved, illustrative milk-storage object.
 // The curves and fixtures are visual only; no operating instruction or
 // technical claim is implied by the game's fictional cooling bonuses.
@@ -70,7 +71,7 @@ function horizontalTank(p,{x=-.23,z=-.14,r=.56,length=1.75,band='green',doubleLi
 function railsAndSteps(p,w,d){for(const q of [-1,1]){for(const z of [-d/2+.10,d/2-.12])rod(p,[q*(w/2-.12),.44,z],[q*(w/2-.12),.98,z],P.steel,.029);for(const hh of [.70,.98])rod(p,[q*(w/2-.12),hh,-d/2+.1],[q*(w/2-.12),hh,d/2-.12],P.steel,.027);}
  for(let i=0;i<3;i++)round(p,.65,.09,.20,P.deck,.0,.12+i*.135,d/2+.48-i*.18,.015);for(const q of [-1,1]){line(p,[[q*.36,.18,d/2+.55],[q*.36,.68,d/2+.55],[q*.36,1.00,d/2-.09]],.028,P.steel,16);}}
 function enclosure(p,w,d,h){arch(p,0,d/2-.02,w+.12,h,.19,.13,P.orange);round(p,w,.24,d+.12,P.cream,0,h-.03,0,.075);for(const q of [-1,1])round(p,.12,h-.18,d,P.cream,q*w/2,h/2,0,.055);round(p,w*.70,.26,.145,P.cream,0,h-.055,d/2+.094,.04);logo(p,0,h-.055,d/2+.18,w*.53,.22);}
-export function makeCityStorage(parent,index){
+export function makeCityStorage(parent,index){prepareEquipmentPaint();detailPalette(P,{"steel":["steel","steelLight","edge"],"iron":["dark"],"timber":["wood","woodDark"],"painted":["green","orange"],"concrete":["deck"]});
  const stage=Math.max(0,Math.min(19,index|0)),c=storageCityConfigs[stage],g=group(parent),band=c.band||'green';g.userData={asset:'storage',action:'cooling',stage,cityStage:stage};
  if(c.kind==='cans'){const n=c.count,w=n===1?1.00:n===2?1.55:2.08,d=n===3?1.20:.95;pallet(g,w,d,c.pallet);const s=n===1?1.06:n===2?.90:.77;
   if(n<3)for(let i=0;i<n;i++){const o=milkCan(g,(i-(n-1)/2)*.69,0,s);o.position.y=.12;}

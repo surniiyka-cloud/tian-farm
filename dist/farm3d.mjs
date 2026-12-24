@@ -1,33 +1,34 @@
+import {herdProfile} from './herd-profiles.mjs?v=2418';
 import {villageClearance,developmentPlan,developmentClearance,wildlifePaths} from './world-development.mjs?v=2414';
 import {makeVillage,makeDevelopment,makeWildlife,disposeDecor} from './world-decor.mjs?v=2414';
 import {investmentPlan} from './upgrade-investments.mjs?v=2414';
 import {createCanvasResizer,createRenderBudget} from './display-quality.mjs?v=241';
 import {landscapingView,landscapingPlan} from './landscape-upgrades.mjs?v=2412';
 import {makeClientCar,rollClientCar} from './client-car.mjs?v=241';
-import {contractOrder} from './special-orders.mjs?v=2415';
+import {contractOrder} from './special-orders.mjs?v=2418';
 import {tutorialAllowsTab} from './tutorial-core.mjs?v=2415';
-import {expertVisit} from './expert.mjs?v=2415';
+import {expertVisit} from './expert.mjs?v=2418';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 import {makeFestivalSleigh,animateFestivalSleigh} from './festival-model.mjs?v=241';
-import {festivalOrder} from './special-orders.mjs?v=2415';
+import {festivalOrder} from './special-orders.mjs?v=2418';
 import {riverProfile,riverVertices,themeForCity,dryTreePosition,outerForest,perimeterForest} from './landscape-layout.mjs?v=245';
 import {penBounds,cowSpawnPoints,cityIndex,visualStage,cowAppearance,barnAppearance,workerRoute,equipmentStage,objectStage,farmPlan,penAppearance,staffAppearance,careAppearance,milkerFacing,milkerPoint,milkerWorkPoints} from './farm-rules.mjs?v=241';
 import {calfFootprint,calfOverlap,insidePen,chooseStep,chooseLedStep,findPenRoute,spawnPoints,canOccupy} from './farm-collision.mjs?v=241';
-import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=2412';
+import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=2418';
 import {makeCityInterior} from './inside-city.mjs?v=241';
-import {makeCityBarn} from './barn-city.mjs?v=249';
+import {makeCityBarn} from './barn-city.mjs?v=2418';
 import {gatePositions,milkChoreography} from './milk-choreography.mjs?v=241';
 import {staffMembers} from './staff-city.mjs?v=241';
-import {makeCalf,animateCalf,makeWorker,animateWorker,walkWorker} from './farm-models.mjs?v=2417';
+import {makeCalf,animateCalf,makeWorker,animateWorker,walkWorker} from './farm-models.mjs?v=2418';
 import {ensurePlay,crops} from './farm-play.mjs?v=241';
 import * as T from './vendor/three/three.module.min.mjs';
 import {SoftwareRenderer} from './software3d.mjs?v=2411';
 import {passportStage} from './passports.mjs?v=241';
-import {activeCity} from './network.mjs?v=2415';
+import {activeCity} from './network.mjs?v=2418';
 import {seasonalTheme,cameraLayout,fitFarmCamera,defaultFarmZoom,clampFarmView} from './seasons.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2415';
-import {needsManualCheck} from './production.mjs?v=2415';
-import {ensureProduction,storedMilk,canMilk} from './production.mjs?v=2415';
+import {saleQuote} from './economy.mjs?v=2418';
+import {needsManualCheck} from './production.mjs?v=2418';
+import {ensureProduction,storedMilk,canMilk} from './production.mjs?v=2418';
 const $=id=>document.getElementById(id);
 const clamp=T.MathUtils.clamp;
 const lerp=T.MathUtils.lerp;
@@ -192,13 +193,13 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  const grass=new T.InstancedMesh(new T.ConeGeometry(.035,.22,3),matt(0x709a4e),700);
  const dummy=new T.Object3D();for(let i=0;i<700;i++){const x=(seeded()-.5)*18,z=(seeded()-.5)*18;dummy.position.set(x,.10,z);dummy.rotation.set(.1,seeded()*6.28,0);dummy.scale.setScalar(.6+seeded()*.65);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);}grass.receiveShadow=true;scene.add(grass);
  const wildflowers=group(scene);for(let i=0;i<12;i++){const x=(seeded()-.5)*14,z=6.9+seeded();ball(wildflowers,.13,matt(i%2?0xd9cf78:0xfff8d3),x,.16,z,.5,.5,.5);}
- const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let village=null,villageGrade=-1,wildlife=null,wildlifeKey='',growth=null,growthKey='',swayTrees=[];let regionKey='',playSig='',cowCity='',cowStage=-1,desiredCowCount=0,nextSpawn=0;
+ const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let village=null,villageGrade=-1,wildlife=null,wildlifeKey='',growth=null,growthKey='',swayTrees=[];let regionKey='',playSig='',cowCity='',cowStage=-1,cowHonor=false,desiredCowCount=0,nextSpawn=0;
  function softShadow(parent,x,z,rx,rz){if(!renderer.software)return;const m=mesh(new T.CircleGeometry(1,20),new T.MeshStandardMaterial({color:0x425c34,transparent:true,opacity:.23,side:T.DoubleSide}),parent,x,.026,z);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.castShadow=false;}
  const labels=$('world-labels');const labelInfo=[['feed','🌾 Корм',-.8,.57,1.15],['water','💧 Вода',3.6,.57,1.15],['barn','Дойка',-3.9,2.95,-.65],['cooling','Охлаждение',2.1,1.9,-3.2],['lab','Лаборатория',4.7,2.4,-.8]];
  labels.innerHTML=labelInfo.map(([id,text])=>`<button class="world-label" data-world-action="${id}">${text}</button>`).join('');labels.addEventListener('click',e=>{const b=e.target.closest('[data-world-action]');if(b)interact(b.dataset.worldAction);});let sig='',sceneMode='map',fixedFrame=null,frameKey='',frameTarget=null,frameRadius=null,cinematic=null,manualView=null,drag=null,last=performance.now(),lastDraw=0,softwareRest=95,selectedCare=null,careUntil=0,previousRaw=0,previousCooled=0,previousCooling=0,ship=null,shipQueued=null,worker=null,careWorker=null,careJob=null,careAgain=false,assistants=[],workerQueue=[],previousTaps=null,previousCare=null;
  function play(c,name){c.animation=name;}
  function addCow(i,stage,pts){
-   const c=makeCalf(scene,stage,i),others=cows.map(o=>calfFootprint(o.root.position.x,o.root.position.z,o.root.rotation.y,o.root.scale.x));let pos=pts[i],angle=.85,found=false;
+   const c=makeCalf(scene,stage,i,herdProfile(cityIndex(getState()),i,cowHonor).rare),others=cows.map(o=>calfFootprint(o.root.position.x,o.root.position.z,o.root.rotation.y,o.root.scale.x));let pos=pts[i],angle=.85,found=false;
    const candidates=[pos,...pts,...Array.from({length:144},(_,n)=>[bounds.left+.95+(n%12)*(bounds.width-1.9)/11,bounds.back+1.25+Math.floor(n/12)*(bounds.depth-2.5)/11])];
    outer:for(const pt of candidates)for(const a of [.85,0,Math.PI/2,Math.PI]){if(canOccupy(calfFootprint(pt[0],pt[1],a,c.root.scale.x),others,bounds)){pos=pt;angle=a;found=true;break outer;}}
    if(!found){scene.remove(c.root);return false;}c.root.position.set(pos[0],0,pos[1]);c.root.rotation.y=angle;softShadow(c.root,0,0,.40,.77);c.goal=null;c.wait=1.2+seeded()*4.1;play(c,'Idle');cows.push(c);return true;
@@ -212,8 +213,8 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    const sep=Math.min(5,...others.map(o=>Math.hypot(x-o.x,z-o.z))),goalClear=Math.min(4,...cows.filter(o=>o!==c&&o.goal).map(o=>Math.hypot(x-o.goal.x,z-o.goal.z)));const score=sep+.6*goalClear-.15*distance+seeded()*.18;if(score>bestScore){bestScore=score;best=new T.Vector3(x,0,z);}}
   return best;
  }
- function updateHerd(n,stage,cityId){desiredCowCount=n;const pts=cowSpawnPoints(n,bounds);if(cowCity!==cityId){while(cows.length)scene.remove(cows.pop().root);cowCity=cityId;cowStage=stage;}
-  if(cowStage!==stage){for(let i=0;i<cows.length;i++){const c=cows[i],next=makeCalf(scene,stage,i);next.root.position.copy(c.root.position);next.root.rotation.copy(c.root.rotation);next.root.scale.copy(c.root.scale);softShadow(next.root,0,0,.40,.77);next.goal=c.goal;next.wait=c.wait;next.phase=c.phase;next.animation=c.animation;if(ship?.cow===c)ship.cow=next;scene.remove(c.root);cows[i]=next;}cowStage=stage;}
+ function updateHerd(n,stage,cityId,honor=false){desiredCowCount=n;const pts=cowSpawnPoints(n,bounds);if(cowCity!==cityId){while(cows.length)scene.remove(cows.pop().root);cowCity=cityId;cowStage=stage;cowHonor=honor;}
+  if(cowStage!==stage||cowHonor!==honor){for(let i=0;i<cows.length;i++){const c=cows[i],next=makeCalf(scene,stage,i,herdProfile(cityIndex(getState()),i,honor).rare);next.root.position.copy(c.root.position);next.root.rotation.copy(c.root.rotation);next.root.scale.copy(c.root.scale);softShadow(next.root,0,0,.40,.77);next.goal=c.goal;next.wait=c.wait;next.phase=c.phase;next.animation=c.animation;if(ship?.cow===c)ship.cow=next;scene.remove(c.root);cows[i]=next;}cowStage=stage;cowHonor=honor;}
   while(cows.length>n){const c=cows.pop();if(ship?.cow===c)finishJob();scene.remove(c.root);}while(cows.length<n){if(!addCow(cows.length,stage,pts))break;}
  }
  // Layered soft, irregular boughs and snow sitting on the upper branches.
@@ -386,7 +387,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  }
  function update(s){
    const city=activeCity(s);const today=seasonalTheme();rebuildPen(s);updatePlay(s);themeDate=today;const seasonKey=city.id+':'+today.key;if(regionKey!==seasonKey){regionKey=seasonKey;regionScene(city);sig='';frameKey='';fixedFrame=null;frameTarget=null;frameRadius=null;manualView=null;cinematic=null;gateOpen=0;setPenGate(penGate,0);machineCycle=null;machineAgain=false;for(const w of assistants)scene.remove(w.root);assistants=[];fillPending={feed:false,water:false};fillVisual={feed:ensureProduction(s).feed,water:ensureProduction(s).water};if(worker){scene.remove(worker.root);worker=null;}if(careWorker){scene.remove(careWorker.root);careWorker=null;}careJob=null;careAgain=false;ship=null;workerQueue=[];previousTaps=null;previousCare=null;shipQueued=null;}else if($('season-badge'))$('season-badge').textContent=(today.event==='new-year'?'❄  ':today.event?'✿  ':'')+today.title;
-   updateVisitor(s,city);updateClient(s);updateSpecialist(s,city);const key=city.id+':'+Object.values(s.levels).join(':')+':territory-paid:'+landscapeDevelopment(s).paid;if(sig!==key){
+   updateVisitor(s,city);updateClient(s);updateSpecialist(s,city);const key=city.id+':'+Object.values(s.levels).join(':')+':territory-paid:'+landscapeDevelopment(s).paid+':honor:'+!!s.life?.cities?.[city.id]?.mastered;if(sig!==key){
     sig=key;while(buildings.children.length){const o=buildings.children[0];buildings.remove(o);o.traverse(v=>{if(v.geometry)v.geometry.dispose();});}
     targets.splice(2);
     const l=s.levels,old=s.economy!==2;pen.visible=old||l.cow>0;feed.visible=water.visible=pen.visible;roads.visible=old||l.barn>0;milkPath.visible=old||l.milker>0;coolPath.visible=old||l.cooler>0;labPath.visible=old||l.lab>0;const end=l.lab?farmPlan.lab.x+.56:l.cooler?farmPlan.cooler.x+.56:l.milker?1.15:1.15;lane.position.x=(end+farmPlan.barn.x-.56)/2;lane.scale.x=(end-farmPlan.barn.x+.56)/13.1;
@@ -397,7 +398,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
     const plan=developmentPlan(l,bounds),devKey=[city.id,today.key,plan.grade,bounds.width,bounds.depth,Boolean(l.cow)].join(':');if(plan.grade!==villageGrade){disposeDecor(village?.root);villageGrade=plan.grade;village=makeVillage(scene,city,today.season==='winter',villageGrade);}
     const wildlifeSig=[city.id,today.key,bounds.width,bounds.depth].join(':');if(wildlifeKey!==wildlifeSig){wildlifeKey=wildlifeSig;disposeDecor(wildlife?.root);const paths=wildlifePaths(city,bounds,placedTrees,dryTreePosition);wildlife=makeWildlife(scene,paths,today.season==='winter');}if(devKey!==growthKey){growthKey=devKey;disposeDecor(growth?.root);growth=makeDevelopment(scene,l,bounds,today.season==='winter');}
     decorateFarm(l);prepareNightScene();
-    const stage=cowAppearance(l.cow,city.index),n=Math.min(9,s.levels.cow+(s.economy===2?0:1));updateHerd(n,stage,city.id);
+    const stage=cowAppearance(l.cow,city.index),n=Math.min(9,s.levels.cow+(s.economy===2?0:1));updateHerd(n,stage,city.id,!!s.life?.cities?.[city.id]?.mastered);
    }
    const p=ensureProduction(s);
    const staffStage=staffAppearance(s.levels.staff,city.index),team=staffMembers(staffStage),careMember=team.length>1?1:0;
@@ -521,7 +522,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function cancelReveal(){cinematic=null;}
  function frame(now){
    if(renderFailed)return;requestAnimationFrame(frame);const dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;
-   if(document.hidden||$('panel-farm').hidden||host.hidden||$('rank-dialog')?.open||$('production-dialog').open||$('help-dialog').open||$('network-dialog').open||$('farm-play-dialog')?.open||$('object-intro')?.open||$('expert-dialog')?.open)return;
+   if(document.hidden||$('panel-farm').hidden||host.hidden||$('rank-dialog')?.open||$('production-dialog').open||$('help-dialog').open||$('network-dialog').open||$('farm-play-dialog')?.open||$('object-intro')?.open||$('expert-dialog')?.open||$('life-dialog')?.open)return;
    if(sceneMode==='inside'){const size=resizeCanvas(budget.cap);if(!size)return;drawInterior(getState(),size.width,size.height,now);return;}
    if(cows.length<desiredCowCount&&now>nextSpawn){nextSpawn=now+650;addCow(cows.length,cowStage,cowSpawnPoints(desiredCowCount,bounds));}
    for(const c of cows){

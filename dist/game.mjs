@@ -1,12 +1,14 @@
+import {cleanDispatch} from './dispatch-game.mjs?v=2418';
+import {cleanLife} from './farm-life.mjs?v=2418';
 import {cleanInvestments} from './upgrade-investments.mjs?v=2414';
-import {cleanExpert} from './expert.mjs?v=2415';
+import {cleanExpert} from './expert.mjs?v=2418';
 import {cleanIntros} from './object-intro.mjs?v=241';
-import {cleanSpecial} from './special-orders.mjs?v=2415';
+import {cleanSpecial} from './special-orders.mjs?v=2418';
 import {cleanTutorial} from './tutorial-core.mjs?v=2415';
-import {cleanCampaign} from './campaign.mjs?v=2415';
-import {cleanProduction,advanceProduction,ensureSensorEconomy} from './production.mjs?v=2415';
-import {cleanNetwork,advanceNetwork,ensureNetwork} from './network.mjs?v=2415';
-import {economyPrice} from './economy.mjs?v=2415';
+import {cleanCampaign} from './campaign.mjs?v=2418';
+import {cleanProduction,advanceProduction,ensureSensorEconomy} from './production.mjs?v=2418';
+import {cleanNetwork,advanceNetwork,ensureNetwork} from './network.mjs?v=2418';
+import {economyPrice} from './economy.mjs?v=2418';
 export const KEY = 'tian-farm-v1';
 export const TEST_BONUS_ID = '20261223';
 export function grantTestCoins(s, token) {
@@ -84,7 +86,7 @@ export function restore(raw,now=Date.now()) {
     }
     if(saved.economy===2){s.economy=2;const barn=saved.levels?.barn;s.levels.barn=Number.isInteger(barn)?Math.min(100,Math.max(0,barn)):0;if(saved.rulesRevision===3){s.rulesRevision=3;for(const id of ['pen','staff','care','feeder','drinker','territory'])s.levels[id]=Number.isInteger(saved.levels?.[id])?Math.min(100,Math.max(0,saved.levels[id])):0;}}
     if(saved.testCoinBonus===TEST_BONUS_ID) s.testCoinBonus=TEST_BONUS_ID;
-    s.seen=!!saved.seen;if(saved.upgradeInvestments)s.upgradeInvestments=cleanInvestments(saved.upgradeInvestments);if(saved.special)s.special=cleanSpecial(saved.special);if(saved.intros)s.intros=cleanIntros(saved.intros);if(saved.expert)s.expert=cleanExpert(saved.expert);const tutorial=cleanTutorial(saved.tutorial);if(tutorial)s.tutorial=tutorial; s.milk=Math.min(s.milk,capacity(s));
+    s.seen=!!saved.seen;if(saved.upgradeInvestments)s.upgradeInvestments=cleanInvestments(saved.upgradeInvestments);if(saved.special)s.special=cleanSpecial(saved.special);if(saved.intros)s.intros=cleanIntros(saved.intros);if(saved.expert)s.expert=cleanExpert(saved.expert);if(saved.life)s.life=cleanLife(saved.life);if(saved.dispatch)s.dispatch=cleanDispatch(saved.dispatch);const tutorial=cleanTutorial(saved.tutorial);if(tutorial)s.tutorial=tutorial; s.milk=Math.min(s.milk,capacity(s));
     const elapsed=Number.isFinite(saved.last)?Math.min(7200,Math.max(0,(now-saved.last)/1000)):0;
     if(saved.campaign) s.campaign=cleanCampaign(saved.campaign,s,now);
     if(saved.production?.version===1)s.production=cleanProduction(saved.production,s);

@@ -1,4 +1,5 @@
 import * as T from './vendor/three/three.module.min.mjs';
+import {detailPalette} from './material-detail.mjs?v=2418';
 // Artwork-only interpretation of the twenty approved model sheets.
 // All bays have one real open frontal route (+Z); equipment is visible on the
 // side or rear so animals and characters can use the aisle.
@@ -69,7 +70,8 @@ function portalHood(p,x,w,d,h,type,hasLogo){const orange=type.startsWith('orange
  rod(p,[x-w*.35,h-.16,front+.13],[x+w*.35,h-.16,front+.13],M.amber,.039);
  return trim;
 }
-export function makeCityMilker(parent,index){
+export function prepareEquipmentPaint(){detailPalette(M,{"timber":["wood","wood2","wood3","woodDark","tan"],"steel":["steel","steel2"],"iron":["dark","grate"],"plaster":["cream","creamShade","white"],"concrete":["floor"],"painted":["green","greenDark","orange","brand"],"rubber":["rubber","black"],"glass":["glass","screen"]});}
+export function makeCityMilker(parent,index){prepareEquipmentPaint();
  const stage=Math.max(0,Math.min(19,index|0)),c=milkerCityConfigs[stage],g=group(parent),w=c.double?1.27:w0,d=c.extended?2.45:d0,h=h0,cxs=c.double?[-.68,.68]:[0],total=c.double?2.85:w;
  g.userData={asset:'milker',action:'barn',cityStage:stage,stage,frontAxis:'z',lane:c.double?-.68:0};
  round(g,total+.36,.13,d+.26,M.floor,0,.072,0,.04);for(const cx of cxs){

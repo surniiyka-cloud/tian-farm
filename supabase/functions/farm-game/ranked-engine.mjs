@@ -1,3 +1,5 @@
+import {startDispatch,claimDispatch,acceptCooperative} from './dispatch-game.mjs';
+import {startLifeEvent,finishLifeEvent,abandonLifeEvent,claimCityMastery} from './farm-life.mjs';
 import {fresh,restore} from './game.mjs';
 import {ensureEconomy,buyEconomic,sellMarket,fulfillMarket} from './economy.mjs';
 import {ensureRules,cityIndex} from './farm-rules.mjs';
@@ -50,6 +52,13 @@ function execute(s,cmd,now){
  case 'answerScenario':return !learning&&featureUnlocked(s,'academy')&&text(a)&&text(b)?answerScenario(s,a,b):false;
  case 'fulfillFestival':return !learning?fulfillFestival(s,now):null;
  case 'fulfillContract':return !learning?fulfillContract(s,now):0;
+ case 'startDispatch':return !learning&&startDispatch(s,a,now);
+ case 'claimDispatch':return !learning&&claimDispatch(s,now);
+ case 'acceptCooperative':return !learning&&acceptCooperative(s,a,now);
+ case 'startLifeEvent':return !learning&&text(a)&&text(b)&&startLifeEvent(s,a,b,now);
+ case 'finishLifeEvent':return !learning&&(a===null||Number.isInteger(a))?finishLifeEvent(s,a,now):0;
+ case 'abandonLifeEvent':return !learning&&abandonLifeEvent(s,now);
+ case 'claimCityMastery':return !learning&&claimCityMastery(s);
  case 'completeExpert': {
   if(learning||!text(a)||!Array.isArray(b)||b.length!==3)return null;const v=expertVisit(s,now);if(!v?.jobs.some(j=>j.id===a&&!j.done))return null;
   const round=createExpertRound(a,v.day+v.done*191);if(!round||!selectExpertProduct(round,a))return null;

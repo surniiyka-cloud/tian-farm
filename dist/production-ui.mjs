@@ -1,10 +1,10 @@
 import {labGuideSteps} from './lab-guide.mjs?v=248';
 import {investmentProgress} from './upgrade-investments.mjs?v=2414';
-import {makeLabSpectator} from './lab-spectator.mjs?v=2417';
-import {bindCareHold} from './hold-care.mjs?v=2415';
+import {makeLabSpectator} from './lab-spectator.mjs?v=2418';
+import {bindCareHold} from './hold-care.mjs?v=2418';
 import {visualStage,cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=241';
-import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,coolingTime,autoCoolingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2415';
-import {buyEconomic,economyPrice,marketUnitPrices,saleQuote} from './economy.mjs?v=2415';
+import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,coolingTime,autoCoolingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2418';
+import {buyEconomic,economyPrice,marketUnitPrices,saleQuote} from './economy.mjs?v=2418';
 import {passportImage,cowNames,passportStage,cowPassport,coolerCard} from './passports.mjs?v=241';
 const $=id=>document.getElementById(id);
 export function initProductionUI({getState,action,notify,fmt,icon,requestMilk,onSell}){

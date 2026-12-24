@@ -1,7 +1,8 @@
+import {herdBonus} from './herd-profiles.mjs?v=2418';
 import {trainingFastCycle} from './tutorial-core.mjs?v=2415';
 import {effectiveUpgrade,progressBonus} from './upgrade-investments.mjs?v=2414';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {localBonus} from './regional-perks.mjs?v=241';
+import {localBonus} from './regional-perks.mjs?v=2418';
 import {bookBonuses,productById,productPrice} from './catalog.mjs?v=241';
 import {ensurePlay,useFeed,addXP} from './farm-play.mjs?v=241';
 /* Fictional gameplay, not a real milk production or laboratory protocol.
@@ -20,7 +21,7 @@ export const feederSaving=s=>progressBonus(effectiveUpgrade(s,'feeder'),.04,.50,
 export const drinkerSaving=s=>progressBonus(effectiveUpgrade(s,'drinker'),.06,.50,.23);
 export const penYield=s=>progressBonus(effectiveUpgrade(s,'pen'),.02,.20);
 export const staffYield=s=>progressBonus(effectiveUpgrade(s,'staff'),.025,.25);
-export const productionSize=s=>s.economy===2?(s.levels.cow>0?(s.rulesRevision===3?round2((5*effectiveUpgrade(s,'cow')+2*effectiveUpgrade(s,'barn')+2*effectiveUpgrade(s,'milker'))*(1+(bookBonuses(s).yield||0)+feederYield(s)+penYield(s)+staffYield(s)+localBonus(s,'yield'))):Math.round((5*s.levels.cow+2*(s.levels.barn||0)+2*s.levels.milker)*(1+(bookBonuses(s).yield||0)+Math.min(.30,(s.levels.feeder||0)*.025)+Math.min(.20,(s.levels.pen||0)*.02)+Math.min(.25,Math.max(0,(s.levels.staff||0)-1)*.025)+localBonus(s,'yield')))):0):12+6*s.levels.cow+Math.floor(s.levels.milker/2);
+export const productionSize=s=>s.economy===2?(s.levels.cow>0?(s.rulesRevision===3?round2((5*effectiveUpgrade(s,'cow')+2*effectiveUpgrade(s,'barn')+2*effectiveUpgrade(s,'milker'))*(1+(bookBonuses(s).yield||0)+feederYield(s)+penYield(s)+staffYield(s)+localBonus(s,'yield')+herdBonus(s))):Math.round((5*s.levels.cow+2*(s.levels.barn||0)+2*s.levels.milker)*(1+(bookBonuses(s).yield||0)+Math.min(.30,(s.levels.feeder||0)*.025)+Math.min(.20,(s.levels.pen||0)*.02)+Math.min(.25,Math.max(0,(s.levels.staff||0)-1)*.025)+localBonus(s,'yield')))):0):12+6*s.levels.cow+Math.floor(s.levels.milker/2);
 const legacyMilking=s=>Math.max(4,Math.round((16-Math.min(12,s.levels.milker))*(1-bookBonuses(s).cycle)));
 export const milkingTime=s=>s.rulesRevision!==3?legacyMilking(s):round2(Math.max(.6,(effectiveUpgrade(s,'milker')<=6?11-effectiveUpgrade(s,'milker'):1.7+3.3/(1+.14*(effectiveUpgrade(s,'milker')-6)))*(1-bookBonuses(s).cycle)) + 5);
 export const milkingCycle=s=>{const normal=s.rulesRevision===3?(s.production?.auto?round2(milkingTime(s)-5):milkingTime(s)):s.production?.auto?Math.max(5,legacyMilking(s)-5):legacyMilking(s);return trainingFastCycle(s)?Math.min(5,normal):normal;};
@@ -35,7 +36,7 @@ export const hasAnalyzer=s=>['ekomilk','scan'].some(id=>s.campaign?.owned?.inclu
 export const labCapacity=s=>Math.floor(40+20*Math.max(1,s.rulesRevision===3?effectiveUpgrade(s,'lab'):s.levels.lab||1)+(bookBonuses(s).batch||0));
 export const labDuration=s=>{const raw=(8/(1+.17*Math.max(0,(s.rulesRevision===3?effectiveUpgrade(s,'lab'):s.levels.lab||1)-1)))*(1-bookBonuses(s).lab)*(1-localBonus(s,'lab'));return s.rulesRevision===3?round2(Math.max(.4,raw)):Math.max(.7,Math.round(raw*10)/10);};
 export function newProduction(s) {
- return {version:1,feed:85,water:85,raw:Math.min(tankCapacity(s),s.milk||0),cooling:0,cooled:0,coolingLeft:0,milkingLeft:0,tests:s.rulesRevision===3?0:3,...(s.rulesRevision===3?{sensorStockVersion:1}:{}),batches:0,released:0,isolated:0,careLeft:0,careEvents:0,totalMilk:0,cycles:0,lab:null};
+ return {version:1,feed:85,water:85,raw:Math.min(tankCapacity(s),s.milk||0),cooling:0,cooled:0,coolingLeft:0,milkingLeft:0,tests:s.rulesRevision===3?0:3,...(s.rulesRevision===3?{sensorStockVersion:1}:{}),batches:0,released:0,isolated:0,careLeft:0,careEvents:0,totalMilk:0,totalCooled:0,cycles:0,lab:null};
 }
 export function ensureProduction(s){
  if(!s.production){s.production=newProduction(s);s.milk=0;}
@@ -43,7 +44,7 @@ export function ensureProduction(s){
 }
 export function cleanProduction(raw,s){
  const p={version:1,feed:nonnegative(raw?.feed,100),water:nonnegative(raw?.water,100),raw:0,cooling:0,cooled:0,coolingLeft:nonnegative(raw?.coolingLeft,60),milkingLeft:nonnegative(raw?.milkingLeft,60),tests:int(raw?.tests,10000),batches:int(raw?.batches),released:int(raw?.released),isolated:int(raw?.isolated),lab:null};
- if(raw?.sensorStockVersion===1)p.sensorStockVersion=1;if(raw?.sensorSpectatorVersion===1)p.sensorSpectatorVersion=1;if(raw?.sensorAutoChosen)p.sensorAutoChosen=true;if(raw?.lastSensorResult&&['passed','isolated'].includes(raw.lastSensorResult.status))p.lastSensorResult={status:raw.lastSensorResult.status,litres:nonnegative(raw.lastSensorResult.litres),number:int(raw.lastSensorResult.number)};p.careLeft=nonnegative(raw?.careLeft,60);p.careEvents=int(raw?.careEvents);p.totalMilk=nonnegative(raw?.totalMilk,1e12);p.cycles=int(raw?.cycles,1e9);let room=Math.max(0,tankCapacity(s)-s.milk);
+ if(raw?.sensorStockVersion===1)p.sensorStockVersion=1;if(raw?.sensorSpectatorVersion===1)p.sensorSpectatorVersion=1;if(raw?.sensorAutoChosen)p.sensorAutoChosen=true;if(raw?.lastSensorResult&&['passed','isolated'].includes(raw.lastSensorResult.status))p.lastSensorResult={status:raw.lastSensorResult.status,litres:nonnegative(raw.lastSensorResult.litres),number:int(raw.lastSensorResult.number)};p.careLeft=nonnegative(raw?.careLeft,60);p.careEvents=int(raw?.careEvents);p.totalMilk=nonnegative(raw?.totalMilk,1e12);p.totalCooled=nonnegative(raw?.totalCooled,1e12);p.cycles=int(raw?.cycles,1e9);let room=Math.max(0,tankCapacity(s)-s.milk);
  for(const key of ['raw','cooling','cooled']){p[key]=Math.min(room,nonnegative(raw?.[key]));room-=p[key];}
  if(raw?.lab&&room>0&&nonnegative(raw.lab.litres)>0){
   p.lab={number:int(raw.lab.number),litres:Math.min(room,nonnegative(raw.lab.litres)),step:int(raw.lab.step,3),left:nonnegative(raw.lab.left,60),blocked:!!raw.lab.blocked,prepared:!!raw.lab.prepared,duration:nonnegative(raw.lab.duration,60),autoFinish:!!raw.lab.autoFinish};
@@ -144,7 +145,7 @@ function advanceManual(s,seconds){
  const p=ensureProduction(s),elapsed=nonnegative(seconds,7200);
  if(p.cooling>0){
    p.coolingLeft=Math.max(0,p.coolingLeft-elapsed);
-   if(p.coolingLeft===0){p.cooled+=p.cooling;p.cooling=0;}
+   if(p.coolingLeft===0){p.totalCooled=(p.totalCooled||0)+p.cooling;p.cooled+=p.cooling;p.cooling=0;}
  }
  if(p.lab?.left>0){
    p.lab.left=Math.max(0,p.lab.left-elapsed);

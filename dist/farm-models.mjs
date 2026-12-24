@@ -131,7 +131,7 @@ function accessories(body,head,stage){
  else if(stage===19){cape(g,creamCloth,trimOrange);collar(g,greenLeather,.137,trimOrange);buckle(g);medal(g,.444,1.08,-.41,Math.PI/2);medal(g,-.444,1.08,-.41,-Math.PI/2);}
  return g;
 }
-export function makeCalf(parent,stage=0,variant=0){
+export function makeCalf(parent,stage=0,variant=0,rare=false){
  stage=Math.max(0,Math.min(19,Math.floor(stage)||0));const root=grp(parent),body=grp(root),torso=mesh(body,cowSurface(variant,false),cowMaterial(variant,false),0,0,0),legs=[];
  // Anatomical leg sections: broad attached thigh/shoulder, narrowing hock,
  // long shin and cloven hooves; the articulated sections overlap at joints.
@@ -165,7 +165,7 @@ export function makeCalf(parent,stage=0,variant=0){
  // Hornless Holstein forehead with fine ivory waves.
  for(let i=0;i<7;i++){const c=(i-3),fluff=ball(head,fur,c*.035,.279,.010+Math.cos(i*1.3)*.035,.035,.026,.075,true);fluff.rotation.z=c*.12;fluff.rotation.x=-.35;}
  const tail=grp(body,0,1.32,-.858);curvedTube(tail,[[0,0,0],[.012,-.19,-.045],[.035,-.38,-.052],[.012,-.57,-.045]],.029,fur);const brush=ball(tail,brownBlack,.012,-.60,-.045,.046,.106,.046,true);brush.rotation.z=.1;
- const outfit=accessories(body,head,stage);
+ const outfit=accessories(body,head,stage);if(rare){const p=bodyPoint(.48,1.10,.055),q=bodyPoint(.48,-1.10,.055);medal(outfit,p[0],p[1],p[2],Math.PI/2);medal(outfit,q[0],q[1],q[2],-Math.PI/2);root.userData.rareCow=true;}
  body.scale.set(.97,1,.90);root.userData.action='cow';root.userData.cowStage=stage;root.scale.setScalar(variant===0?1.00:.94+(variant%3)*.025);
  return {root,body,head,tail,legs,ears,outfit,phase:variant*.87,animation:'Idle',stage};
 }

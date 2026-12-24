@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.min.mjs';
-import {equipmentGroup as group,equipmentRound as round,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentRod as rod,equipmentLine as line,equipmentMesh as mesh,equipmentLogo as logo,equipmentDisplay as display,equipmentArch as arch} from './milker-city.mjs?v=241';
+import {equipmentGroup as group,equipmentRound as round,equipmentBox as box,equipmentBall as ball,equipmentCylinder as cyl,equipmentRod as rod,equipmentLine as line,equipmentMesh as mesh,equipmentLogo as logo,equipmentDisplay as display,equipmentArch as arch} from './milker-city.mjs?v=2418';
 const m=(color,roughness=.76,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const steel=m(0xb9b4a7,.31,.60),lip=m(0xdcd5c4,.34,.45),dark=m(0x88867b,.47,.3),cream=m(0xf0e3c9),orange=m(0xe98b37),green=m(0x68884a),wood=m(0xc89356),woodDark=m(0xa77945),water=m(0x64a8c0,.23,.12,{side:T.DoubleSide}),ripple=m(0xb1dde0,.27,.12,{transparent:true,opacity:.67,depthWrite:false}),light=m(0xffda8b,.43,0,{emissive:0xffb45c,emissiveIntensity:.65}),lit=m(0xa4e595,.42,0,{emissive:0x7ad657,emissiveIntensity:.65});
 for(const p of [steel,lip,dark,cream,green,orange,wood,woodDark])p.side=T.DoubleSide;

@@ -1,7 +1,7 @@
 import {createCanvasResizer} from './display-quality.mjs?v=241';
 import * as T from './vendor/three/three.module.min.mjs';
 import {SoftwareRenderer} from './software3d.mjs?v=241';
-import {makeWorker} from './farm-models.mjs?v=2417';
+import {makeWorker} from './farm-models.mjs?v=2418';
 const mat=(color,roughness=.65,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const colors={cream:mat(0xece6d6),table:mat(0xfffcf4),steel:mat(0x9caea8,.35,.45),dark:mat(0x37534d),glass:mat(0xa6c9c4,.32,.05),milk:mat(0xffeecb),brown:mat(0x847970),orange:mat(0xe85222),green:mat(0x66af74,.4,0,{emissive:0x427b44,emissiveIntensity:.3}),white:mat(0xfffaf0)};
 const group=(p,x=0,y=0,z=0)=>{const a=new T.Group();a.position.set(x,y,z);p.add(a);return a;};

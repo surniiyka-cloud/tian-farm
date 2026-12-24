@@ -1,10 +1,10 @@
 import {trainingPrice} from './tutorial-core.mjs?v=2415';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {investmentPlan,recordInvestment,effectiveUpgrade,progressBonus} from './upgrade-investments.mjs?v=2414';
-import {localBonus} from './regional-perks.mjs?v=241';
+import {localBonus} from './regional-perks.mjs?v=2418';
 import {bookBonuses} from './catalog.mjs?v=241';
 import {cityPrice,penCapacity,cityIndex,cityHerdLimit} from './farm-rules.mjs?v=241';
-import {ensureProduction,storedMilk,careInterval,milkingCycle,coolingTime,autoCoolingTime,labDuration} from './production.mjs?v=2415';
+import {ensureProduction,storedMilk,careInterval,milkingCycle,coolingTime,autoCoolingTime,labDuration} from './production.mjs?v=2418';
 // Economy v2: the player owns an empty plot and exactly the cost of the first cow.
 // All prices and milk categories below are fictional game values, not real pricing
 // or guidance on the commercial circulation of untested milk.
