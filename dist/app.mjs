@@ -1,5 +1,5 @@
 import {beginCommands,endCommands} from './command-capture.mjs?v=241';
-import {createRankedClient} from './ranked-client.mjs?v=241';
+import {createRankedClient} from './ranked-client.mjs?v=243';
 import {initRankedUI} from './ranked-ui.mjs?v=242';
 import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=241';
 import {initBackupUI} from './backup-ui.mjs?v=241';

@@ -2,10 +2,10 @@ const ENDPOINT='https://kmkaeaiqujkllfgmbemp.supabase.co/functions/v1/farm-game'
 const KEY='sb_publishable_NHmT27wlMxNyYp5Gi734ew_PD-2BYGl'; // public, has no table write permission
 const STORAGE='tian-farm-online-session-v1';
 async function request(body,token){
- const headers={'Content-Type':'application/json','apikey':KEY};if(token)headers['x-farm-token']=token;
- const r=await fetch(ENDPOINT,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+ const headers={'Content-Type':'application/json'};if(token)headers['x-farm-token']=token;
+ let r;try{r=await fetch(ENDPOINT,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});}catch{throw Error('Не удалось связаться с сервером игры. Проверь подключение к интернету и попробуй снова.');}
  const data=await r.json().catch(()=>({error:'Сервер вернул неизвестный ответ.'}));
- if(!r.ok&&!data.state)throw Error(data.error||'Не удалось подключиться.');
+ if(!r.ok&&!data.state)throw Error(data.error||data.message||('Сервер отклонил запрос ('+r.status+').'));
  return data;
 }
 export function createRankedClient({onState,onStatus}){
