@@ -104,15 +104,23 @@ function worldAction(kind){
  return success;
 }
 const loading=$('farm-loading'),loadingRetry=$('farm-loading-retry');
-let loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').textContent='Загрузка занимает чуть больше времени';loadingRetry.hidden=false;}},12000);
+let loadingTimer=null,sceneStarted=false;
 loadingRetry.addEventListener('click',()=>{save();location.reload();});
 function farmSceneReady(){clearTimeout(loadingTimer);loading.hidden=true;}
-function farmSceneFailed(err){console.warn('3D farm initialization failed',err);clearTimeout(loadingTimer);loading.hidden=false;loading.dataset.failed='true';$('farm-loading-status').textContent='Не удалось загрузить ферму';$('farm-loading-detail').textContent='Попробуй ещё раз. Твой прогресс сохранён на устройстве.';loadingRetry.hidden=false;}
-import('./farm3d.mjs?v=245').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
- farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
-}).catch(farmSceneFailed);
+function farmSceneFailed(err){console.warn('3D farm initialization failed',err);clearTimeout(loadingTimer);loading.hidden=false;loading.dataset.failed='true';$('farm-loading-status').textContent='Не удалось загрузить ферму';$('farm-loading-detail').textContent='Попробуй ещё раз. Твой прогресс сохранён.';loadingRetry.hidden=false;}
+function startFarmScene(){
+ if(sceneStarted||(publicRelease&&!rankClient?.ready))return;
+ sceneStarted=true;
+ setTimeout(()=>{
+  loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').textContent='Загрузка занимает чуть больше времени';loadingRetry.hidden=false;}},12000);
+  import('./farm3d.mjs?v=247').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
+   farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
+  }).catch(farmSceneFailed);
+ },80);
+}
 
 function render(){
+  if(publicRelease&&!rankClient?.ready)return;
   const cap=capacity(s), p=ensureProduction(s), used=storedMilk(s), rate=productionSize(s)/Math.max(5,milkingTime(s)-5), q=saleQuote(s), whole=q.total, o=marketOrder(s), premium=marketOrder(s,true);
   $('money').textContent=hudNumber(s.money);$('money').title=`${fmt(s.money)} монет`;$('money').setAttribute('aria-label',`${fmt(s.money)} монет`);$('milk').textContent=hudNumber(whole);$('milk').title=`${fmt(whole)} литров на продажу`;$('milk').setAttribute('aria-label',`${fmt(whole)} литров на продажу`);$('capacity').textContent=`/ ${fmt(cap)}`;
   $('level').textContent=farmLevel(s);$('rate').textContent=s.levels.cow===0?'Пустой участок':needsManualCheck(s)?'Нужен контроль':s.levels.milker>0?'Автодоение':'Ручная ферма';
@@ -213,7 +221,7 @@ window.addEventListener('pagehide',()=>{farmAudio.pause();tick();save();});windo
 setInterval(()=>{if(document.hidden||restoringBackup)return;tick();const now=Date.now();if(now-lastRender>200){render();lastRender=now;}if(now-lastSave>5000){save();lastSave=now;}},100);
 function resetRankViews(){networkUI.reset();productionUI.reset();campaignUI.reset();awardsUI.reset();boardUI.reset();specialUI.reset();expertUI.reset();playUI.reset();world.reset();chooseTab('farm');}
 if(!previewMode&&!trainingMode){
- rankClient=createRankedClient({onState:r=>{const wasRanked=!!s.ranked,oldCity=s.network?.active;for(const k of Object.keys(s))delete s[k];Object.assign(s,r.state);s.ranked=true;lastFrame=Date.now();rankLastSync=Date.now();if(!wasRanked||oldCity!==s.network?.active)resetRankViews();render();$('save-status').textContent='Прогресс проверяется и хранится на сервере';rankUI?.draw();},onStatus:()=>rankUI?.draw()});
+ rankClient=createRankedClient({onState:r=>{const wasRanked=!!s.ranked,oldCity=s.network?.active,reset=Object.keys(s.levels||{}).some(k=>(s.levels[k]||0)>(r.state.levels?.[k]||0));for(const k of Object.keys(s))delete s[k];Object.assign(s,r.state);s.ranked=true;lastFrame=Date.now();rankLastSync=Date.now();rankUI?.draw();if(!wasRanked||reset||oldCity!==s.network?.active)resetRankViews();render();$('save-status').textContent='Прогресс проверяется и хранится на сервере';startFarmScene();},onStatus:()=>rankUI?.draw()});
  rankUI=initRankedUI(rankClient,{required:publicRelease,onRegister:()=>save(),onLeave:()=>{let raw=null;try{raw=localStorage.getItem(storageKey);}catch{}s=restore(raw).state;ensureCampaign(s);ensureProduction(s);ensureEconomy(s,!raw);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,!raw);ensureProduction(s).playMode=true;ensurePlay(s);lastFrame=Date.now();resetRankViews();render();save();},notify});
  rankUI.draw();if(publicRelease&&!rankClient.ready)rankUI.openEntry();if(rankClient.active){rankUI.connecting();rankClient.resume().catch(e=>rankUI.connectionError(e));}
  setInterval(()=>{if(rankClient.active&&rankClient.ready&&!rankClient.busy&&!document.hidden&&Date.now()-rankLastSync>=60000)rankClient.resume().catch(e=>rankUI.connectionError(e));},15000);
@@ -221,7 +229,7 @@ if(!previewMode&&!trainingMode){
 const bonusUrl=new URL(location.href);
 const testBonus=!publicRelease&&!rankClient?.active&&grantTestCoins(s,bonusUrl.searchParams.get('test-coins'));
 const testLevels=!publicRelease&&!rankClient?.active&&grantTestLevels(s,bonusUrl.searchParams.get('test-levels'));
-render();save();
+render();save();if(!publicRelease)startFarmScene();
 if((bonusUrl.searchParams.has('test-coins') || bonusUrl.searchParams.has('test-levels')) && storageOk){
   bonusUrl.searchParams.delete('test-coins');
   bonusUrl.searchParams.delete('test-levels');

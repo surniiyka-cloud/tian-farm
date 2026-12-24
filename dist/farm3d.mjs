@@ -18,7 +18,7 @@ import {staffMembers} from './staff-city.mjs?v=241';
 import {makeCalf,animateCalf,makeWorker,animateWorker,walkWorker} from './farm-models.mjs?v=241';
 import {ensurePlay,crops} from './farm-play.mjs?v=241';
 import * as T from './vendor/three/three.module.min.mjs';
-import {SoftwareRenderer} from './software3d.mjs?v=241';
+import {SoftwareRenderer} from './software3d.mjs?v=247';
 import {passportStage} from './passports.mjs?v=241';
 import {activeCity} from './network.mjs?v=241';
 import {seasonalTheme,cameraLayout,fitFarmCamera,defaultFarmZoom,clampFarmView} from './seasons.mjs?v=241';
@@ -80,7 +80,7 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
  const interiorCamera=new T.OrthographicCamera(-3,3,3,-3,.1,80);let insideModel=null,insideIndex=-1,insideSize='',insideDraw=0;
  function drawInterior(s,w,h,now){const index=barnAppearance(s.levels.barn,cityIndex(s));if(index!==insideIndex||!insideModel){insideIndex=index;if(insideModel)interiorScene.remove(insideModel);insideModel=makeCityInterior(interiorScene,index);insideSize='';}
   const key=w+':'+h+':'+index;if(key!==insideSize){insideSize=key;const b=new T.Box3().setFromObject(insideModel),center=b.getCenter(new T.Vector3());interiorCamera.position.copy(center.clone().add(new T.Vector3(7.5,6.6,10.5)));interiorCamera.lookAt(center);interiorCamera.updateMatrixWorld(true);const corners=[];for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new T.Vector3(x,y,z).applyMatrix4(interiorCamera.matrixWorldInverse));const maxX=Math.max(...corners.map(p=>Math.abs(p.x))),maxY=Math.max(...corners.map(p=>Math.abs(p.y))),aspect=w/h,halfY=Math.max(maxY/.62,maxX/(aspect*.85));interiorCamera.left=-halfY*aspect;interiorCamera.right=halfY*aspect;interiorCamera.top=halfY;interiorCamera.bottom=-halfY;interiorCamera.updateProjectionMatrix();insideDraw=0;}
-  if(!renderer.software||now-insideDraw>=180){renderFrame(interiorScene,interiorCamera);insideDraw=now;}
+  if(!renderer.software||now-insideDraw>=180){renderFrame(interiorScene,interiorCamera);insideDraw=performance.now();}
  }
 
  if(!renderer.software){try{const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d'),grad=ctx.createLinearGradient(0,0,0,256);grad.addColorStop(0,'#e4f0f3');grad.addColorStop(.4,'#fff5df');grad.addColorStop(.52,'#d7c6a9');grad.addColorStop(1,'#74736a');ctx.fillStyle=grad;ctx.fillRect(0,0,512,256);const sun=ctx.createRadialGradient(108,72,4,108,72,75);sun.addColorStop(0,'#fffdf7');sun.addColorStop(1,'#fffdf700');ctx.fillStyle=sun;ctx.fillRect(0,0,512,256);const tex=new T.CanvasTexture(c);tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(tex).texture;scene.environmentIntensity=.62;pmrem.dispose();tex.dispose();}catch{}}
@@ -154,7 +154,7 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
  const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let regionKey='',playSig='',cowCity='',cowStage=-1,desiredCowCount=0,nextSpawn=0;
  function softShadow(parent,x,z,rx,rz){if(!renderer.software)return;const m=mesh(new T.CircleGeometry(1,20),new T.MeshStandardMaterial({color:0x425c34,transparent:true,opacity:.23,side:T.DoubleSide}),parent,x,.026,z);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.castShadow=false;}
  const labels=$('world-labels');const labelInfo=[['feed','🌾 Корм',-.8,.57,1.15],['water','💧 Вода',3.6,.57,1.15],['barn','Дойка',-3.9,2.95,-.65],['cooling','Охлаждение',2.1,1.9,-3.2],['lab','Лаборатория',4.7,2.4,-.8]];
- labels.innerHTML=labelInfo.map(([id,text])=>`<button class="world-label" data-world-action="${id}">${text}</button>`).join('');labels.addEventListener('click',e=>{const b=e.target.closest('[data-world-action]');if(b)interact(b.dataset.worldAction);});let sig='',sceneMode='map',fixedFrame=null,frameKey='',frameTarget=null,frameRadius=null,cinematic=null,manualView=null,drag=null,last=performance.now(),lastDraw=0,selectedCare=null,careUntil=0,previousRaw=0,previousCooled=0,previousCooling=0,ship=null,shipQueued=null,worker=null,careWorker=null,careJob=null,careAgain=false,assistants=[],workerQueue=[],previousTaps=null,previousCare=null;
+ labels.innerHTML=labelInfo.map(([id,text])=>`<button class="world-label" data-world-action="${id}">${text}</button>`).join('');labels.addEventListener('click',e=>{const b=e.target.closest('[data-world-action]');if(b)interact(b.dataset.worldAction);});let sig='',sceneMode='map',fixedFrame=null,frameKey='',frameTarget=null,frameRadius=null,cinematic=null,manualView=null,drag=null,last=performance.now(),lastDraw=0,softwareRest=95,selectedCare=null,careUntil=0,previousRaw=0,previousCooled=0,previousCooling=0,ship=null,shipQueued=null,worker=null,careWorker=null,careJob=null,careAgain=false,assistants=[],workerQueue=[],previousTaps=null,previousCare=null;
  function play(c,name){c.animation=name;}
  function addCow(i,stage,pts){
    const c=makeCalf(scene,stage,i),others=cows.map(o=>calfFootprint(o.root.position.x,o.root.position.z,o.root.rotation.y,o.root.scale.x));let pos=pts[i],angle=.85,found=false;
@@ -476,7 +476,7 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
  function cancelReveal(){cinematic=null;}
  function frame(now){
    if(renderFailed)return;requestAnimationFrame(frame);const dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;
-   if(document.hidden||$('panel-farm').hidden||host.hidden||$('production-dialog').open||$('help-dialog').open||$('network-dialog').open||$('farm-play-dialog')?.open||$('object-intro')?.open||$('expert-dialog')?.open)return;
+   if(document.hidden||$('panel-farm').hidden||host.hidden||$('rank-dialog')?.open||$('production-dialog').open||$('help-dialog').open||$('network-dialog').open||$('farm-play-dialog')?.open||$('object-intro')?.open||$('expert-dialog')?.open)return;
    if(sceneMode==='inside'){const size=resizeCanvas(budget.cap);if(!size)return;drawInterior(getState(),size.width,size.height,now);return;}
    if(cows.length<desiredCowCount&&now>nextSpawn){nextSpawn=now+650;addCow(cows.length,cowStage,cowSpawnPoints(desiredCowCount,bounds));}
    for(const c of cows){
@@ -492,7 +492,7 @@ export async function makeFarm3D({getState,onAction,onSound,onReady,onError}){
    const levels=getState().levels,k=[w,h,bounds.width,bounds.depth,...['cow','barn','milker','cooler','lab','territory'].map(id=>Number(levels[id]>0))].join(':');if(k!==frameKey||!fixedFrame){frameKey=k;fixedFrame=fitFarmCamera(levels,bounds,w/h);if(!frameTarget){frameTarget=new T.Vector3(...fixedFrame.target);frameRadius=fixedFrame.radius*defaultFarmZoom(w/h);}}
    if(cinematic&&now>=cinematic.until)cinematic=null;if(cinematic?.track){const b=new T.Box3();for(const obj of cinematic.track)b.expandByObject(obj);if(!b.isEmpty())b.getCenter(cinematic.target);}const view=clampFarmView(fixedFrame,bounds,w/h,viewState()),blend=1-Math.exp(-dt*(cinematic?6.5:9)),goal=cinematic?.target||new T.Vector3(view.x,fixedFrame.target[1],view.z),goalRadius=cinematic?Math.min(fixedFrame.radius,cinematic.radius):view.radius;frameTarget.lerp(goal,blend);frameRadius+=(goalRadius-frameRadius)*blend;const theta=fixedFrame.theta,radius=frameRadius,target=frameTarget;
    camera.position.set(target.x+Math.sin(theta)*radius*.76,target.y+radius*.67,target.z+Math.cos(theta)*radius*.76);camera.lookAt(target);
-   if(!renderer.software||now-lastDraw>=55){renderFrame(scene,camera);lastDraw=now;}
+   if(!renderer.software||now-lastDraw>=softwareRest){const started=performance.now();renderFrame(scene,camera);lastDraw=performance.now();if(renderer.software)softwareRest=Math.max(95,Math.min(420,(lastDraw-started)*.85));}
 
  }
  function setMode(mode){sceneMode=mode;pointers.clear();drag=null;pinch=null;host.hidden=false;host.dataset.insideRender=String(mode==='inside');if(mode==='inside'){insideDraw=0;insideSize='';}else lastDraw=0;}

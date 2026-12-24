@@ -6,7 +6,7 @@ import * as T from './vendor/three/three.module.min.mjs';
 const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),normal=new T.Vector3(),view=new T.Vector3(),edge=new T.Vector3(),light=new T.Vector3(-.5,1,.65).normalize();
 const tmp=new T.Vector3(),vp=new T.Matrix4(),matrix=new T.Matrix4(),normalMatrix=new T.Matrix3(),half=new T.Vector3();
 const srgb=v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055)));
-const texCache=new WeakMap();
+const texCache=new WeakMap(),frustum=new T.Frustum(),sphere=new T.Sphere();
 function texPixels(tex){if(!tex?.image||!tex.image.width||!tex.image.height)return null;if(texCache.has(tex))return texCache.get(tex);try{const canvas=document.createElement('canvas'),img=tex.image;canvas.width=Math.min(512,img.width);canvas.height=Math.min(512,img.height);const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=ctx.getImageData(0,0,canvas.width,canvas.height);texCache.set(tex,data);return data;}catch{return null;}}
 function raster(f,depth,pixels,w,h,writeDepth){const {ax,ay,bx,by,cx,cy,az,bz,cz,ar,ag,ab,br,bg,bb,cr,cg,cb,alpha,tex}=f;
  const denom=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(denom)<.035)return;
@@ -27,13 +27,14 @@ export class SoftwareRenderer{
  setSize(w,h){this.domElement.width=Math.max(1,Math.round(w*this.pixelRatio));this.domElement.height=Math.max(1,Math.round(h*this.pixelRatio));}
  render(scene,camera){
   const ctx=this.ctx,w=this.domElement.width,h=this.domElement.height;if(!w||!h)return;
-  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
   const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,scene.userData.groundPalette?.[0]||'#b3c58a');bg.addColorStop(1,scene.userData.groundPalette?.[1]||'#789b5c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   scene.traverseVisible(o=>{if(!o.isInstancedMesh)return;ctx.strokeStyle='#5e864229';ctx.lineWidth=.85;ctx.beginPath();for(let i=0;i<o.count;i++){o.getMatrixAt(i,matrix);tmp.setFromMatrixPosition(matrix).applyMatrix4(o.matrixWorld).applyMatrix4(vp);if(tmp.z>1||tmp.z<-1)continue;const x=(tmp.x+1)*w/2,y=(1-tmp.y)*h/2;if(x>=0&&x<w&&y>=0&&y<h){ctx.moveTo(x,y);ctx.lineTo(x+.9,y-2.5);}}ctx.stroke();});
   const image=ctx.getImageData(0,0,w,h),pixels=image.data;if(!this.depth||this.depth.length!==w*h)this.depth=new Float32Array(w*h);this.depth.fill(Infinity);const depth=this.depth,transparent=[];
   scene.traverseVisible(o=>{
    if(!o.isMesh||o.isInstancedMesh||o.userData.skipSoftware)return;
    const geo=o.geometry,pos=geo.attributes.position;if(!pos)return;
+   if(!o.isSkinnedMesh&&o.frustumCulled){if(!geo.boundingSphere)geo.computeBoundingSphere();if(geo.boundingSphere){sphere.copy(geo.boundingSphere).applyMatrix4(o.matrixWorld);if(!frustum.intersectsSphere(sphere))return;}}
    const count=pos.count,xyz=new Float32Array(count*3),projected=new Float32Array(count*3),clipW=new Float32Array(count),shades=new Float32Array(count),glints=new Float32Array(count),normals=geo.attributes.normal;normalMatrix.getNormalMatrix(o.matrixWorld);
    for(let i=0;i<count;i++){o.getVertexPosition(i,tmp);tmp.applyMatrix4(o.matrixWorld);const j=i*3;xyz[j]=tmp.x;xyz[j+1]=tmp.y;xyz[j+2]=tmp.z;const ve=camera.matrixWorldInverse.elements;clipW[i]=-(ve[2]*tmp.x+ve[6]*tmp.y+ve[10]*tmp.z+ve[14]);tmp.applyMatrix4(vp);projected[j]=(tmp.x+1)*w*.5;projected[j+1]=(1-tmp.y)*h*.5;projected[j+2]=tmp.z;
     if(normals){tmp.fromBufferAttribute(normals,i).applyNormalMatrix(normalMatrix);shades[i]=.43+Math.max(0,tmp.dot(light))*.63+tmp.y*.09;half.set(xyz[j],xyz[j+1],xyz[j+2]);half.subVectors(camera.position,half).normalize().add(light).normalize();glints[i]=Math.pow(Math.max(0,tmp.dot(half)),9)+.36*Math.pow(Math.max(0,tmp.x*(-.72)+tmp.z*.69),6);}}
