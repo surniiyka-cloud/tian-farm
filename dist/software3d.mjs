@@ -26,7 +26,7 @@ export class SoftwareRenderer{
  getPixelRatio(){return this.pixelRatio;}
  setSize(w,h){this.domElement.width=Math.max(1,Math.round(w*this.pixelRatio));this.domElement.height=Math.max(1,Math.round(h*this.pixelRatio));}
  render(scene,camera){
-  const ctx=this.ctx,w=this.domElement.width,h=this.domElement.height;if(!w||!h)return;
+  const ctx=this.ctx,w=this.domElement.width,h=this.domElement.height;if(!w||!h)return;const d=scene.userData.daylight??1;
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
   const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,scene.userData.groundPalette?.[0]||'#b3c58a');bg.addColorStop(1,scene.userData.groundPalette?.[1]||'#789b5c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   scene.traverseVisible(o=>{if(!o.isInstancedMesh)return;ctx.strokeStyle='#5e864229';ctx.lineWidth=.85;ctx.beginPath();for(let i=0;i<o.count;i++){o.getMatrixAt(i,matrix);tmp.setFromMatrixPosition(matrix).applyMatrix4(o.matrixWorld).applyMatrix4(vp);if(tmp.z>1||tmp.z<-1)continue;const x=(tmp.x+1)*w/2,y=(1-tmp.y)*h/2;if(x>=0&&x<w&&y>=0&&y<h){ctx.moveTo(x,y);ctx.lineTo(x+.9,y-2.5);}}ctx.stroke();});
@@ -43,7 +43,7 @@ export class SoftwareRenderer{
    for(const g of groups){const mat=Array.isArray(o.material)?o.material[g.materialIndex]:o.material;if(!mat?.visible||!mat.color)continue;
     const base=mat.color,vertex=mat.vertexColors&&geo.getAttribute('color'),basic=mat.isMeshBasicMaterial,texture=uv&&texPixels(mat.map),alpha=mat.transparent?mat.opacity:1,colors=new Float32Array(count*3);
     if(mat.map&&mat.transparent&&!texture)continue;
-    for(let i=0;i<count;i++){const j=i*3,metal=mat.metalness||0,shade=basic?1:(normals?shades[i]:.80)+metal*(.05+.47*glints[i]),emissive=mat.emissiveIntensity||0;colors[j]=srgb(base.r*shade*(vertex?vertex.getX(i):1)+(mat.emissive?.r||0)*emissive*.32);colors[j+1]=srgb(base.g*shade*(vertex?vertex.getY(i):1)+(mat.emissive?.g||0)*emissive*.32);colors[j+2]=srgb(base.b*shade*(vertex?vertex.getZ(i):1)+(mat.emissive?.b||0)*emissive*.32);}
+    for(let i=0;i<count;i++){const j=i*3,metal=mat.metalness||0,shade=basic?1:(normals?shades[i]:.80)+metal*(.05+.47*glints[i]),emissive=mat.emissiveIntensity||0;colors[j]=srgb(base.r*shade*(vertex?vertex.getX(i):1)*(o.userData.nightGlow?1:.30+.70*d)+(mat.emissive?.r||0)*emissive*.32);colors[j+1]=srgb(base.g*shade*(vertex?vertex.getY(i):1)*(o.userData.nightGlow?1:.43+.57*d)+(mat.emissive?.g||0)*emissive*.32);colors[j+2]=srgb(base.b*shade*(vertex?vertex.getZ(i):1)*(o.userData.nightGlow?1:.60+.40*d)+(mat.emissive?.b||0)*emissive*.32);}
     // Box geometry has per-side groups even if every face uses one material;
     // these groups keep material arrays correct.
     for(let i=g.start,end=Math.min(g.start+g.count,slots);i+2<end;i+=3){const ia=index?index.getX(i):i,ib=index?index.getX(i+1):i+1,ic=index?index.getX(i+2):i+2,A=ia*3,B=ib*3,C=ic*3;

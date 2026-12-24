@@ -1,3 +1,4 @@
+import {skyFrame} from './day-night.mjs?v=249';
 import {beginCommands,endCommands} from './command-capture.mjs?v=241';
 import {createRankedClient} from './ranked-client.mjs?v=246';
 import {initRankedUI} from './ranked-ui.mjs?v=246';
@@ -59,6 +60,12 @@ $('audio-preview').addEventListener('click',async()=>{await farmAudio.unlock();a
 function settingsView(view){for(const b of document.querySelectorAll('[data-settings-view]')){const active=b.dataset.settingsView===view;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;}for(const name of ['sound','guide','backup'])$('settings-'+name).hidden=name!==view;document.querySelector('.settings-content').scrollTop=0;}
 for(const b of document.querySelectorAll('[data-settings-view]')){b.addEventListener('click',()=>settingsView(b.dataset.settingsView));b.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const views=['sound','guide','backup'],index=views.indexOf(b.dataset.settingsView),next=views[(index+(e.key==='ArrowRight'?1:-1)+views.length)%views.length];settingsView(next);$('settings-'+next+'-tab').focus();}});}
 settingsView('sound');
+let skyMode='auto',skyEpoch=Date.now();
+try{const skySaved=JSON.parse(localStorage.getItem('tian-farm-sky-v1')||'null');if(skySaved&&['auto','day','night'].includes(skySaved.mode)&&Number.isFinite(skySaved.epoch)){skyMode=skySaved.mode;skyEpoch=skySaved.epoch;}else localStorage.setItem('tian-farm-sky-v1',JSON.stringify({mode:skyMode,epoch:skyEpoch}));}catch{}
+const getSky=()=>skyFrame(Date.now(),skyEpoch,skyMode);
+function updateSkyUI(){const sky=getSky();$('sky-clock').textContent=sky.icon+' '+sky.time;for(const b of document.querySelectorAll('[data-sky-mode]'))b.setAttribute('aria-pressed',String(b.dataset.skyMode===skyMode));}
+for(const b of document.querySelectorAll('[data-sky-mode]'))b.addEventListener('click',()=>{skyMode=b.dataset.skyMode;try{localStorage.setItem('tian-farm-sky-v1',JSON.stringify({mode:skyMode,epoch:skyEpoch}));}catch{}updateSkyUI();});
+updateSkyUI();setInterval(updateSkyUI,1000);
 let nextMoo=Date.now()+18000;
 
 function notify(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
@@ -113,7 +120,7 @@ function startFarmScene(){
  sceneStarted=true;
  setTimeout(()=>{
   loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').textContent='Загрузка занимает чуть больше времени';loadingRetry.hidden=false;}},12000);
-  import('./farm3d.mjs?v=247').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
+  import('./farm3d.mjs?v=249').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
    farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
   }).catch(farmSceneFailed);
  },80);

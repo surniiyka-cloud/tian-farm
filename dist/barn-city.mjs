@@ -4,6 +4,7 @@ import * as T from './vendor/three/three.module.min.mjs';
 const mat=(color,roughness=.77,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const M={wood:mat(0xb5793e),woodLight:mat(0xd2a367),woodDark:mat(0x80552f),woodDeep:mat(0x654425),cream:mat(0xebdcc3),cream2:mat(0xd8c6a9),stone:mat(0xb6ab95),stoneDark:mat(0x927c62),gray:mat(0x6e6861),greenRoof:mat(0x697b4a,.76),darkRoof:mat(0x565652,.75),tanRoof:mat(0x969184,.8),redRoof:mat(0xaa5a44,.75),greenDoor:mat(0x657849),grayDoor:mat(0xccbfa9),orange:mat(0xe88739),brandOrange:mat(0xe85222),greenStripe:mat(0x507747),steel:mat(0x969c95,.53,.42),iron:mat(0x4c4941,.62,.35),pane:mat(0x7d8c86,.40,.12),glass:mat(0x6e8d8b,.38,.07),amberGlass:mat(0x9b865e,.50,.07),solar:mat(0x394b60,.40,.13),solarEdge:mat(0xa6a7a0,.55,.3),brick:mat(0xad654a),brick2:mat(0xb67a58),mortar:mat(0xccad8a),hay:mat(0xc9a15f),hayDark:mat(0xa7804a),leaf:mat(0x82945b),leaf2:mat(0xa8ad6b),leaf3:mat(0x61794d),light: new T.MeshStandardMaterial({color:0xffe6b9,emissive:0xd9a34b,emissiveIntensity:.3})};
 const woods=[0xb0783c,0xbd884c,0xc28b4d,0xaf753d,0xc39357,0xb67d44,0xc18a4d].map(c=>mat(c));
+M.glass.userData.nightWindow=true;M.amberGlass.userData.nightWindow=true;M.light.userData.nightLamp=true;
 const panels=[0xe8dbc4,0xe5d6be,0xeedfc8,0xe4d5ba,0xe9dbc5].map(c=>mat(c));
 const brickMats=[0xac6147,0xb56a4c,0xc38161,0x9f5744].map(c=>mat(c));
 const stoneMats=[0xb2a491,0xb9ac99,0xa99a85,0xc1b4a1].map(c=>mat(c));

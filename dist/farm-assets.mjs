@@ -1,4 +1,4 @@
-import {makeFarmLandscaping} from './landscape-farm.mjs?v=241';
+import {makeFarmLandscaping} from './landscape-farm.mjs?v=249';
 // Passport-based, fully three-dimensional farm furniture and scenery.
 // All coordinates are local to each object. Every tier keeps a consistent
 // footprint so the existing animal and worker navigation remains valid.

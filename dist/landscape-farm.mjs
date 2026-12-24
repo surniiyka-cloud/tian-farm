@@ -1,8 +1,9 @@
 import * as T from './vendor/three/three.module.min.mjs';
 import {roadLayout,brickLayout} from './path-layout.mjs?v=241';
-import {landscapingPlan} from './landscape-upgrades.mjs?v=241';
+import {landscapingPlan} from './landscape-upgrades.mjs?v=249';
 const matt=(color,roughness=.85,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const paint={sand:matt(0xcbb88d),snowSand:matt(0xcdbca6),sand2:matt(0xdac6a0),brick:matt(0xb66e52),brick2:matt(0xc48265),brick3:matt(0x9f6250),grout:matt(0xd0bfb0),asphalt:matt(0x687d80),curb:matt(0xc9c9b9),metal:matt(0x40514c,.48,.45),gold:matt(0xc5a467,.55,.3),lamp:matt(0xffdf8d,.3,.04,{emissive:0xffcd6a,emissiveIntensity:.8}),white:matt(0xe4e0ce)};
+paint.lamp.userData.nightLamp=true;
 const g=(p,x=0,y=0,z=0)=>{const a=new T.Group();a.position.set(x,y,z);p.add(a);return a;};
 function mesh(p,geo,mat,x=0,y=0,z=0){const a=new T.Mesh(geo,mat);a.position.set(x,y,z);a.castShadow=false;a.receiveShadow=true;p.add(a);return a;}
 const box=(p,w,h,d,m,x,y,z)=>mesh(p,new T.BoxGeometry(w,h,d),m,x,y,z);
