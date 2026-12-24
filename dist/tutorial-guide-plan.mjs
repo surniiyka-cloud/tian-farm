@@ -12,7 +12,7 @@ export function guidePlan(s,step,fmt=String){
   const waiting=p.milkingLeft>0;
   return plan(title,text+' '+(waiting?'Дождись заполнения полосы надоя.':'Нажми «Доить», затем по очереди потяни вниз четыре соска.') ,'farm',waiting||s.levels.milker>0?'#live-yield':'#yield-action',{waiting:waiting||s.levels.milker>0});
  };
- if(step==='cow')return plan('Купи первую корову','У тебя 30 монет. Нажми выделенную кнопку, чтобы поселить корову на ферме.','farm','#first-cow');
+ if(step==='cow')return plan('Купи первую корову','Цель — построить сеть ТИАН в 20 городах и открыть Москву. Начни в Кирове: купи корову за 30 монет.','farm','#first-cow');
  if(step==='milk')return milk('Первый надой','Корова даёт молоко — это твой основной источник монет.');
  if(step==='sell'&&qty<1)return milk('Собери молоко для продажи','Заполни запас молока, чтобы получить первые монеты.');
  if(step==='sell')return plan('Продай молоко','Нажми «Продать». Монеты поступят на твой баланс вверху экрана.','farm','#yield-sell');
@@ -32,5 +32,5 @@ export function guidePlan(s,step,fmt=String){
   return milk(name,short+description);
  }
  if(step==='map')return plan('Посмотри карту городов','На карте видны требования для открытия следующего города.','farm','#region-map',{map:true});
- return plan('Отлично, ты освоил основы!','Теперь развивай ферму, выполняй заказы, покупай оборудование и открывай города. При появлении нового объекта покажем, как им пользоваться.','farm',null,{finish:true});
+ return plan('Отлично, ты освоил основы!','Твоя цель — Москва. Продавай молоко, улучшай оборудование и выполняй цели городов. Следующая цель всегда видна на ферме.','farm',null,{finish:true});
 }

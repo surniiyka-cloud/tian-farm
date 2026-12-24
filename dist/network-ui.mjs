@@ -84,9 +84,9 @@ export function initNetworkUI({getState,action,notify,fmt,onTravel,onFinish}){
    const prev=cities[city.index-1],prevProgress=prev?cityProgress(s,prev.id):null;
    const shown=['active','opened'].includes(status)?p:prevProgress||p;
    $('city-theme').style.setProperty('--city-color',themeColor[city.theme]);$('city-theme').textContent=themeEmoji[city.theme];
-   $('city-chapter').textContent=city.isFinal?'ФИНАЛ · ГОЛОВНОЙ ОФИС':'ГЛАВА '+String(city.index+1).padStart(2,'0');
+   $('city-chapter').textContent=city.isFinal?'ФИНАЛ · ГОЛОВНОЙ ОФИС':'ЭТАП МАРШРУТА '+String(city.index+1).padStart(2,'0');
    $('city-perk-label').textContent=regionalPerk({network:{active:city.id}}).label;$('city-title').textContent=city.name;$('city-landscape').textContent=city.landscape+' · '+city.description;
-   $('city-goal-title').textContent=['active','opened'].includes(status)?(city.isFinal?'Финальная ферма':'Цели этой главы'):'Чтобы открыть: '+(prev?.name||'Киров');
+   $('city-goal-title').textContent=['active','opened'].includes(status)?(city.isFinal?'Финальная ферма':'Условия развития города'):'Чтобы открыть: '+(prev?.name||'Киров');
    $('city-upgrades').textContent=Math.min(shown.upgrades,shown.city.upgradeGoal)+' / '+shown.city.upgradeGoal;
    $('city-orders').textContent=Math.min(shown.orders,shown.city.orderGoal)+' / '+shown.city.orderGoal;
    $('city-upgrades-fill').style.width=Math.min(100,shown.upgrades/shown.city.upgradeGoal*100)+'%';$('city-orders-fill').style.width=Math.min(100,shown.orders/shown.city.orderGoal*100)+'%';

@@ -2,12 +2,12 @@ import {labGuideSteps} from './lab-guide.mjs?v=248';
 import {investmentProgress} from './upgrade-investments.mjs?v=2414';
 import {makeLabSpectator} from './lab-spectator.mjs?v=241';
 import {bindCareHold} from './hold-care.mjs?v=2415';
-import {visualStage,cowAppearance,cityIndex} from './farm-rules.mjs?v=241';
-import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2415';
-import {buyEconomic,economyPrice,marketUnitPrices} from './economy.mjs?v=2415';
-import {passportImage,cowNames,passportStage,cowPassport} from './passports.mjs?v=241';
+import {visualStage,cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=241';
+import {LAB_CHECKS,ensureProduction,storedMilk,productionSize,milkingCycle,coolingTime,autoCoolingTime,canMilk,care,milkBatch,startCooling,startSensorCheck,setSensorAuto,sensorBatchTarget,canAutoLab,nextStep,needsManualCheck,labDuration,labCapacity,careInterval} from './production.mjs?v=2415';
+import {buyEconomic,economyPrice,marketUnitPrices,saleQuote} from './economy.mjs?v=2415';
+import {passportImage,cowNames,passportStage,cowPassport,coolerCard} from './passports.mjs?v=241';
 const $=id=>document.getElementById(id);
-export function initProductionUI({getState,action,notify,fmt,icon,requestMilk}){
+export function initProductionUI({getState,action,notify,fmt,icon,requestMilk,onSell}){
  const dialog=$('production-dialog');
  let current='herd',spectator=null,returnFromShop=false,guideIndex=-1,guideDone=null;
  function show(stage){
@@ -59,7 +59,7 @@ export function initProductionUI({getState,action,notify,fmt,icon,requestMilk}){
  $('cool-start').addEventListener('click',()=>run(startCooling,'Партия отправлена на охлаждение.'));
  $('lab-start').addEventListener('click',()=>run(startSensorCheck,'Лаборант приступил к проверке.','Нужны охлаждённое молоко и тест 4Sensor.'));
  $('herd-next').addEventListener('click',()=>show('cooling'));
- $('cool-next').addEventListener('click',()=>show('lab'));
+ $('cool-next').addEventListener('click',()=>show('lab'));$('cool-sale').addEventListener('click',()=>onSell?.());
  $('lab-next').addEventListener('click',()=>{dialog.close();document.querySelector('[data-tab="farm"]').click();});
  for(const b of document.querySelectorAll('[data-production-jump]'))b.addEventListener('click',()=>show(b.dataset.productionJump));
  $('flow-next').addEventListener('click',()=>{const stage=nextStep(getState());if(stage==='sale')$('sell').click();else if(stage==='auto')show('herd');else show(stage);});
@@ -80,10 +80,20 @@ export function initProductionUI({getState,action,notify,fmt,icon,requestMilk}){
   $('herd-raw').textContent=fmt(p.raw)+' л';
   $('milk-cycle').disabled=s.levels.milker>0||!canMilk(s);
   const cycle=milkingCycle(s),percent=Math.max(0,Math.min(100,100*(1-p.milkingLeft/cycle)));$('milk-progress-fill').style.width=percent+'%';$('milk-progress').setAttribute('aria-valuenow',String(Math.round(percent)));$('milk-timer').textContent=p.milkingLeft>0?Math.ceil(p.milkingLeft)+' с':'Готово';$('milk-cycle').textContent=s.levels.milker>0?'Автодоение работает':p.milkingLeft>0?'Молоко копится':p.feed<10||p.water<10?'Нужен уход':canMilk(s)?'Собрать молоко':'Танк заполнен';$('herd-auto').textContent=s.levels.care>0?'Автоуход · '+Math.ceil(p.careLeft||0)+' с до пополнения':s.levels.milker>0?'Автодоение · '+cycle+' с':'Ручная дойка · '+cycle+' с';
-  $('cool-raw').textContent=fmt(p.raw)+' л';$('cool-working').textContent=fmt(p.cooling)+' л';$('cool-ready').textContent=fmt(p.cooled)+' л';
-  $('cool-start').disabled=p.raw<=0||p.cooling>0;
+  const prices=marketUnitPrices(s),quote=saleQuote(s),money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);
+  $('cool-raw').textContent=money(p.raw)+' л';$('cool-working').textContent=money(p.cooling)+' л';$('cool-ready').textContent=money(p.cooled)+' л';
+  const tankArt=$('cool-art'),tankSrc=coolerCard(objectStage('cooler',s.levels.cooler,cityIndex(s)));if(tankArt.getAttribute('src')!==tankSrc)tankArt.src=tankSrc;
+  $('cool-tank').textContent=money(storedMilk(s))+' / '+fmt(100+150*s.levels.cooler)+' л';
+  $('cool-price-raw').textContent=money(prices.raw)+' мон./л';$('cool-price-chilled').textContent=money(prices.chilled)+' мон./л';
+  $('cool-start').hidden=!!p.auto;$('cool-start').disabled=p.raw<=0||p.cooling>0;
   $('cool-start').textContent=p.cooling>0?'Охлаждение · '+Math.ceil(p.coolingLeft)+' с':'Охладить сырое молоко';
-  $('cool-progress').style.width=p.cooling>0?Math.max(3,Math.min(100,(1-p.coolingLeft/Math.max(1,10-Math.min(7,s.levels.cooler)))*100))+'%':p.cooled>0?'100%':'0%';
+  $('cool-status').textContent=p.cooling>0?'Охлаждаем '+money(p.cooling)+' л · '+Math.ceil(p.coolingLeft)+' с':p.raw>0?'Ожидает охлаждения: '+money(p.raw)+' л':p.cooled>0?'Охлаждённое молоко готово к продаже':'Ожидаем следующий надой';
+  const coolingDuration=p.auto?autoCoolingTime(s):coolingTime(s);
+  $('cool-progress').style.width=p.cooling>0?Math.max(0,Math.min(100,(1-p.coolingLeft/Math.max(.35,coolingDuration))*100))+'%':p.cooled>0?'100%':'0%';
+  $('cool-sale').disabled=quote.total<1;$('cool-sale').textContent='Продать доступное молоко · '+fmt(quote.value)+' монет';
+  $('cool-next').hidden=s.levels.lab<1;$('cool-next').textContent='Лаборатория · '+money(prices.certified)+' мон./л после проверки →';
+  $('cool-lab-info').textContent=s.levels.lab<1?'Лаборатория необязательна. Охлаждённое молоко уже можно продать дороже.':p.autoTest&&p.tests>0?'Автопроверка включена: от '+fmt(sensorBatchTarget(s))+' л часть охлаждённого молока отправляется в лабораторию. Остальное можно продать.':'Проверка необязательна. Можно продать охлаждённое молоко сейчас или проверить партию 4Sensor для более высокой цены.';
+  dialog.querySelector('[data-production-tab="lab"]').hidden=s.levels.lab<1;dialog.querySelector('[data-production-tab="cooling"]').hidden=s.levels.cooler<1;
   const automatic=!!p.autoTest&&canAutoLab(s),timing=lab?.left>0,last=p.lastSensorResult,target=sensorBatchTarget(s);
   $('lab-level').textContent='Лаборатория · ур. '+s.levels.lab;
   $('lab-duration').textContent=String(labDuration(s)).replace('.',',')+' с';$('lab-capacity').textContent=labCapacity(s)+' л';$('lab-price').textContent=marketUnitPrices(s).certified+' мон./л';
