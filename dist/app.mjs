@@ -1,6 +1,6 @@
 import {beginCommands,endCommands} from './command-capture.mjs?v=241';
-import {createRankedClient} from './ranked-client.mjs?v=243';
-import {initRankedUI} from './ranked-ui.mjs?v=242';
+import {createRankedClient} from './ranked-client.mjs?v=246';
+import {initRankedUI} from './ranked-ui.mjs?v=246';
 import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=241';
 import {initBackupUI} from './backup-ui.mjs?v=241';
 import {setupMobileViewport} from './mobile-viewport.mjs?v=241';
@@ -215,8 +215,8 @@ function resetRankViews(){networkUI.reset();productionUI.reset();campaignUI.rese
 if(!previewMode&&!trainingMode){
  rankClient=createRankedClient({onState:r=>{const wasRanked=!!s.ranked,oldCity=s.network?.active;for(const k of Object.keys(s))delete s[k];Object.assign(s,r.state);s.ranked=true;lastFrame=Date.now();rankLastSync=Date.now();if(!wasRanked||oldCity!==s.network?.active)resetRankViews();render();$('save-status').textContent='Прогресс проверяется и хранится на сервере';rankUI?.draw();},onStatus:()=>rankUI?.draw()});
  rankUI=initRankedUI(rankClient,{required:publicRelease,onRegister:()=>save(),onLeave:()=>{let raw=null;try{raw=localStorage.getItem(storageKey);}catch{}s=restore(raw).state;ensureCampaign(s);ensureProduction(s);ensureEconomy(s,!raw);ensureNetwork(s);ensureRules(s);ensureSensorEconomy(s,!raw);ensureProduction(s).playMode=true;ensurePlay(s);lastFrame=Date.now();resetRankViews();render();save();},notify});
- rankUI.draw();if(publicRelease&&!rankClient.ready)rankUI.openEntry();if(rankClient.active)rankClient.resume().catch(e=>{notify(e.message);rankUI.open();});
- setInterval(()=>{if(rankClient.active&&rankClient.ready&&!rankClient.busy&&!document.hidden&&Date.now()-rankLastSync>=60000)rankClient.resume().catch(()=>{});},15000);
+ rankUI.draw();if(publicRelease&&!rankClient.ready)rankUI.openEntry();if(rankClient.active){rankUI.connecting();rankClient.resume().catch(e=>rankUI.connectionError(e));}
+ setInterval(()=>{if(rankClient.active&&rankClient.ready&&!rankClient.busy&&!document.hidden&&Date.now()-rankLastSync>=60000)rankClient.resume().catch(e=>rankUI.connectionError(e));},15000);
 }else{$('player-profile').hidden=true;$('profile-settings').hidden=true;}
 const bonusUrl=new URL(location.href);
 const testBonus=!publicRelease&&!rankClient?.active&&grantTestCoins(s,bonusUrl.searchParams.get('test-coins'));

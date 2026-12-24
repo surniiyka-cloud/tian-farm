@@ -17,5 +17,5 @@ test('wide camera keeps a finite bounded composition and normal mobile fit',()=>
 test('desktop layout includes full viewport, separate game dock, and fullscreen feature without changing mobile media rules',()=>{
  const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8'),html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  assert.match(css,/@media\(min-width:760px\) and \(min-height:450px\)/);assert.match(css,/\.game-shell\{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none/);
- assert.match(html,/id="fullscreen-game"/);assert.match(html,/Версия 2\.4\.5/);
+ assert.match(html,/id="fullscreen-game"/);assert.match(html,/Версия 2\.4\.6/);
 });
