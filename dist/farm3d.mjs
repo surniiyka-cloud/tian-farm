@@ -1,3 +1,5 @@
+import {villageClearance,developmentPlan,developmentClearance} from './world-development.mjs?v=2413';
+import {makeVillage,makeDevelopment,disposeDecor} from './world-decor.mjs?v=2413';
 import {investmentPlan} from './upgrade-investments.mjs?v=241';
 import {createCanvasResizer,createRenderBudget} from './display-quality.mjs?v=241';
 import {landscapingView,landscapingPlan} from './landscape-upgrades.mjs?v=2412';
@@ -190,7 +192,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  const grass=new T.InstancedMesh(new T.ConeGeometry(.035,.22,3),matt(0x709a4e),700);
  const dummy=new T.Object3D();for(let i=0;i<700;i++){const x=(seeded()-.5)*18,z=(seeded()-.5)*18;dummy.position.set(x,.10,z);dummy.rotation.set(.1,seeded()*6.28,0);dummy.scale.setScalar(.6+seeded()*.65);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);}grass.receiveShadow=true;scene.add(grass);
  const wildflowers=group(scene);for(let i=0;i<12;i++){const x=(seeded()-.5)*14,z=6.9+seeded();ball(wildflowers,.13,matt(i%2?0xd9cf78:0xfff8d3),x,.16,z,.5,.5,.5);}
- const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let regionKey='',playSig='',cowCity='',cowStage=-1,desiredCowCount=0,nextSpawn=0;
+ const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let village=null,growth=null,growthKey='',swayTrees=[];let regionKey='',playSig='',cowCity='',cowStage=-1,desiredCowCount=0,nextSpawn=0;
  function softShadow(parent,x,z,rx,rz){if(!renderer.software)return;const m=mesh(new T.CircleGeometry(1,20),new T.MeshStandardMaterial({color:0x425c34,transparent:true,opacity:.23,side:T.DoubleSide}),parent,x,.026,z);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.castShadow=false;}
  const labels=$('world-labels');const labelInfo=[['feed','🌾 Корм',-.8,.57,1.15],['water','💧 Вода',3.6,.57,1.15],['barn','Дойка',-3.9,2.95,-.65],['cooling','Охлаждение',2.1,1.9,-3.2],['lab','Лаборатория',4.7,2.4,-.8]];
  labels.innerHTML=labelInfo.map(([id,text])=>`<button class="world-label" data-world-action="${id}">${text}</button>`).join('');labels.addEventListener('click',e=>{const b=e.target.closest('[data-world-action]');if(b)interact(b.dataset.worldAction);});let sig='',sceneMode='map',fixedFrame=null,frameKey='',frameTarget=null,frameRadius=null,cinematic=null,manualView=null,drag=null,last=performance.now(),lastDraw=0,softwareRest=95,selectedCare=null,careUntil=0,previousRaw=0,previousCooled=0,previousCooling=0,ship=null,shipQueued=null,worker=null,careWorker=null,careJob=null,careAgain=false,assistants=[],workerQueue=[],previousTaps=null,previousCare=null;
@@ -226,7 +228,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  const distantSnow=pineColors.map((base,i)=>{const geo=distantBough.clone(),pos=geo.attributes.position,arr=new Float32Array(pos.count*3),snow=new T.Color(0xf5fbfe);for(let n=0;n<pos.count;n++){const y=pos.getY(n),wave=Math.sin(Math.atan2(pos.getZ(n),pos.getX(n))*3+i)*.036;const c=base.color.clone().lerp(snow,T.MathUtils.smoothstep(y+wave,.005,.075));arr[n*3]=c.r;arr[n*3+1]=c.g;arr[n*3+2]=c.b;}geo.setAttribute('color',new T.BufferAttribute(arr,3));return geo;});
  const distantTrunk=new T.CylinderGeometry(.09,.13,1,6);
  function buildDistantForest(city){
-   const points=perimeterForest(city,placedTrees),snow=themeDate.season==='winter';
+   const points=perimeterForest(city,placedTrees).filter(([x,z,h])=>villageClearance(city,x,z,h*.32)),snow=themeDate.season==='winter';
    if(renderer.software){ // fallback avoids instanced grass-style drawing
      const nearest=points.filter(([x,z])=>Math.abs(x)<32&&Math.abs(z)<31);
      for(const [x,z,h] of nearest.filter((_,i)=>i%3===0))pine(regionalDecor,x,z,h,snow);
@@ -239,10 +241,10 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  }
 
  function pine(p,x,z,height=2.5,snow=themeDate.season==='winter',decorated=false){
-   const city=activeCity(getState());if(!dryTreePosition(city,x,z,height))return group(p,x,0,z);
+   const city=activeCity(getState());if(!dryTreePosition(city,x,z,height)||!villageClearance(city,x,z,height*.32))return group(p,x,0,z);
    if(!decorated&&placedTrees.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.05))return group(p,x,0,z);placedTrees.push([x,z,height]);
    const g=group(p,x,0,z);g.userData.roadDecorRadius=height*.30;cyl(g,.09,.13,height*.7,paint.darkWood,0,height*.35,0,8);
-   const seed=Math.sin(x*5.31+z*13.7);g.rotation.y=seed*2.7;
+   const seed=Math.sin(x*5.31+z*13.7);g.rotation.y=seed*2.7;if(!decorated&&swayTrees.length<8&&Math.abs(x)<15&&Math.abs(z)<17)swayTrees.push(g);
    for(let i=0;i<4;i++){const radius=height*(.30-i*.057),y=height*(.32+i*.17),branch=mesh(snow?snowBoughs[i]:boughGeo,snow?snowFoliage:pineColors[i],g,seed*.06*(i%2?1:-1),y,0);branch.scale.set(radius,height*.73,radius*(.94+.06*Math.abs(seed)));branch.rotation.y=i*.6;
      if(decorated){for(let j=0;j<9;j++){const a=j*Math.PI*2/9+i*.6;const ornament=matt([0xc14b42,0xe3b64c,0x94c4d2][(i+j)%3]);bulb(g,.085,ornament,Math.cos(a)*radius*.84,y-height*.04,Math.sin(a)*radius*.84);}}
    }return g;
@@ -259,7 +261,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    // Broad organic ground contours instead of a rectangular plot or a blank plain.
    for(let i=0;i<34;i++){const a=i*2.399,r=4.8+(i%7)*1.27,x=1.15+Math.cos(a)*r,z=2.0+Math.sin(a)*r;if(x>-8&&x<8.5&&z>-6.7&&z<12.5)continue;patch(landscape,x,z,.85+(i%3)*.65,.45+(i%4)*.37,palette[i%3],.007+i*.00018);}
    for(const [x,z,h] of [[-9.3,1.5,2.8],[-9.1,5.7,2.4],[-10.1,3.5,3.3],[-9.4,8.1,2.9],[9.6,5.6,2.5],[10.4,3.1,3.75],[9.5,9.5,3.4],[-8.3,9.8,3.8],[10.2,8.3,3.2],[-8.7,-2,3.6],[-6.3,-8.8,3.8],[.8,-9.6,3.15],[7.5,-8.3,3.8],[12.8,-1.0,3.1],[-5.6,11.8,2.5],[5.8,13.3,3.1],[-7.5,14.4,3.3],[8.2,13.8,3.1]]){
-     if(!dryTreePosition(city,x,z,h))continue;
+     if(!dryTreePosition(city,x,z,h)||!villageClearance(city,x,z,h*.32))continue;
      if(winter||city.theme==='forest'||city.theme==='siberia'||city.theme==='north')pine(landscape,x,z,h,winter);
      else {placedTrees.push([x,z,h]);const t=tree(landscape,x,z,h/2.5);if(autumn)t.traverse(o=>{if(o.isMesh&&o.geometry.type==='SphereGeometry')o.material=matt(0xbc8e48);});}
      if(winter)patch(landscape,x,z,.66,.47,0xd8e6ed,.049);
@@ -268,14 +270,14 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    // The surroundings extend beyond the farm: textured banks, clusters of woodland and a winding trail.
    const forestTheme=['forest','north','siberia','ural'].includes(city.theme);
    if(forestTheme){
-     for(const [x,z,rx,rz,h] of [[-8,-7,4.7,3.8,.72],[-2,-10,5.2,3.8,.6],[5,-10,4.6,4,.85],[10,-5,4.6,5,.65]]){const mound=ball(landscape,1,matt(winter?0xe7f0f3:0x9bad80),x,-.26,z,rx,h,rz);mound.castShadow=false;}
+     for(const [x,z,rx,rz,h] of [[-10,-19,4.7,3.8,.72],[-2,-20,5.2,3.8,.6],[5,-21,4.6,4,.85],[12,-19,4.6,5,.65]]){const mound=ball(landscape,1,matt(winter?0xe7f0f3:0x9bad80),x,-.26,z,rx,h,rz);mound.castShadow=false;}
      for(let i=0;i<32;i++){const row=Math.floor(i/8),x=-11+(i%8)*3.1+Math.sin(i*1.9)*.95,z=-9.5-row*2.6+Math.sin(i*1.7)*.8;if((city.theme==='volga'||city.theme==='north')&&x<-5.6)continue;const h=2.2+(i%5)*.56;pine(landscape,x,z,h,winter);}
      for(let i=0;i<9;i++){const x=-9.2+Math.sin(i*1.73)*.7,z=-3.3-i*.63;if(x>-6&&x<-5.9&&city.theme==='north')continue;const g=group(landscape,x,0,z);ball(g,.43,matt(winter?0xd4e7e9:0x628b5e),0,.23,0,1,.65,1.25);if(winter)ball(g,.40,matt(0xf8fcff),0,.36,0,1,.45,1.15);}
    }
    for(let i=0;i<12;i++){const x=-8.9+Math.sin(i*1.82)*.8,z=6.4+i*.7;const g=group(landscape,x,0,z);g.userData.roadDecorRadius=.65;const r=.32+(i%3)*.1;ball(g,r,matt(winter?0x9baeb1:0x81947a),0,r*.42,0,1.3,.65,1.05);if(winter)ball(g,r*.98,matt(0xf2f9fb),0,r*.69,0,1.35,.49,1.04);}
    for(const [x,z,r] of [[-4.1,7.8,.51],[-5.8,9,.64],[-3.8,10.7,.45],[6.8,10.5,.55],[6.3,7.3,.64]]){const g=group(landscape,x,0,z);g.userData.roadDecorRadius=r*.90;for(let i=0;i<3;i++){ball(g,r*.64,pineColors[i],(i-1)*r*.45,r*.45,Math.sin(i)*.12,1,.85,1);if(winter)ball(g,r*.65,snowMat,(i-1)*r*.45,r*.71,Math.sin(i)*.12,1,.45,1);}}
    // Curved footprints and a swept public lane at the far side of the farm.
-   for(let i=0;i<13;i++){const x=-8.0+i*.76,z=-8.2+Math.sin(i*.27)*.62;patch(landscape,x,z,.63,.36,winter?0xcbd6d8:0xbda78a,.034+i*.0001);}
+   // The new regional lane replaces the former disconnected rear trail.
    if(themeDate.event==='new-year'){
      const fir=pine(festive,-6.8,5.3,2.5,true,true);const star=mesh(new T.OctahedronGeometry(.22),matt(0xffcc66,.4,.15),fir,0,2.75,0);star.scale.set(1,1.3,.6);
      // Gifts, snowman and festive lamps around the lane teeming with seasonal life.
@@ -291,6 +293,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function landscapeDevelopment(s=getState()){const q=investmentPlan(s,'territory');return{paid:q.paid,city:q.city};}
  function corridorFree(x,z,r,l){
    const f=bounds.front;
+   if(!developmentClearance(developmentPlan(l,bounds),x,z,r))return false;
    if(x>-6.7-r&&x<6.7+r&&z>f+.30-r&&z<f+4.0+r)return false;
    for(const [a,b,c,d,w] of landscapingPlan(l.territory||0,bounds,l,landscapeDevelopment()).paths){
     const dx=c-a,dz=d-b,den=dx*dx+dz*dz,t=den?Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/den)):0;
@@ -315,7 +318,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    if(l.barn>0&&profile.units>=5){const barns=buildings.children.find(o=>o.userData.action==='barn');if(barns){const {width:w,depth:d,height:h,rise}=barns.userData;for(let i=0;i<12;i++){const x=-w/2+i*w/11;bulb(barns,.068,bright[i%3],x,h+.11+rise*(1-Math.abs(x)/(w/2)),d/2+.12);}}}
  }
  function regionScene(city){
-   placedTrees=[];
+   placedTrees=[];swayTrees=[];disposeDecor(village?.root);village=makeVillage(scene,city,themeDate.season==='winter');growthKey='';
    for(const o of [...regionalDecor.children]){if(o.userData.distantForest)o.dispose();regionalDecor.remove(o);}
    const theme=city.theme;
    const palette={forest:0xe2edb1,volga:0xc2e6c6,ural:0xc5c8ad,siberia:0xf5f8ff,field:0xffe0a0,south:0xffd18c,north:0xb8dde3,capital:0xc9d2d7};
@@ -336,15 +339,15 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    }
    if(theme==='ural'||theme==='siberia'){
      for(const [x,z,r,h] of [[-12,-11.2,3.7,5.9],[-6,-13,4,7],[-.8,-14.2,4.8,8.0],[6,-13,4,6.4],[12,-9,3.1,4.5],[17,-6,3.0,4.3]]){
-       cyl(regionalDecor,0,r,h,matt(theme==='siberia'?0x829eaa:0x78857c),x,h*.5,z,6);
-       if(theme==='siberia')cyl(regionalDecor,0,r*.36,h*.36,matt(0xf2f6ec),x,h*.82,z,6);
-       ball(regionalDecor,.65,matt(0x87938c),x+r*.7,.42,z+1,.9,.7,1.1);
+       cyl(regionalDecor,0,r,h,matt(theme==='siberia'?0x829eaa:0x78857c),x,h*.5,z-10,6);
+       if(theme==='siberia')cyl(regionalDecor,0,r*.36,h*.36,matt(0xf2f6ec),x,h*.82,z-10,6);
+       ball(regionalDecor,.65,matt(0x87938c),x+r*.7,.42,z-9,.9,.7,1.1);
      }
    }
    if(theme==='south'||theme==='field'){
      // Winter windbreak and orchard fill the flat regional horizon without adding player fields.
-     for(let i=0;i<15;i++){const x=-16+i*2.35,z=-10.6-Math.sin(i*.72)*1.8;if(Math.abs(x)<4&&i%2===0)continue;const h=2.2+i%4*.24,g=group(regionalDecor,x,0,z);cyl(g,.055,.12,h*.78,paint.darkWood,0,h*.39,0,9);for(let j=0;j<5;j++){const a=j*Math.PI*2/5+i*.6;beam(g,[0,h*.46+j*.09,0],[Math.cos(a)*.58,h*.87+j*.07,Math.sin(a)*.58],paint.darkWood,.055);if(themeDate.season==='winter')ball(g,.22,matt(0xe9f2ee),Math.cos(a)*.54,h*.84+j*.07,Math.sin(a)*.54,1,.43,1);else ball(g,.43,matt(theme==='south'?0x92b46b:0x7f9b61),Math.cos(a)*.54,h*.84+j*.07,Math.sin(a)*.54,1,.9,1.1);}}
-     for(let i=0;i<7;i++){const x=(i-3)*2.8,z=-14.4;box(regionalDecor,1.0,.62,.75,matt(themeDate.season==='winter'?0xd4c59f:0xc2a85f),x,.32,z);}
+     for(let i=0;i<15;i++){const x=-16+i*2.35,z=-17.6-Math.sin(i*.72)*1.8;if(Math.abs(x)<4&&i%2===0)continue;const h=2.2+i%4*.24,g=group(regionalDecor,x,0,z);cyl(g,.055,.12,h*.78,paint.darkWood,0,h*.39,0,9);for(let j=0;j<5;j++){const a=j*Math.PI*2/5+i*.6;beam(g,[0,h*.46+j*.09,0],[Math.cos(a)*.58,h*.87+j*.07,Math.sin(a)*.58],paint.darkWood,.055);if(themeDate.season==='winter')ball(g,.22,matt(0xe9f2ee),Math.cos(a)*.54,h*.84+j*.07,Math.sin(a)*.54,1,.43,1);else ball(g,.43,matt(theme==='south'?0x92b46b:0x7f9b61),Math.cos(a)*.54,h*.84+j*.07,Math.sin(a)*.54,1,.9,1.1);}}
+     for(let i=0;i<7;i++){const x=(i-3)*2.8,z=-20.4;box(regionalDecor,1.0,.62,.75,matt(themeDate.season==='winter'?0xd4c59f:0xc2a85f),x,.32,z);}
 
      for(const side of [-1,1])for(let i=0;i<17;i++){const col=themeDate.season==='winter'?(i%2?0xcbd1c4:0xd9ded0):(i%2?0xa78a46:0xdcba63);box(regionalDecor,4.7,.032,.60,matt(col),side*12.3,.024,-3.3+i*.68);}
      if(theme==='south'&&themeDate.season!=='winter')for(let i=0;i<30;i++){const x=-13.6+i%5*.42,z=1.6+Math.floor(i/5)*.62;cyl(regionalDecor,.026,.037,.66,paint.darkGreen,x,.33,z,6);ball(regionalDecor,.19,paint.gold,x,.71,z,1,1,.62);ball(regionalDecor,.075,paint.darkWood,x,.71,z+.10,1,1,.5);}
@@ -356,7 +359,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
      }
    }
    // Additional outer framing is varied by city, not covering the working farm.
-   buildLandscape(city);for(let i=0;i<19;i++){const angle=i*2.399+city.index*.27,r=14+(i%4)*2.1,x=Math.cos(angle)*r,z=Math.sin(angle)*r+2;if((theme==='volga'||theme==='north')&&x<-7.5&&x>-14)continue;if(['forest','siberia','north','ural','volga'].includes(theme)){pine(regionalDecor,x,z,2.1+(i%4)*.43);}else{const m=ball(regionalDecor,1,matt(themeForCity(city)?.rock||0xb6b9a3),x,-.21,z,1.7+(i%2)*.6,.59,1.35);m.castShadow=false;}}
+   buildLandscape(city);for(let i=0;i<19;i++){const angle=i*2.399+city.index*.27,r=14+(i%4)*2.1,x=Math.cos(angle)*r,z=Math.sin(angle)*r+2;if((theme==='volga'||theme==='north')&&x<-7.5&&x>-14||!villageClearance(city,x,z,1.1))continue;if(['forest','siberia','north','ural','volga'].includes(theme)){pine(regionalDecor,x,z,2.1+(i%4)*.43);}else{const m=ball(regionalDecor,1,matt(themeForCity(city)?.rock||0xb6b9a3),x,-.21,z,1.7+(i%2)*.6,.59,1.35);m.castShadow=false;}}
    // More woodland at the perimeter, kept outside every usable farm plot,
    // river and bridge. Use the same meshes and materials as the main pines.
    for(const [x,z,h] of outerForest(city,placedTrees,['forest','north','siberia','ural'].includes(theme)?23:42))pine(regionalDecor,x,z,h,themeDate.season==='winter');
@@ -391,6 +394,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
     if(old||l.cooler>0){targets.push(facility(buildings,farmPlan.cooler.x,farmPlan.cooler.z,makeStorage,l.cooler,city.index));softShadow(buildings,farmPlan.cooler.x,farmPlan.cooler.z,1.4,.85);}
     if(old||l.lab>0){targets.push(facility(buildings,farmPlan.lab.x,farmPlan.lab.z,makeLaboratory,l.lab,city.index));softShadow(buildings,farmPlan.lab.x,farmPlan.lab.z,1.4,1.2);}
     if(old||l.milker>0)targets.push(facility(buildings,farmPlan.milker.x,farmPlan.milker.z,makeMilker,l.milker,city.index));
+    const plan=developmentPlan(l,bounds),devKey=[city.id,today.key,plan.grade,bounds.width,bounds.depth,Boolean(l.cow)].join(':');if(devKey!==growthKey){growthKey=devKey;disposeDecor(growth?.root);growth=makeDevelopment(scene,l,bounds,today.season==='winter');}
     decorateFarm(l);prepareNightScene();
     const stage=cowAppearance(l.cow,city.index),n=Math.min(9,s.levels.cow+(s.economy===2?0:1));updateHerd(n,stage,city.id);
    }
@@ -503,7 +507,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2&&pinch){const [a,b]=[...pointers.values()],d=Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)),x=(a.x+b.x)/2,y=(a.y+b.y)/2;panView(x-pinch.x,y-pinch.y);zoomView(pinch.distance/d);pinch={distance:d,x,y};return;}if(drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;if(drag.moved)panView(e.clientX-old.x,e.clientY-old.y);}});
  function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size){pinch=null;if(drag)drag.moved=true;return;}const was=drag;drag=null;pinch=null;if(cancel||!was||was.moved||sceneMode==='inside'||cinematic)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(pointer,camera);const objects=[...targets.filter(o=>o.visible),...(festivalVisitor.visible?[festivalVisitor]:[]),...(specialist?.root.visible?[specialist.root]:[]),...(clientCar?.root.visible?[clientCar.root]:[]),...playTargets,...cows.map(c=>c.root)];for(const hit of ray.intersectObjects(objects,true)){let obj=hit.object;while(obj&&!obj.userData.action)obj=obj.parent;if(obj?.userData.action){interact(obj.userData.action);break;}}}
  renderer.domElement.addEventListener('pointerup',e=>endPointer(e));renderer.domElement.addEventListener('pointercancel',e=>endPointer(e,true));renderer.domElement.addEventListener('lostpointercapture',e=>endPointer(e,true));
- function reveal(id,duration=2950){let selected=[];if(id==='contract'&&clientCar?.root.visible)selected=[clientCar.root];else if(id==='festival'&&festivalVisitor.visible)selected=[festivalVisitor];else if(id==='cow'&&cows.length)selected=[(cows.find(c=>c!==ship?.cow)||cows[0]).root];else if(id==='pen')selected=[pen];else if(id==='feeder')selected=[feed];else if(id==='drinker')selected=[water];else if(id==='staff'&&worker)selected=[worker.root,...assistants.map(w=>w.root).filter(o=>o.position.distanceTo(worker.root.position)<3.0),...(careWorker&&careWorker.root.position.distanceTo(worker.root.position)<3?[careWorker.root]:[])];else if(id==='care'){
+ function reveal(id,duration=2950){let selected=[];if(id==='development')selected=[pen,buildings,...(growth?[growth.root]:[])];else if(id==='contract'&&clientCar?.root.visible)selected=[clientCar.root];else if(id==='festival'&&festivalVisitor.visible)selected=[festivalVisitor];else if(id==='cow'&&cows.length)selected=[(cows.find(c=>c!==ship?.cow)||cows[0]).root];else if(id==='pen')selected=[pen];else if(id==='feeder')selected=[feed];else if(id==='drinker')selected=[water];else if(id==='staff'&&worker)selected=[worker.root,...assistants.map(w=>w.root).filter(o=>o.position.distanceTo(worker.root.position)<3.0),...(careWorker&&careWorker.root.position.distanceTo(worker.root.position)<3?[careWorker.root]:[])];else if(id==='care'){
  const stage=careAppearance(getState().levels.care,cityIndex(getState()));
  if(stage===0&&careWorker){
    // Show the actual new caretaker next to the trough, doing the first feeding, not beside the barn.
@@ -512,7 +516,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
    careJob={i:0,t:0,hold:0,way:[{p:hay,carry:'feed',fill:'feed'},{p:point(hay.x,.35)},{p:point(drink.x,.35),carry:'water'},{p:drink,carry:'water'},{p:drink,carry:'water',fill:'water'},{p:point(drink.x,.35)},{p:home}]};
    selected=[feed,careWorker.root];
  }else{selected=stage>=2&&waterMachine?[feed,water]:[feed];if(!machineCycle)startMachineCycle();}
-}else {const key=id==='cooler'?'storage':id;selected=buildings.children.filter(o=>o.userData.asset===key);if(id==='territory'){selected=selected.map(o=>o.userData.garden||o);if(!selected.length)selected=[pen,buildings];}}if(!selected.length)return false;const b=new T.Box3();for(const obj of selected)b.expandByObject(obj);if(b.isEmpty())return false;const center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());const ratio=Math.max(.31,host.clientWidth/Math.max(1,host.clientHeight));const horizontal=Math.abs(Math.cos(.36))*size.x+Math.abs(Math.sin(.36))*size.z;const radius=Math.max(5.1,horizontal/(2*Math.tan(35*Math.PI/360)*ratio*.78),size.y/(2*Math.tan(35*Math.PI/360)*.55),size.z*1.35);cinematic={target:center,radius,until:performance.now()+duration,track:['cow','staff','festival','contract'].includes(id)?selected:null};return true;}
+}else {const key=id==='cooler'?'storage':id;selected=buildings.children.filter(o=>o.userData.asset===key);if(id==='territory'){selected=selected.map(o=>o.userData.garden||o);if(!selected.length)selected=[pen,buildings];}}if(!selected.length)return false;const b=new T.Box3();for(const obj of selected)b.expandByObject(obj);if(b.isEmpty())return false;const center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());const ratio=Math.max(.31,host.clientWidth/Math.max(1,host.clientHeight));const horizontal=Math.abs(Math.cos(.36))*size.x+Math.abs(Math.sin(.36))*size.z;const radius=Math.max(5.1,horizontal/(2*Math.tan(35*Math.PI/360)*ratio*.78),size.y/(2*Math.tan(35*Math.PI/360)*.55),size.z*1.35);cinematic={target:center,radius,wide:id==='development',until:performance.now()+duration,track:['cow','staff','festival','contract'].includes(id)?selected:null};return true;}
  function cancelReveal(){cinematic=null;}
  function frame(now){
    if(renderFailed)return;requestAnimationFrame(frame);const dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;
@@ -526,11 +530,12 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
        else{c.goal=null;c.wait=2.8+seeded()*3.5;play(c,selectedCare&&now<careUntil?'Eating':'Idle');}}
      else{c.wait-=dt;if(c.wait<=0){if(cows.filter(o=>o!==c&&o!==ship?.cow&&o.goal).length<2&&seeded()<.72){c.goal=wanderGoal(c);if(c.goal)play(c,'Idle');else{c.wait=2.8+seeded()*2.5;play(c,'Idle');}}else{c.wait=2.0+seeded()*3.2;play(c,'Eating');}}}animateCalf(c,dt);
    }
+   village?.tick(now*.001,1-(scene.userData.daylight??1));for(let i=0;i<swayTrees.length;i++)swayTrees[i].rotation.z=Math.sin(now*.0014+i*1.7)*.010;
    frameVisitor(dt);frameClient(dt);frameSpecialist(dt);frameJob(dt);if(ship?.cow)animateCalf(ship.cow,dt);const gateModel=buildings.children.find(o=>o.userData.asset==='milker')?.userData.gate;if(gateModel){const goal=ship?.kind==='milk'?Math.PI/2:0;gateModel.rotation.y+=(goal-gateModel.rotation.y)*Math.min(1,dt*4);}frameCare(dt);if(worker&&!ship)walkWorker(worker,dt,0);if(careWorker&&!careJob)walkWorker(careWorker,dt,0);frameMachine(dt);renderRefill();for(const w of assistants){w.body.position.y=Math.sin(now*.0015+w.root.position.x)*.007;w.head.rotation.y=Math.sin(now*.0008+w.root.position.x)*.09;}const prod=ensureProduction(getState());for(const [k,obj] of [['feed',feedModel],['water',waterModel]]){const target=fillPending[k]?Math.min(fillVisual[k],prod[k]):prod[k];fillVisual[k]+=(target-fillVisual[k])*Math.min(1,dt*4);setTroughFill(obj,fillVisual[k]);if(obj?.userData.stream)obj.userData.stream.visible=(careJob?.way[careJob.i]?.fill==='water'&&careJob.hold>0)||(machineCycle?.kinds[machineCycle.i]==='water'&&machineCycle.announced);}
    if(!renderer.software)budget.sample(dt*1000);const size=resizeCanvas(budget.cap);if(!size)return;const {width:w,height:h}=size;if(size.changed||camera.aspect!==w/h){camera.aspect=w/h;camera.updateProjectionMatrix();}
    // Refit on expansion; preserve the user-controlled bounded view.
    applySky(now);const levels=getState().levels,k=[w,h,bounds.width,bounds.depth,...['cow','barn','milker','cooler','lab','territory'].map(id=>Number(levels[id]>0))].join(':');if(k!==frameKey||!fixedFrame){frameKey=k;fixedFrame=fitFarmCamera(levels,bounds,w/h);if(!frameTarget){frameTarget=new T.Vector3(...fixedFrame.target);frameRadius=fixedFrame.radius*defaultFarmZoom(w/h);}}
-   if(cinematic&&now>=cinematic.until)cinematic=null;if(cinematic?.track){const b=new T.Box3();for(const obj of cinematic.track)b.expandByObject(obj);if(!b.isEmpty())b.getCenter(cinematic.target);}const view=clampFarmView(fixedFrame,bounds,w/h,viewState()),blend=1-Math.exp(-dt*(cinematic?6.5:9)),goal=cinematic?.target||new T.Vector3(view.x,fixedFrame.target[1],view.z),goalRadius=cinematic?Math.min(fixedFrame.radius,cinematic.radius):view.radius;frameTarget.lerp(goal,blend);frameRadius+=(goalRadius-frameRadius)*blend;const theta=fixedFrame.theta,radius=frameRadius,target=frameTarget;
+   if(cinematic&&now>=cinematic.until)cinematic=null;if(cinematic?.track){const b=new T.Box3();for(const obj of cinematic.track)b.expandByObject(obj);if(!b.isEmpty())b.getCenter(cinematic.target);}const view=clampFarmView(fixedFrame,bounds,w/h,viewState()),blend=1-Math.exp(-dt*(cinematic?6.5:9)),goal=cinematic?.target||new T.Vector3(view.x,fixedFrame.target[1],view.z),goalRadius=cinematic?Math.min(fixedFrame.radius*(cinematic.wide?1.18:1),cinematic.radius):view.radius;frameTarget.lerp(goal,blend);frameRadius+=(goalRadius-frameRadius)*blend;const theta=fixedFrame.theta,radius=frameRadius,target=frameTarget;
    camera.position.set(target.x+Math.sin(theta)*radius*.76,target.y+radius*.67,target.z+Math.cos(theta)*radius*.76);camera.lookAt(target);
    if(!renderer.software||now-lastDraw>=softwareRest){const started=performance.now();renderFrame(scene,camera);lastDraw=performance.now();if(renderer.software)softwareRest=Math.max(95,Math.min(420,(lastDraw-started)*.85));}
 

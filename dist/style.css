@@ -1155,3 +1155,10 @@ body>.tutorial-coach #tutorial-action{width:100%;margin-top:10px;min-height:44px
 
 /* 2.4.12 — true caps show MAX instead of a price. */
 .buy-button.max-upgrade svg{display:none!important}.buy-button.max-upgrade{font-weight:850;letter-spacing:.04em}.upgrade-visual .visual-progress:empty{display:none}
+
+/* 2.4.13 — six compact development pips within the existing city shortcut. */
+.grade-progress{display:block;width:100%;height:4px;max-width:92px;margin-top:3px;border-radius:4px;--grade:1;background:repeating-linear-gradient(to right,transparent 0,transparent calc(16.666% - 2px),#fffdf9 calc(16.666% - 2px),#fffdf9 16.666%),linear-gradient(to right,#e85222 calc(var(--grade)*16.666%),#dce4d9 0)}
+@media(max-width:759px){.farm-shortcuts .region-map-copy{width:100%}.farm-shortcuts .region-map-copy b{font-size:clamp(11px,3.4vw,15px)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.farm-shortcuts .region-compass{width:23px;height:23px;flex:none}}
+#upgrade-reveal #reveal-level{line-height:1.2}
+
+body:has(.cinematic-active)>#coach-arrow,body:has(.cinematic-active)>.tutorial-coach,body:has(.cinematic-active)>#coach-spotlight{visibility:hidden!important;pointer-events:none!important}.cinematic-active .farm-clock,.cinematic-active .player-profile,.cinematic-active .farm-dock{visibility:hidden!important;pointer-events:none!important}
