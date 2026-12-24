@@ -15,8 +15,10 @@ const hash=async (v:string)=>Array.from(new Uint8Array(await crypto.subtle.diges
 function secret(){return Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,"0")).join("");}
 const profile=(p:any)=>({id:p.id,name:p.display_name});
 const responseState=(p:any,results?:boolean[])=>({profile:profile(p),state:p.state,revision:p.revision,results,serverTime:Date.now()});
-async function authenticate(req:Request){
- const token=req.headers.get("x-farm-token")||"";
+async function authenticate(req:Request,body:any){
+ // Same secret, validated against its server-side hash. Body transport avoids a CORS preflight.
+ const headerToken=req.headers.get("x-farm-token");
+ const token=headerToken||(typeof body?.sessionToken==="string"?body.sessionToken:"");
  if(!/^[a-f0-9]{64}$/.test(token))throw new HttpError(401,"Войди по коду сохранённого аккаунта.");
  const key=await hash(token);
  const rows=await rest("farm_players?token_hash=eq."+key+"&select=id,display_name,state,revision,score,cities,xp,last_action_at&limit=1");
@@ -32,6 +34,7 @@ Deno.serve(async(req)=>{
  try{
   const raw=await req.text();if(raw.length>64000)throw new HttpError(413,"Запрос слишком длинный.");
   const body=JSON.parse(raw);
+  if(!body||typeof body!=="object"||Array.isArray(body))throw new HttpError(400,"Некорректный запрос");
   if(body.op==="leaderboard"){
    const rows=await rest("farm_players?select=display_name,score,cities,xp,total_orders&order=score.desc,cities.desc,xp.desc,created_at.asc&limit=50");
    return reply({leaders:rows.map((p:any,i:number)=>({rank:i+1,name:p.display_name,score:p.score,cities:p.cities,xp:p.xp,orders:p.total_orders}))});
@@ -50,7 +53,7 @@ Deno.serve(async(req)=>{
    return reply({...responseState(rows[0]),token},201);
   }
   if(!["resume","action"].includes(body.op))throw new HttpError(400,"Неизвестная операция.");
-  const player=await authenticate(req),now=Date.now();
+  const player=await authenticate(req,body),now=Date.now();
   // Optimistic concurrency: the same revision cannot spend or earn twice.
   if(body.op==="action"&&Number(body.revision)!==Number(player.revision))return reply({...responseState(player),conflict:true},409);
   const commands=body.op==="action"?body.commands:[];
@@ -59,7 +62,7 @@ Deno.serve(async(req)=>{
   const result=applyRankedCommands(player.state,commands,now),progress=rankProgress(result.state);
   const patch={state:result.state,revision:Number(player.revision)+1,score:progress.score,cities:progress.cities,xp:progress.xp,total_orders:progress.orders,updated_at:new Date(now).toISOString(),...(commands.length?{last_action_at:new Date(now).toISOString()}:{})};
   const rows=await rest("farm_players?id=eq."+encode(player.id)+"&revision=eq."+encode(String(player.revision)),{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(patch)});
-  if(!rows.length){const latest=await authenticate(req);return reply({...responseState(latest),conflict:true},409);}
+  if(!rows.length){const latest=await authenticate(req,body);return reply({...responseState(latest),conflict:true},409);}
   return reply(responseState(rows[0],result.results));
  }catch(e){if(e instanceof HttpError)return reply({error:e.message},e.status);console.error("farm handler",e instanceof Error?e.message:"unknown");return reply({error:e instanceof SyntaxError?"Некорректный запрос":"Не удалось выполнить действие."},e instanceof SyntaxError?400:503);}
 });

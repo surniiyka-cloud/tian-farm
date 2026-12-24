@@ -1,6 +1,6 @@
 import {skyFrame} from './day-night.mjs?v=249';
 import {beginCommands,endCommands} from './command-capture.mjs?v=241';
-import {createRankedClient} from './ranked-client.mjs?v=246';
+import {createRankedClient} from './ranked-client.mjs?v=2410';
 import {initRankedUI} from './ranked-ui.mjs?v=246';
 import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=241';
 import {initBackupUI} from './backup-ui.mjs?v=241';
