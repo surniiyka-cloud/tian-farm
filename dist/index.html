@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dce8df"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="ТИАН-Ферма — 3D-ферма в браузере. Развивай хозяйство, поставляй молоко и открой 20 городов.">
-<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=245">
+<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=248">
 </head><body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <symbol id="i-milk" viewBox="0 0 24 24"><path d="M9 3h6v4l3 5v8H6v-8l3-5Z"/><path d="M9 7h6M6 13h12M9 17h6"/></symbol>
@@ -121,7 +121,7 @@
 <dialog id="farm-play-dialog" class="farm-play-dialog"><div class="play-modal-head"><h2 id="play-modal-title">Фермерская лавка</h2><button id="play-modal-close" aria-label="Закрыть">×</button></div><div id="play-modal-body" class="play-modal-body"></div></dialog><dialog id="production-dialog" class="production-dialog">
 <div class="production-head"><div><small>ТИАН · МОЛОЧНОЕ ХОЗЯЙСТВО</small><h2>Производство</h2></div><button id="production-close" class="production-close" aria-label="Закрыть производство">×</button></div>
 <div class="production-tabs"><button data-production-tab="herd" hidden>Уход</button><button data-production-tab="cooling">Охлаждение</button><button data-production-tab="lab">Лаборатория</button></div>
-<div class="production-content">
+<aside id="lab-guide" class="lab-guide" hidden aria-live="polite"><small id="lab-guide-count"></small><strong id="lab-guide-title"></strong><p id="lab-guide-text"></p><div><button id="lab-guide-next" type="button">Далее →</button><button id="lab-guide-shop" type="button" hidden>Открыть склад 4Sensor</button></div></aside><div class="production-content">
 <section id="production-herd" class="production-panel herd-care-panel">
  <article class="herd-hero"><div class="herd-portrait"><img id="herd-cow-art" src="./assets/cow-city/cow-01.webp" alt="Бурёнка"></div><div><small>СТАДО</small><h2 id="herd-cow-name">Бурёнка</h2><p id="herd-auto">Ручной уход</p><div class="herd-yield"><svg><use href="#i-milk"/></svg><b id="herd-yield">5 л</b><span>за цикл</span></div></div></article>
  <article class="milk-cycle-card"><div class="milk-progress-top"><span>Надой</span><strong id="milk-timer">Готово</strong></div><div class="milk-progress" id="milk-progress" role="progressbar" aria-label="Готовность надоя" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="milk-progress-fill"></i></div><button id="milk-cycle" class="primary-button">Собрать молоко</button><span id="herd-raw" hidden>0 л</span></article>
@@ -135,7 +135,7 @@
  <button id="cool-next" class="secondary-prod">В лабораторию →</button>
 </section>
 <section id="production-lab" class="production-panel sensor-laboratory lab-observer" hidden>
- <div class="sensor-lab-head"><span class="sensor-lab-emblem"><svg><use href="#i-lab"/></svg></span><div><small>4SENSOR · КОНТРОЛЬ АНТИБИОТИКОВ</small><h3 id="lab-level">Уровень 1</h3></div><button id="lab-upgrade" class="lab-upgrade">Улучшить</button></div>
+ <div class="sensor-lab-head"><span class="sensor-lab-emblem"><svg><use href="#i-lab"/></svg></span><div><small>4SENSOR · КОНТРОЛЬ АНТИБИОТИКОВ</small><h3 id="lab-level">Уровень 1</h3></div><button id="lab-guide-replay" type="button" class="lab-guide-replay" aria-label="Обучение лаборатории">?</button><button id="lab-upgrade" class="lab-upgrade">Улучшить</button></div>
  <article class="lab-observer-scene"><div id="lab-3d-stage" class="lab-3d-stage" role="img" aria-label="Лаборант работает за столом"></div><div class="lab-observer-caption"><div><strong id="lab-challenge">Лаборант ожидает партию</strong><small id="lab-bench-status">Проверка запускается автоматически при наличии тестов.</small></div><b id="sensor-time">—</b></div><div class="sensor-timeline" role="progressbar" aria-label="Ход игровой проверки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sensor-progress"></i></div><div id="sensor-result" class="sensor-result" hidden><span id="sensor-result-icon">✓</span><div><b id="sensor-result-title"></b><small id="sensor-result-copy"></small></div></div></article>
  <article class="sensor-kit"><img src="./products/4sensor.webp" alt="Набор 4Sensor BSCT"><div><small>РАСХОДНЫЕ МАТЕРИАЛЫ</small><b>4Sensor BSCT</b><span>В наличии <strong id="lab-tests-stock">0 шт.</strong></span></div><button id="lab-shop" class="sensor-shop-button" type="button">На склад ↗</button></article>
  <div class="sensor-auto"><div><b>Автоматическая проверка</b><small id="sensor-auto-status">Включается при покупке тестов</small></div><button id="toggle-auto-test" aria-pressed="false">Включить</button></div>
@@ -172,7 +172,7 @@
    <p id="backup-status" role="status" aria-live="polite">Копия хранится только у тебя.</p>
   </section>
  </div>
- <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.4.7 · Быстрый вход</p></footer>
+ <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.4.8 · Обучение лаборатории</p></footer>
 </dialog>
 <dialog id="rank-dialog" class="rank-dialog" aria-labelledby="rank-title">
  <header class="rank-head"><div id="rank-entry-brand" hidden><img src="./brand/pegasus.svg" alt="" width="90" height="48"><span>ТИАН-ФЕРМА</span></div><div><small>СЕТЬ ПАРТНЁРОВ ТИАН</small><h2 id="rank-title">Рейтинг фермеров</h2><p id="rank-network-mode">Локальная ферма · вне рейтинга</p></div><button id="rank-close" aria-label="Закрыть рейтинг">×</button></header>
@@ -182,5 +182,5 @@
   <p id="rank-status" role="status" aria-live="polite"></p>
   <div class="rank-list-head"><div><h3>Лучшие фермы</h3><small>Сумма уровней всех хозяйств</small></div><button id="rank-refresh" type="button" aria-label="Обновить рейтинг">↻</button></div><div id="rank-list" class="rank-list" aria-live="polite"><p class="rank-empty">Загружаем рейтинг…</p></div>
  </div>
-</dialog><script type="module" src="./app.mjs?v=247"></script>
+</dialog><script type="module" src="./app.mjs?v=248"></script>
 </body></html>

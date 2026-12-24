@@ -5,7 +5,7 @@ import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=241
 import {initBackupUI} from './backup-ui.mjs?v=241';
 import {setupMobileViewport} from './mobile-viewport.mjs?v=241';
 import {initExpertUI} from './expert-ui.mjs?v=241';
-import {initObjectIntro,queueIntro} from './object-intro.mjs?v=241';
+import {initObjectIntro,queueIntro} from './object-intro.mjs?v=248';
 import {tutorialStep,tutorialAllowsTab,tutorialAllowsUpgrade} from './tutorial-core.mjs?v=241';
 import {initSpecialUI} from './special-ui.mjs?v=241';
 import {festivalOrder,contractOrder} from './special-orders.mjs?v=241';
@@ -24,7 +24,7 @@ import {boardOrders} from './order-board.mjs?v=241';
 import {ensureEconomy,buyEconomic,upgradeRequirement,saleQuote,sellMarket,marketOrder,fulfillMarket} from './economy.mjs?v=241';
 import {initNetworkUI} from './network-ui.mjs?v=241';
 import {ensureNetwork,advanceNetwork,recordCityOrders,recordCityRevenue,activeCity,cities} from './network.mjs?v=241';
-import {initProductionUI} from './production-ui.mjs?v=241';
+import {initProductionUI} from './production-ui.mjs?v=248';
 import {ensureSensorEconomy,ensureProduction,storedMilk,productionSize,milkingTime,advanceProduction,canMilk,care,milkBatch,startCooling,startLab,needsManualCheck,careInterval} from './production.mjs?v=241';
 import {makeWorld} from './world.mjs?v=241';
 import {initCampaignUI} from './campaign-ui.mjs?v=241';
@@ -72,7 +72,7 @@ const networkUI=initNetworkUI({getState:()=>s,action,notify,fmt,onFinish:()=>{no
 const productionUI=initProductionUI({getState:()=>s,action,notify,fmt,icon});
 let purchaseInProgress=false;
 const expertUI=initExpertUI({getState:()=>s,action,fmt,notify,onReward:n=>coinFeedback(n),learning:()=>!!tutorialStep(s,previewMode),openProduct:id=>{chooseTab('catalog');requestAnimationFrame(()=>{const card=$('product-'+id);card?.scrollIntoView({block:'center',behavior:'smooth'});card?.classList.add('expert-spotlight');setTimeout(()=>card?.classList.remove('expert-spotlight'),2600);});}});
-const objectIntro=initObjectIntro({getState:()=>s,save,preview:previewMode,onlineCommand});
+const objectIntro=initObjectIntro({getState:()=>s,save,preview:previewMode,onlineCommand,onLabGuide:done=>productionUI.startLabGuide(done)});
 const specialUI=initSpecialUI({getState:()=>s,action,fmt,notify,onReward:n=>coinFeedback(n),openOrders:()=>chooseTab('orders'),onFestival:()=>{chooseTab('farm');requestAnimationFrame(()=>farm3d?.reveal('festival',4200));},onContractArrive:()=>{notify('Для тебя доступен особый контракт!');if(farmVisible()&&!tutorialStep(s,previewMode)){farm3d?.update(s);requestAnimationFrame(()=>farm3d?.reveal('contract',4200));}},onContractDone:()=>{chooseTab('farm');requestAnimationFrame(()=>farm3d?.reveal('contract',4200));}});
 const boardUI=initBoard({getState:()=>s,action,notify,fmt,icon,onDelivered:n=>coinFeedback(n)});
 const playUI=initPlayUI({getState:()=>s,action,notify,fmt,icon,onRevenue:n=>{recordCityRevenue(s,n);coinFeedback(n);},onMilk:n=>{popWallet('milk');smallFeedback(n,'milk');},openHerd:()=>productionUI.open('herd')});

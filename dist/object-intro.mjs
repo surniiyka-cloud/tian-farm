@@ -13,14 +13,15 @@ const intro={
 };
 export function cleanIntros(raw){return{seen:Object.keys(intro).filter(id=>raw?.seen?.includes(id)),pending:Object.keys(intro).filter(id=>raw?.pending?.includes(id)&&!raw?.seen?.includes(id))};}
 export function queueIntro(s,id,oldLevel,preview=false){if(preview||oldLevel!==0||!intro[id])return false;const t=s.intros??=cleanIntros();if(t.seen.includes(id)||t.pending.includes(id))return false;t.pending.push(id);return true;}
-export function initObjectIntro({getState,save,preview,onlineCommand}){
+export function initObjectIntro({getState,save,preview,onlineCommand,onLabGuide}){
  const $=id=>document.getElementById(id),dialog=$('object-intro');let shown=null;
  dialog.addEventListener('cancel',e=>e.preventDefault());
- $('intro-next').addEventListener('click',()=>{if(!shown)return;const t=getState().intros??=cleanIntros();t.seen.push(shown);t.pending=t.pending.filter(k=>k!==shown);onlineCommand?.('introAck',[shown]);shown=null;dialog.close();save();});
+ function acknowledge(id){const t=getState().intros??=cleanIntros();if(!t.seen.includes(id))t.seen.push(id);t.pending=t.pending.filter(k=>k!==id);onlineCommand?.('introAck',[id]);save();}
+ $('intro-next').addEventListener('click',()=>{if(!shown)return;const id=shown;shown=null;dialog.close();if(id==='lab'&&onLabGuide){onLabGuide(()=>acknowledge(id));return;}acknowledge(id);});
  function render(s){
   if(preview||dialog.open||document.querySelector('dialog[open]')||document.querySelector('.upgrade-reveal:not([hidden])')||!$('farm-loading').hidden)return;
   const id=s.intros?.pending?.[0],item=intro[id];if(!item)return;
-  shown=id;$('intro-title').textContent=item.title;$('intro-detail').textContent=item.detail;$('intro-steps').replaceChildren(...item.steps.map(step=>{const el=document.createElement('li');el.textContent=step;return el;}));const image=$('upgrade-'+id)?.querySelector('img');$('intro-art').src=image?.getAttribute('src')||'./assets/upgrade-cards/'+id+'-1.webp';dialog.showModal();
+  shown=id;$('intro-next').textContent=id==='lab'?'Показать, как пользоваться →':'Понятно, продолжаем';$('intro-title').textContent=item.title;$('intro-detail').textContent=item.detail;$('intro-steps').replaceChildren(...item.steps.map(step=>{const el=document.createElement('li');el.textContent=step;return el;}));const image=$('upgrade-'+id)?.querySelector('img');$('intro-art').src=image?.getAttribute('src')||'./assets/upgrade-cards/'+id+'-1.webp';dialog.showModal();
  }
  return{render};
 }

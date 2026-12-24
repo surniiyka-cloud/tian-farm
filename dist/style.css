@@ -1131,3 +1131,15 @@ body>.tutorial-coach #tutorial-action{width:100%;margin-top:10px;min-height:44px
  .farm-world:has(#farm-tool-tray:not([hidden])) .contract-invite{display:none}
 }
 @media(max-width:359px){.game-shell .bottom-nav .tab,.game-shell:has(#panel-farm:not([hidden])) .bottom-nav .tab{font-size:10px}}
+
+/* 2.4.8: a guided tour inside the laboratory, above its scrolling controls. */
+.lab-guide[hidden],#lab-guide-shop[hidden]{display:none!important}
+.lab-guide{flex:none;padding:11px 14px;background:#fff2dc;border-bottom:1px solid #e8ba86;color:#405f46;box-shadow:0 3px 12px #203c3922;z-index:5}
+.lab-guide>small{display:block;color:#a96b2d;font-weight:800;font-size:10px;letter-spacing:.07em;margin-bottom:3px}
+.lab-guide>strong{display:block;font-size:17px;color:#365b42}.lab-guide>p{margin:5px 0 9px;font-size:13px;line-height:1.35}
+.lab-guide>div{display:flex;gap:7px;flex-wrap:wrap}.lab-guide button{border:0;border-radius:10px;padding:8px 12px;background:#e85222;color:#fff;font-size:13px;font-weight:700;min-height:40px;flex:1}
+#lab-guide-shop{background:#377b53}.lab-guide-replay{width:37px;height:37px;flex:none;border:1px solid #e6be8b;border-radius:11px;background:#fff3dc;font-size:21px;font-weight:800;color:#a96b2d}
+.lab-guide-active .lab-guide-focus{outline:3px solid #ed9c36!important;outline-offset:3px;box-shadow:0 0 0 7px #fbc67160!important;position:relative;scroll-margin:10px}
+.lab-guide-active .lab-guide-focus::after{content:'▼';position:absolute;right:9px;top:-21px;color:#ed9c36;font-size:21px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px #fff)}
+.lab-guide-active #production-close,.lab-guide-active .production-tabs{opacity:.5}
+.lab-guide-active .production-content{overflow-y:auto;min-height:0}

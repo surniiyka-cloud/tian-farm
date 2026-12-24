@@ -1,3 +1,4 @@
+import {labGuideSteps} from './lab-guide.mjs?v=248';
 import {investmentProgress} from './upgrade-investments.mjs?v=241';
 import {makeLabSpectator} from './lab-spectator.mjs?v=241';
 import {bindCareHold} from './hold-care.mjs?v=241';
@@ -8,7 +9,7 @@ import {passportImage,cowNames,passportStage,cowPassport} from './passports.mjs?
 const $=id=>document.getElementById(id);
 export function initProductionUI({getState,action,notify,fmt,icon}){
  const dialog=$('production-dialog');
- let current='herd',spectator=null,returnFromShop=false;
+ let current='herd',spectator=null,returnFromShop=false,guideIndex=-1,guideDone=null;
  function show(stage){
   const s=getState();if(s.economy===2&&((stage==='herd'&&s.levels.cow===0)||(stage==='cooling'&&s.levels.cooler===0)||(stage==='lab'&&s.levels.lab===0))){if(dialog.open)dialog.close();notify(stage==='herd'?'Сначала купи корову':stage==='cooling'?'Сначала купи охладитель':'Лаборатория — дополнительное улучшение.');document.querySelector('[data-tab="upgrades"]').click();return;}
   current=stage;dialog.dataset.view=stage;dialog.querySelector('.production-head h2').textContent=({herd:'Уход за животными',cooling:'Охлаждение',lab:'Лаборатория'})[stage];
@@ -18,6 +19,34 @@ export function initProductionUI({getState,action,notify,fmt,icon}){
   if(stage==='lab'){spectator??=makeLabSpectator($('lab-3d-stage'),getState);spectator.start();}else spectator?.stop();
   dialog.querySelector('.production-content').scrollTop=0;render(getState());
  }
+ function clearGuide(){
+  dialog.querySelectorAll('.lab-guide-focus').forEach(el=>el.classList.remove('lab-guide-focus'));
+  $('lab-guide').hidden=true;dialog.classList.remove('lab-guide-active');guideIndex=-1;
+ }
+ function showGuideStep(){
+  const step=labGuideSteps[guideIndex];if(!step)return;
+  $('lab-guide').hidden=false;dialog.classList.add('lab-guide-active');
+  $('lab-guide-count').textContent='ЛАБОРАТОРИЯ · '+(guideIndex+1)+'/'+labGuideSteps.length;
+  $('lab-guide-title').textContent=step.title;$('lab-guide-text').textContent=step.text;
+  $('lab-guide-next').textContent=guideIndex===labGuideSteps.length-1?'Готово':'Далее →';
+  $('lab-guide-shop').hidden=guideIndex!==labGuideSteps.length-1;
+  dialog.querySelectorAll('.lab-guide-focus').forEach(el=>el.classList.remove('lab-guide-focus'));
+  const target=dialog.querySelector(step.target);if(target){target.classList.add('lab-guide-focus');requestAnimationFrame(()=>target.scrollIntoView({block:'center',behavior:'smooth'}));}
+ }
+ function startLabGuide(done){
+  if(getState().levels.lab<1)return;
+  guideIndex=0;guideDone=done||null;show('lab');showGuideStep();
+ }
+ function finishLabGuide(shop=false){
+  const done=guideDone;guideDone=null;clearGuide();done?.();
+  if(shop)$('lab-shop').click();
+ }
+ $('lab-guide-replay').addEventListener('click',()=>startLabGuide());
+ $('lab-guide-next').addEventListener('click',()=>{if(guideIndex===labGuideSteps.length-1)finishLabGuide();else if(guideIndex>=0){guideIndex++;showGuideStep();}});
+ $('lab-guide-shop').addEventListener('click',()=>finishLabGuide(true));
+ dialog.addEventListener('cancel',e=>{if(guideIndex>=0)e.preventDefault();});
+ // Keep the five-step tour non-closeable, without forcing any purchase.
+ dialog.addEventListener('click',e=>{if(guideIndex>=0&&e.target.closest('button,a')&&!e.target.closest('#lab-guide')){e.preventDefault();e.stopImmediatePropagation();}},true);
  function run(fn,ok,fail){action(()=>{const r=fn(getState());if(r)notify(typeof ok==='function'?ok(r):ok);else if(fail)notify(fail);});}
  dialog.querySelectorAll('[data-production-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.productionTab)));
  $('lab-shop').addEventListener('click',()=>{returnFromShop=true;dialog.close();document.querySelector('[data-tab="catalog"]').click();requestAnimationFrame(()=>document.getElementById('product-test')?.scrollIntoView({block:'center',behavior:'smooth'}));});
@@ -70,5 +99,5 @@ export function initProductionUI({getState,action,notify,fmt,icon}){
   $('sensor-result').hidden=!last;$('sensor-result').classList.toggle('blocked',last?.status==='isolated');$('sensor-result-icon').textContent=last?.status==='isolated'?'!':'✓';$('sensor-result-title').textContent=last?.status==='isolated'?'Последняя партия изолирована':'Последняя партия проверена';$('sensor-result-copy').textContent=last?fmt(last.litres)+' л · '+(last.status==='isolated'?'исключены из игровой продажи':'добавлены к проверенному молоку'):'';
 
  }
- return{open:show,render,afterSensorPurchase(){if(!returnFromShop)return;returnFromShop=false;document.querySelector('[data-tab="farm"]').click();show('lab');},reset(){returnFromShop=false;spectator?.stop();if(dialog.open)dialog.close();}};
+ return{open:show,render,startLabGuide,afterSensorPurchase(){if(!returnFromShop)return;returnFromShop=false;document.querySelector('[data-tab="farm"]').click();show('lab');},reset(){returnFromShop=false;guideDone=null;clearGuide();spectator?.stop();if(dialog.open)dialog.close();}};
 }
