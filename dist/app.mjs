@@ -1,5 +1,5 @@
 import {initManagementUI} from './management-ui.mjs?v=2419';
-import {initDiscoveryUI} from './discovery-ui.mjs?v=2419';
+import {initDiscoveryUI} from './discovery-ui.mjs?v=2420';
 import {initDispatchUI} from './dispatch-ui.mjs?v=2419';
 import {initLifeUI} from './life-ui.mjs?v=2419';
 import {goalPlan} from './goal-plan.mjs?v=2419';
@@ -12,21 +12,21 @@ import {beginCommands,endCommands} from './command-capture.mjs?v=241';
 import {createRankedClient} from './ranked-client.mjs?v=2419';
 import {initRankedUI} from './ranked-ui.mjs?v=246';
 import {investmentProgress,investmentPlan} from './upgrade-investments.mjs?v=2414';
-import {initBackupUI} from './backup-ui.mjs?v=2419';
+import {initBackupUI} from './backup-ui.mjs?v=2420';
 import {setupMobileViewport} from './mobile-viewport.mjs?v=241';
 import {initExpertUI} from './expert-ui.mjs?v=2419';
 import {initObjectIntro,queueIntro} from './object-intro.mjs?v=248';
 import {tutorialStep,tutorialAllowsTab,tutorialAllowsUpgrade} from './tutorial-core.mjs?v=2415';
-import {initSpecialUI} from './special-ui.mjs?v=2419';
-import {festivalOrder,contractOrder} from './special-orders.mjs?v=2419';
+import {initSpecialUI} from './special-ui.mjs?v=2420';
+import {festivalOrder,contractOrder} from './special-orders.mjs?v=2420';
 import {formatSaleAmount} from './tutorial-core.mjs?v=2415';
-import {initTutorial} from './tutorial-ui.mjs?v=2419';
+import {initTutorial} from './tutorial-ui.mjs?v=2420';
 import {PREVIEW_KEY,initPreviewNetwork} from './preview-network.mjs?v=2419';
 import {initAchievements} from './achievement-ui.mjs?v=2419';
 import {featureUnlocked} from './achievements.mjs?v=241';
 import {createAudioEngine,soundSnapshot,soundChanges} from './audio.mjs?v=241';
 import {ensureRules,penCapacity,cityIndex,objectStage,objectNext,stageProgress,visualStage,cowAppearance,barnAppearance,hasVisualTransition} from './farm-rules.mjs?v=241';
-import {assetNames} from './farm-assets.mjs?v=2418';
+import {assetNames} from './farm-assets.mjs?v=2420';
 import {initPlayUI} from './farm-play-ui.mjs?v=2419';
 import {ensurePlay,addXP,claimMarket} from './farm-play.mjs?v=241';
 import {initBoard} from './board-ui.mjs?v=2419';
@@ -37,9 +37,9 @@ import {ensureNetwork,advanceNetwork,recordCityOrders,recordCityRevenue,activeCi
 import {initProductionUI} from './production-ui.mjs?v=2419';
 import {ensureSensorEconomy,ensureProduction,storedMilk,productionSize,milkingCycle,autoCoolingTime,feederYield,drinkerSaving,penYield,staffYield,labDuration,advanceProduction,canMilk,care,milkBatch,startCooling,startLab,needsManualCheck,careInterval} from './production.mjs?v=2419';
 import {makeWorld} from './world.mjs?v=2419';
-import {initCampaignUI} from './campaign-ui.mjs?v=2419';
+import {initCampaignUI} from './campaign-ui.mjs?v=2420';
 import {ensureCampaign} from './campaign.mjs?v=2419';
-import {KEY,upgrades,fresh,restore,grantTestCoins,grantTestLevels,price,perTap,perSecond,capacity,milkPrice,farmLevel,advance,tap,sell,buy,order,fulfill} from './game.mjs?v=2419';
+import {KEY,upgrades,fresh,restore,grantTestCoins,grantTestLevels,price,perTap,perSecond,capacity,milkPrice,farmLevel,advance,tap,sell,buy,order,fulfill} from './game.mjs?v=2420';
 import {cowNames,barnNames,milkerCard,coolerCard,labCard,feederCard,drinkerCard,staffCard,territoryCard} from './passports.mjs?v=241';
 setupMobileViewport();
 const $=id=>document.getElementById(id);
@@ -142,7 +142,7 @@ function startFarmScene(){
  sceneStarted=true;
  setTimeout(()=>{
   loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').textContent='Загрузка занимает чуть больше времени';loadingRetry.hidden=false;}},12000);
-  import('./farm3d.mjs?v=2419').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
+  import('./farm3d.mjs?v=2420').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
    farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
   }).catch(farmSceneFailed);
  },80);

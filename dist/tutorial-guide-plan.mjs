@@ -1,5 +1,5 @@
 import {trainingPrice} from './tutorial-core.mjs?v=2415';
-import {price} from './game.mjs?v=2419';
+import {price} from './game.mjs?v=2420';
 import {saleQuote} from './economy.mjs?v=2419';
 import {boardOrders} from './order-board.mjs?v=2419';
 

@@ -1,4 +1,4 @@
-import {fresh,restore} from './game.mjs?v=241';
+import {fresh,restore} from './game.mjs?v=2420';
 import {ensureEconomy,buyEconomic,sellMarket,fulfillMarket} from './economy.mjs?v=241';
 import {ensureRules,cityIndex} from './farm-rules.mjs?v=241';
 import {ensureProduction,ensureSensorEconomy,refillCare,milkBatch,startCooling,startSensorCheck,setSensorAuto} from './production.mjs?v=241';
@@ -9,7 +9,7 @@ import {shopProducts} from './catalog.mjs?v=241';
 import {fulfillBoard,discardBoard} from './order-board.mjs?v=241';
 import {claimAchievement,featureUnlocked} from './achievements.mjs?v=241';
 import {claimCityAchievement} from './city-achievements.mjs?v=241';
-import {fulfillFestival,fulfillContract,contractOrder} from './special-orders.mjs?v=241';
+import {fulfillFestival,fulfillContract,contractOrder} from './special-orders.mjs?v=2420';
 import {expertVisit,createExpertRound,selectExpertProduct,playExpertRound,completeExpert} from './expert.mjs?v=241';
 import {tutorialStep,tutorialAllowsUpgrade,ensureTutorial} from './tutorial-core.mjs?v=241';
 import {queueIntro,cleanIntros} from './object-intro.mjs?v=241';

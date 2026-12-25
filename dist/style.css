@@ -1211,3 +1211,128 @@ body:has(.cinematic-active)>#coach-arrow,body:has(.cinematic-active)>.tutorial-c
 .dispatch-entry{display:flex;width:100%;align-items:center;gap:12px;padding:12px 14px;text-align:left;background:#fffaf0;border:1px solid #e8d7b6;border-radius:16px;margin:0 0 10px;color:#395e43}.dispatch-entry[hidden]{display:none!important}.dispatch-entry>span:nth-child(2){flex:1;display:grid;gap:3px}.dispatch-entry b{font-size:15px}.dispatch-entry small{font-size:10px;color:#a36c3d;font-weight:750}.dispatch-entry-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#f6e1c0;color:#d66b36}.dispatch-entry-icon svg{width:26px;height:26px}.dispatch-entry i{font-style:normal;font-size:23px;color:#e85222}.dispatch-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.dispatch-map{display:block;width:100%;max-height:270px;border:1px solid #c9d7bb;border-radius:15px;background:#dfe9d0}.dispatch-demand{display:flex;flex-direction:column;gap:4px;padding:11px 14px;border:1px solid #e8d7b6;background:#fff1d3;border-radius:12px;color:#8e5c27;font-size:13px}.dispatch-demand span{font-size:12px}.dispatch-choose{display:grid;gap:6px}.dispatch-choose h3{margin:2px 0;font-size:16px}.dispatch-choose p{margin:0 0 4px;line-height:1.4;font-size:12px;color:#6b816c}.dispatch-stop{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;text-align:left;gap:8px;padding:9px;border:1px solid #dfe1d1;background:#fffdf6;color:#415d45;border-radius:11px}.dispatch-stop.selected{border-color:#e85222;background:#fff1d9}.dispatch-stop:disabled{opacity:.55}.dispatch-stop i{font-style:normal;display:grid;place-items:center;width:27px;height:27px;background:#e4eedf;color:#5a8657;border-radius:8px;font-weight:750}.dispatch-stop.selected i{background:#e85222;color:white}.dispatch-stop span{display:grid;gap:3px}.dispatch-stop b{font-size:13px;overflow-wrap:anywhere}.dispatch-stop small{font-size:11px;color:#829177}.dispatch-stop strong{font-size:12px;color:#bd6d36}.dispatch-partner-row{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid #eee6d4}
 
 .life-extra{display:flex;padding:10px 14px;gap:8px;background:#fae9d3;border-top:1px solid #e8ceb0}.life-extra button{flex:1;background:#fff8e9;border:1px solid #d5bd98;border-radius:12px;padding:10px 5px;color:#61452d;font-size:12px;font-weight:700}.life-card.selected{outline:2px solid #e85222;background:#fff1cf}.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-tile{background:#fff8e8;border-radius:12px;overflow:hidden;padding:7px;display:grid;gap:4px}.photo-tile img,.photo-tile>span{width:100%;height:100px;object-fit:contain;display:grid;place-items:center;font-size:40px;background:#e6d6b7;border-radius:7px}.photo-tile b{font-size:12px}.photo-tile small{font-size:10px;color:#806950}#photo-bar{position:absolute;z-index:90;top:10%;left:5%;right:5%;background:#fff3dd;box-shadow:0 6px 18px #26322540;border-radius:14px;padding:10px;display:flex;align-items:center;gap:8px}#photo-bar[hidden]{display:none}#photo-bar b{flex:1;font-size:12px;color:#65482d}#photo-bar button{background:#e85222;color:white;border:0;border-radius:9px;padding:9px;font-weight:700}.photo-mode .farm-shortcuts,.photo-mode #live-yield{visibility:hidden}.life-tabs button{min-width:0;white-space:normal}.life-card img{object-fit:contain}
+
+/* HUD: one flowing shortcut column, no independent overlapping news coordinates.
+   Account and trophy are next to fullscreen, not in the farm shortcut list. */
+.game-shell .hud #player-profile.player-profile{
+ position:static;inset:auto;flex:0 1 auto;min-width:0;max-width:210px;
+ height:52px;padding:8px 13px;gap:8px;align-items:center;justify-content:flex-start;
+ color:#4a6b55;background:#fffdf9;border:1px solid #e9eee5;border-radius:12px;
+ box-shadow:0 3px 14px #2b493514;font-size:15px;overflow:hidden;pointer-events:auto;
+}
+.game-shell .hud #player-profile svg{width:24px;height:24px;color:#c5933e;flex:none}
+.game-shell .hud #profile-label{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.game-shell:not(:has(#panel-farm:not([hidden]))) .hud #player-profile{display:none!important}
+.game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge{
+ position:relative!important;inset:auto!important;margin:0;min-width:0!important;max-width:none!important;
+ width:100%!important;min-height:39px;justify-content:flex-start;align-items:center;
+ font-size:12px;line-height:1.28;text-align:left;white-space:normal;overflow-wrap:anywhere;
+ padding:7px 12px;color:#536c69;
+}
+.game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge:not(.event-link){
+ pointer-events:none;background:#f8fcfbdc!important;box-shadow:none;
+}
+.game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge.event-link{
+ pointer-events:auto;background:#fff2db!important;color:#a33f31;border-color:#f0bc72;
+}
+.game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge.event-ready{
+ background:#ffdfae!important;box-shadow:0 0 0 2px #e9aa62;
+}
+.farm-world:has(#farm3d-host[hidden]) #season-badge,
+.farm-world:has(#farm3d-host[data-inside-render="true"]) #season-badge,
+.game-shell.guided-start .farm-shortcuts>#season-badge,
+.game-shell.guided-start .farm-shortcuts>#daily-jump,
+.game-shell.guided-start .farm-shortcuts>#expert-jump{display:none!important}
+@media(min-width:760px) and (min-height:450px){
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>.farm-clock{
+  position:fixed;left:auto;top:82px;right:26px;
+ }
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge{min-height:39px;font-size:13px}
+}
+@media(min-width:760px) and (max-width:1100px) and (min-height:450px){
+ .game-shell .hud,.game-shell:has(#panel-farm:not([hidden])) .hud{
+  grid-template-columns:minmax(150px,195px) minmax(0,1fr) auto;gap:8px;padding-inline:12px;
+ }
+ .game-shell .hud .farm-brand,.game-shell:has(#panel-farm:not([hidden])) .hud .farm-brand{gap:4px;padding-inline:7px}
+ .game-shell .hud .farm-brand .brand-logo,.game-shell:has(#panel-farm:not([hidden])) .hud .farm-brand .brand-logo{width:49px}
+ .game-shell .hud .farm-brand .game-wordmark,.game-shell:has(#panel-farm:not([hidden])) .hud .farm-brand .game-wordmark{font-size:15px}
+ .game-shell .hud .wallet,.game-shell:has(#panel-farm:not([hidden])) .hud .wallet{min-width:88px;flex:0 1 auto;padding-inline:7px;gap:5px}
+ .game-shell .hud .wallet strong,.game-shell:has(#panel-farm:not([hidden])) .hud .wallet strong{font-size:17px}
+ .game-shell .hud .wallet .currency-token{width:26px;height:26px}
+ .game-shell .hud .wallet .currency-token svg{width:20px;height:20px}
+ .game-shell .hud .hud-tools{gap:6px}
+ .game-shell .hud #player-profile.player-profile{height:44px;max-width:143px;padding:5px 8px;gap:5px;font-size:13px}
+ .game-shell .hud #player-profile svg{width:20px;height:20px}
+ .game-shell .hud .round-button,.game-shell:has(#panel-farm:not([hidden])) .hud .round-button{height:44px;width:44px;min-width:44px}
+}
+@media(min-width:760px) and (min-height:450px) and (max-height:740px){
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>.farm-clock{top:70px;right:15px}
+}
+@media(min-width:1200px) and (min-height:780px){
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>.farm-clock{top:94px}
+}
+@media(max-width:759px),(max-height:449px){
+ /* Keep the same compact resource row on phones. Profile has its own reserved
+    upper-right cell, while news shares an ordinary grid row with the clock. */
+ .game-shell:has(#panel-farm:not([hidden])) .hud #player-profile.player-profile{
+  position:absolute;right:12px;top:calc(65px + env(safe-area-inset-top));
+  width:calc((100% - 38px) * .2671);max-width:none;height:49px;padding:5px;
+  min-height:49px;gap:4px;font-size:11.5px;line-height:1.15;justify-content:center;
+ }
+ .game-shell .hud #player-profile svg{width:18px;height:18px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.82fr);
+  grid-auto-rows:minmax(0,auto);gap:7px;
+ }
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#region-map{grid-column:1;grid-row:1}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#daily-jump{grid-column:2;grid-row:1}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#expert-jump.expert-farm-jump{grid-column:1/-1;grid-row:2;min-height:44px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#farm-goal{grid-column:1/-1;grid-row:2;min-height:44px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts:has(#farm-goal:not([hidden]))>#expert-jump:not([hidden]){grid-column:1}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts:has(#expert-jump:not([hidden]))>#farm-goal:not([hidden]){grid-column:2/-1}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge{
+  grid-column:1/3;grid-row:3;align-self:start;min-height:34px;padding:6px 9px;
+  font-size:10.5px;line-height:1.2;
+ }
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>.farm-clock{
+  position:relative;inset:auto;grid-column:3;grid-row:3;justify-self:end;align-self:start;
+  width:57px;margin:0 2px 0 0;
+ }
+ .farm-shortcuts>.farm-clock .farm-clock-face{width:57px;height:57px}
+ .game-shell.guided-start .farm-shortcuts>.farm-clock{grid-row:2}
+ .game-shell:has(#panel-farm:not([hidden])):has(.photo-mode) .hud #player-profile{visibility:hidden!important;pointer-events:none}
+}
+
+
+/* Short desktop screens have substantially less vertical space. All left
+   shortcuts remain in flow, while equipment and the visiting contract get a
+   separate right-side pair of rows above the yield panel. */
+@media(min-width:760px) and (min-height:450px) and (max-height:740px){
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts{width:min(224px,29vw);top:70px;gap:4px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>button{min-height:36px;padding:4px 8px}
+ .farm-shortcuts .region-map-copy small{display:none}
+ .farm-shortcuts .region-map-copy b{font-size:15px!important}
+ .farm-shortcuts .region-compass,.farm-shortcuts .daily-jump-icon,.farm-shortcuts .expert-jump-icon{width:26px;height:26px;flex:none}
+ .farm-shortcuts .region-compass{font-size:16px}
+ .farm-shortcuts .daily-jump-icon svg,.farm-shortcuts .expert-jump-icon svg{width:19px;height:19px}
+ .farm-shortcuts .daily-jump-copy b,.farm-shortcuts .expert-jump-copy b{font-size:12px}
+ .farm-shortcuts .daily-jump-copy small,.farm-shortcuts .expert-jump-copy small{font-size:10px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#season-badge{min-height:36px;font-size:11px;padding:5px 8px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>#farm-goal{min-height:38px;padding:5px 8px}
+ .farm-shortcuts #farm-goal b{font-size:12px}
+ .game-shell:has(#panel-farm:not([hidden])) .live-yield{width:min(430px,calc(100% - 340px))}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-dock{left:auto;right:15px;bottom:185px;flex-direction:row;gap:6px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-dock .care-quick,
+ .game-shell:has(#panel-farm:not([hidden])) .farm-dock #tool-lab{width:auto;min-width:66px;max-width:92px;height:42px;padding:4px 6px;font-size:11px;gap:1px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-dock svg{width:20px;height:20px}
+ .farm-dock #tool-lab img{height:20px;width:40px}
+ .game-shell:has(#panel-farm:not([hidden])) .farm-world .contract-invite{left:auto;right:15px;bottom:230px;max-width:205px}
+}
+.game-shell:has(.photo-mode) .hud #player-profile{visibility:hidden!important;pointer-events:none}
+@media(min-width:760px) and (min-height:450px) and (max-height:500px){
+ .game-shell:has(#panel-farm:not([hidden])) .farm-shortcuts>.farm-clock{width:63px}
+ .farm-shortcuts>.farm-clock .farm-clock-face{width:63px;height:63px}
+ .farm-shortcuts>.farm-clock .farm-clock-time{font-size:11px;padding:4px 10px}
+}
+
+.farm-shortcuts #season-badge.event-link::after{content:' · Подарки'}

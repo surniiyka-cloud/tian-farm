@@ -12,7 +12,7 @@ test('the 24-hour dial follows accelerated time and preview modes',()=>{
 });
 test('clock is independent of map button and coloured bulbs glow in both rendering modes',()=>{
  const read=f=>readFileSync(new URL('../dist/'+f,import.meta.url),'utf8'),html=read('index.html'),farm=read('farm3d.mjs'),soft=read('software3d.mjs');
- assert.match(html,/<\/button><\/div><div class="farm-clock" id="farm-clock"/);
+ assert.match(html,/<\/button><div class="farm-clock" id="farm-clock"/);
  assert.ok(html.includes('id="clock-dial"'));assert.ok(html.includes('id="sky-clock"'));
  assert.ok(farm.includes('new T.SpriteMaterial'));assert.ok(farm.includes('T.AdditiveBlending'));assert.ok(farm.includes('bulb(treeDecor'));assert.ok(farm.includes('bulb(barns'));assert.ok(farm.includes('bulb(buildings'));
  assert.ok(soft.includes("globalCompositeOperation='screen'"));assert.ok(soft.includes('tmp.z>depth[idx]'));

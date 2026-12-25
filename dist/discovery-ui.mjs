@@ -1,5 +1,5 @@
 import {discoveryOffers,discoveryAlbum,seasonalFair,claimSeasonFair,claimDiscovery} from './farm-discovery.mjs?v=2419';
-import {communityGoalStatus} from './community-goal.mjs?v=2419';
+import {communityGoalStatus} from './community-goal.mjs?v=2420';
 import {activeCity,cities} from './network.mjs?v=2419';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key='tian-farm-photo-album-v1',photoKey=o=>[o.city,o.season,o.subject].join(':');

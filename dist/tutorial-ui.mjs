@@ -1,5 +1,5 @@
 import {ensureTutorial,tutorialStep,tutorialSteps} from './tutorial-core.mjs?v=2415';
-import {guidePlan} from './tutorial-guide-plan.mjs?v=2419';
+import {guidePlan} from './tutorial-guide-plan.mjs?v=2420';
 const $=id=>document.getElementById(id);
 export function initTutorial({getState,preview,save,openTab,openCare,closeCare,openMap,closeSettings,fmt,onlineCommand}){
  const card=$('tutorial-coach'),stepText=$('tutorial-step'),title=$('tutorial-title'),detail=$('tutorial-detail'),button=$('tutorial-action'),progress=$('tutorial-progress'),resume=$('tutorial-resume');

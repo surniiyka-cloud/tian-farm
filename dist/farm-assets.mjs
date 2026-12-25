@@ -150,13 +150,13 @@ function natureTree(p,x,z,style='green',winter=false){const g=group(p,x,0,z);rod
  for(let i=0;i<10;i++){const a=i*2.399,r=.31+(i%3)*.05;orb(g,.30,style==='pink'&&!winter?P.pink:[P.leaf,P.leaf2,P.leaf3][i%3],Math.cos(a)*r,1.04+(i%3)*.19,Math.sin(a)*r,1,.95,1,9);}if(winter)orb(g,.54,P.snow,0,1.45,0,1,.27,1,12);return g}
 function smallPine(p,x,z,winter=false){const g=group(p,x,0,z);cyl(g,.065,.085,.93,P.wood3,0,.47,0,10);for(let i=0;i<3;i++){const r=.39-i*.09,y=.53+i*.29;cyl(g,0,r,.60,P.leaf3,0,y,0,12);if(winter)cyl(g,0,r*.82,.23,P.snow,0,y+.12,0,12);}return g}
 // The yard is built in bands outside the barn/pen and movement corridors.
-export function decorateTerritory(parent,{stage,bounds,levels,winter=false}){
+export function decorateTerritory(parent,{stage,bounds,levels,winter=false,development}){
  const g=group(parent);g.userData.asset='territory';g.userData.stage=stage;const interactive=[];
  if(!levels.cow)return{root:g,targets:interactive};
  // Paper noticeboard, original wooden crate, hay and a simple utility station.
  interactive.push(sign(g,bounds.left+.82,bounds.front+.62,'orders'));
  if(levels.barn){const bx=-7.65,bz=-.35;crate(g,bx,bz,.58);crate(g,bx-.15,bz-.52,.46,.42);pallet(g,bx+.22,bz+.62,.70);bale(g,-7.68,-2.36,'square',.83);bale(g,-8.13,-2.32,'square',.70);sack(g,-8.12,-1.08,.68);tools(g,-7.85,-.76);}
- g.userData.garden=makeFarmLandscaping(g,{level:levels.territory||0,bounds,levels,winter});
+ g.userData.garden=makeFarmLandscaping(g,{level:levels.territory||0,bounds,levels,winter,development});
  return{root:g,targets:interactive};
 }
 export const assetNames={

@@ -1,4 +1,4 @@
-import {cleanCommunityBadges} from './community-goal.mjs?v=2419';
+import {cleanCommunityBadges} from './community-goal.mjs?v=2420';
 import {cleanDiscovery} from './farm-discovery.mjs?v=2419';
 import {cleanManagement,managementTankCapacity} from './farm-management.mjs?v=2419';
 import {cleanDispatch} from './dispatch-game.mjs?v=2419';
@@ -6,7 +6,7 @@ import {cleanLife} from './farm-life.mjs?v=2419';
 import {cleanInvestments} from './upgrade-investments.mjs?v=2414';
 import {cleanExpert} from './expert.mjs?v=2419';
 import {cleanIntros} from './object-intro.mjs?v=241';
-import {cleanSpecial} from './special-orders.mjs?v=2419';
+import {cleanSpecial} from './special-orders.mjs?v=2420';
 import {cleanTutorial} from './tutorial-core.mjs?v=2415';
 import {cleanCampaign} from './campaign.mjs?v=2419';
 import {cleanProduction,advanceProduction,ensureSensorEconomy} from './production.mjs?v=2419';

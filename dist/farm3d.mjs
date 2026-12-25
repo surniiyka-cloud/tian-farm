@@ -3,20 +3,21 @@ import {activeDispatch} from './dispatch-game.mjs?v=2419';
 import {herdProfile} from './herd-profiles.mjs?v=2418';
 import {villageClearance,developmentPlan,developmentClearance,wildlifePaths} from './world-development.mjs?v=2414';
 import {makeVillage,makeDevelopment,makeWildlife,disposeDecor} from './world-decor.mjs?v=2419';
+import {makeFarmGrounds,keepGroundsDecoration} from './farm-grounds.mjs?v=2420';
 import {investmentPlan} from './upgrade-investments.mjs?v=2414';
 import {createCanvasResizer,createRenderBudget} from './display-quality.mjs?v=241';
 import {landscapingView,landscapingPlan} from './landscape-upgrades.mjs?v=2412';
 import {makeClientCar,rollClientCar} from './client-car.mjs?v=241';
-import {contractOrder} from './special-orders.mjs?v=2419';
+import {contractOrder} from './special-orders.mjs?v=2420';
 import {tutorialAllowsTab} from './tutorial-core.mjs?v=2415';
 import {expertVisit} from './expert.mjs?v=2419';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 import {makeFestivalSleigh,animateFestivalSleigh} from './festival-model.mjs?v=241';
-import {festivalOrder} from './special-orders.mjs?v=2419';
+import {festivalOrder} from './special-orders.mjs?v=2420';
 import {riverProfile,riverVertices,themeForCity,dryTreePosition,outerForest,perimeterForest} from './landscape-layout.mjs?v=245';
 import {penBounds,cowSpawnPoints,cityIndex,visualStage,cowAppearance,barnAppearance,workerRoute,equipmentStage,objectStage,farmPlan,penAppearance,staffAppearance,careAppearance,milkerFacing,milkerPoint,milkerWorkPoints} from './farm-rules.mjs?v=241';
 import {calfFootprint,calfOverlap,insidePen,chooseStep,chooseLedStep,findPenRoute,spawnPoints,canOccupy} from './farm-collision.mjs?v=241';
-import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=2418';
+import {makeTrough,makeStorage,makeMilker,makeLaboratory,makeFence,makePenGate,setPenGate,decorateTerritory,decal,setTroughFill,makePenShelter,makeCareModule} from './farm-assets.mjs?v=2420';
 import {makeCityInterior} from './inside-city.mjs?v=241';
 import {makeCityBarn} from './barn-city.mjs?v=2418';
 import {gatePositions,milkChoreography} from './milk-choreography.mjs?v=241';
@@ -198,7 +199,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  const grass=new T.InstancedMesh(new T.ConeGeometry(.035,.22,3),matt(0x709a4e),700);
  const dummy=new T.Object3D();for(let i=0;i<700;i++){const x=(seeded()-.5)*18,z=(seeded()-.5)*18;dummy.position.set(x,.10,z);dummy.rotation.set(.1,seeded()*6.28,0);dummy.scale.setScalar(.6+seeded()*.65);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);}grass.receiveShadow=true;scene.add(grass);
  const wildflowers=group(scene);for(let i=0;i<12;i++){const x=(seeded()-.5)*14,z=6.9+seeded();ball(wildflowers,.13,matt(i%2?0xd9cf78:0xfff8d3),x,.16,z,.5,.5,.5);}
- const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let village=null,villageGrade=-1,wildlife=null,wildlifeKey='',growth=null,growthKey='',swayTrees=[];let regionKey='',playSig='',cowCity='',cowStage=-1,cowHonor=false,desiredCowCount=0,nextSpawn=0;
+ const cows=[],buildings=group(scene),regionalDecor=group(scene),playObjects=group(scene),targets=[feed,water],playTargets=[];let village=null,villageGrade=-1,wildlife=null,wildlifeKey='',growth=null,growthKey='',grounds=null,swayTrees=[];let regionKey='',playSig='',cowCity='',cowStage=-1,cowHonor=false,desiredCowCount=0,nextSpawn=0;
  function softShadow(parent,x,z,rx,rz){if(!renderer.software)return;const m=mesh(new T.CircleGeometry(1,20),new T.MeshStandardMaterial({color:0x425c34,transparent:true,opacity:.23,side:T.DoubleSide}),parent,x,.026,z);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.castShadow=false;}
  const labels=$('world-labels');const labelInfo=[['feed','🌾 Корм',-.8,.57,1.15],['water','💧 Вода',3.6,.57,1.15],['barn','Дойка',-3.9,2.95,-.65],['cooling','Охлаждение',2.1,1.9,-3.2],['lab','Лаборатория',4.7,2.4,-.8]];
  labels.innerHTML=labelInfo.map(([id,text])=>`<button class="world-label" data-world-action="${id}">${text}</button>`).join('');labels.addEventListener('click',e=>{const b=e.target.closest('[data-world-action]');if(b)interact(b.dataset.worldAction);});let sig='',sceneMode='map',fixedFrame=null,frameKey='',frameTarget=null,frameRadius=null,cinematic=null,manualView=null,drag=null,last=performance.now(),lastDraw=0,softwareRest=95,selectedCare=null,careUntil=0,previousRaw=0,previousCooled=0,previousCooling=0,ship=null,shipQueued=null,worker=null,careWorker=null,careJob=null,careAgain=false,assistants=[],workerQueue=[],previousTaps=null,previousCare=null;
@@ -259,10 +260,10 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function buildLandscape(city){
    landscape.clear();festive.clear();const winter=themeDate.season==='winter',autumn=themeDate.season==='autumn',south=city.theme==='south';
    grass.visible=!winter;wildflowers.visible=!winter;ground.material.map=winter?snowTexture:summerTexture;ground.material.needsUpdate=true;
-   yard.color.set(winter?0xc2c9c4:0xc9b58e);scene.userData.groundPalette=winter?(themeForCity(city)?.winter||['#eef7fa','#b8cbd7']):scene.userData.groundPalette;
+   yard.color.set(winter?0xb39b75:0xc9b58e);scene.userData.groundPalette=winter?(themeForCity(city)?.winter||['#eef7fa','#b8cbd7']):scene.userData.groundPalette;
    if(winter){ground.material.color.set(new T.Color(themeForCity(city)?.winter[0]||'#e9f3f5'));scene.background.set(0xdce9ee);hemisphere.color.set(0xf1f8ff);hemisphere.groundColor.set(0x9baeb9);sun.color.set(0xffe6c6);}else{hemisphere.color.set(0xfff7db);hemisphere.groundColor.set(0x728950);}
-   // Curved public lane joins the farm entrance to the landscape beyond the screen.
-   const pathColor=winter?0xc8d1d1:0xcbb79b;for(let i=0;i<20;i++){const z=5.9+i*.65,x=-2.7+Math.sin(i*.27)*1.35;patch(landscape,x,z,.63,.79,pathColor,.031+i*.0001);if(i%3===0){const xx=x+.4;patch(landscape,xx-.16,z,.09,.14,winter?0xb7c9cf:0xa99473,.044);patch(landscape,xx+.15,z+.21,.09,.14,winter?0xb7c9cf:0xa99473,.044);}}
+   // The foreground approach is generated from the current paddock size
+   // in makeFarmGrounds. The former fixed winding path crossed large pens.
    const palette=winter?[0xf5fbfe,0xdbe8ed,0xe4eff4]:autumn?[0xbc9867,0xc0ad74,0xa79462]:[0xa6bc83,0x95ac72,0xb6c991];
    // Broad organic ground contours instead of a rectangular plot or a blank plain.
    for(let i=0;i<34;i++){const a=i*2.399,r=4.8+(i%7)*1.27,x=1.15+Math.cos(a)*r,z=2.0+Math.sin(a)*r;if(x>-8&&x<8.5&&z>-6.7&&z<12.5)continue;patch(landscape,x,z,.85+(i%3)*.65,.45+(i%4)*.37,palette[i%3],.007+i*.00018);}
@@ -300,6 +301,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  function corridorFree(x,z,r,l){
    const f=bounds.front;
    if(!developmentClearance(developmentPlan(l,bounds),x,z,r))return false;
+   if(!keepGroundsDecoration(grounds?.plan,x,z,r))return false;
    if(x>-6.7-r&&x<6.7+r&&z>f+.30-r&&z<f+4.0+r)return false;
    for(const [a,b,c,d,w] of landscapingPlan(l.territory||0,bounds,l,landscapeDevelopment()).paths){
     const dx=c-a,dz=d-b,den=dx*dx+dz*dz,t=den?Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/den)):0;
@@ -309,7 +311,7 @@ export async function makeFarm3D({getState,getSky,onAction,onSound,onReady,onErr
  }
  function clearRoadCorridors(l){for(const parent of [landscape,regionalDecor,festive])for(const o of parent.children)if(o.userData.roadDecorRadius!==undefined)o.visible=corridorFree(o.position.x,o.position.z,o.userData.roadDecorRadius,l);}
  function decorateFarm(l){
-   const development=landscapeDevelopment();clearRoadCorridors(l);const t=decorateTerritory(buildings,{stage:objectStage('territory',l.territory,cityIndex(getState())),bounds,levels:l,winter:themeDate.season==='winter',development});targets.push(...t.targets);
+   const development=landscapeDevelopment();disposeDecor(grounds?.root);grounds=makeFarmGrounds(scene,activeCity(getState()),l,bounds,themeDate.season==='winter',development,placedTrees);clearRoadCorridors(l);const t=decorateTerritory(buildings,{stage:objectStage('territory',l.territory,cityIndex(getState())),bounds,levels:l,winter:themeDate.season==='winter',development});targets.push(...t.targets);
    if(themeDate.event!=='new-year')return;const bright=[matt(0xffc857),matt(0xff7066),matt(0x68d9f6)];const tinsel=matt(0xe9b75e,.58,.2);const profile=landscapingView(l.territory||0,development);
    if(profile.units>0){
     const choices=placedTrees.filter(([x,z,h])=>Math.hypot(x+6.8,z-5.3)>1.3&&corridorFree(x,z,h*.30,l)).sort((a,b)=>Math.hypot(a[0]-1.15,a[1]-3)-Math.hypot(b[0]-1.15,b[1]-3)).slice(0,profile.decoratedTrees);
