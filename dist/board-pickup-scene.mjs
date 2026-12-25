@@ -1,5 +1,5 @@
 import {activeBoardPickup} from './order-board.mjs?v=2500';
-import {boardPickupVisual} from './board-pickup-visual.mjs?v=2500';
+import {boardPickupVisual} from './board-pickup-visual.mjs?v=2501';
 import {makeBuyerVehicle,setBuyerLoad,rollBuyerVehicle,makeOrderCans} from './buyer-vehicle.mjs?v=2500';
 import {makeWorker,walkWorker} from './farm-models.mjs?v=2500';
 // Keeps the visitor independent of the farm's hired crew. Actual loading

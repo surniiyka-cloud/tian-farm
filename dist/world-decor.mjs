@@ -1,9 +1,9 @@
 // Lightweight original stylized scenery. All meshes are decorative; no new
 // hit targets, navigation, money or server operations are introduced.
 import * as T from './vendor/three/three.module.min.mjs';
-import {villagePlan,developmentPlan} from './world-development.mjs?v=2500';
-import {trafficPlan,roadBridge,roadSurfaceY,mainRoad,drivewayWidth,footWidth,footBridgeZ,routePose,publicTrafficPose} from './traffic-layout.mjs?v=2422';
-import {riverProfile} from './landscape-layout.mjs?v=2500';
+import {villagePlan,developmentPlan} from './world-development.mjs?v=2501';
+import {trafficPlan,roadBridge,roadSurfaceY,mainRoad,drivewayWidth,footWidth,footBridgeZ,routePose,publicTrafficPose,mainRoadZ,sideRoadX} from './traffic-layout.mjs?v=2501';
+import {riverProfile} from './landscape-layout.mjs?v=2501';
 const material=(color,roughness=.78,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g;};
 const mesh=(p,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);p.add(m);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;return m;};
@@ -71,10 +71,10 @@ function bridgeRails(root,P,a,b,z,half,y,stone=false){
  }
 }
 function villageRoad(root,city,P,winter,grade){
- const p=trafficPlan(city),r=p.road,b=roadBridge(city),points=[[r.left,r.z],...(b?[[b.rampLeft,r.z],[b.left,r.z],[b.right,r.z],[b.rampRight,r.z]]:[]),[r.right,r.z]],y=x=>roadSurfaceY(city,x);
+ const p=trafficPlan(city),r=p.road,b=roadBridge(city),points=[...p.main,...(b?[[b.rampLeft,r.z],[b.left,r.z],[b.right,r.z],[b.rampRight,r.z]]:[])].sort((a,b)=>a[0]-b[0]),y=x=>roadSurfaceY(city,x);
  // The city road and service track have persistent surfaces. A separate
  // loading lane is installed once a working farm exists.
- const kerb=material(winter?0xc2c9c4:0xb8b3a5,.86),asphalt=material(0x73807f,.88),service=material(winter?0x9c9b8a:0xb0a38b,.9),foot=material(winter?0xb7aa99:0xc2b08f,.9);
+ const kerb=material(winter?0xc2c9c4:0xb8b3a5,.86),asphalt=material(0x73807f,.88),service=material(0x87908a,.9),foot=material(winter?0xb7aa99:0xc2b08f,.9);
  if(b){
   const center=(b.left+b.right)/2,len=b.right-b.left;
   // Bridge deck spans the actual water profile across the full road width.
@@ -82,22 +82,35 @@ function villageRoad(root,city,P,winter,grade){
   for(const x of [b.left+.22,b.right-.22])box(root,.42,.29,r.width+1.47,P.dark,x,.105,r.z);
   bridgeRails(root,P,b.left,b.right,r.z,r.width*.5+.62,()=>.29,true);
  }
- strip(root,points,r.width+.22,kerb,x=>y(x)-.012);strip(root,points,r.width,asphalt,x=>y(x));
+ strip(root,points,r.width+.34,kerb,x=>y(x)-.012);strip(root,points,r.width,asphalt,x=>y(x));
  const sidewalk=points.map(([x,z])=>[x,z-r.width*.5-.38]);strip(root,sidewalk,.60,kerb,x=>y(x)+.003);
- for(let x=r.left+1;x<r.right-1;x+=3.0){const line=box(root,1.14,.010,.052,P.white,x,y(x)+.008,r.z);line.rotation.z=Math.atan2(y(x+.5)-y(x-.5),1);}
+ for(let x=r.left+1;x<r.right-1;x+=3.0){if(x>1.0&&x<3.6||x>10&&x<15.2)continue;const line=box(root,1.14,.010,.052,P.white,x,y(x)+.008,mainRoadZ(x));line.rotation.y=-Math.atan2(mainRoadZ(x+.5)-mainRoadZ(x-.5),1);line.rotation.z=Math.atan2(y(x+.5)-y(x-.5),1);}
+ // Soft shoulders and uninterrupted asphalt at the T-junction. Each
+ // junction has a curved widening, not a square patch of a second colour.
+ function apron(cx,z,half,reach,mat,height){
+  for(const sign of [-1,1]){const edge=cx+sign*half,outer=edge+sign*reach,sh=new T.Shape();
+   sh.moveTo(edge,-z);sh.lineTo(outer,-z);sh.quadraticCurveTo(edge,-z-reach*.12,edge,-z-reach);sh.closePath();
+   const g=new T.ShapeGeometry(sh,12),o=mesh(root,g,mat);o.rotation.x=-Math.PI/2;o.position.y=height;o.castShadow=false;}
+ }
+
  // The driveway is a true through connection. Delivery bay and visitor
  // pull-out remain separate from the cattle/worker circulation.
- strip(root,p.side,drivewayWidth+.18,kerb,()=>.053);strip(root,p.side,drivewayWidth,service,()=>.073);
- for(let z=-6;z<54;z+=3.25)box(root,.043,.012,.82,P.white,p.side[0][0],.082,z);
+ strip(root,p.side,drivewayWidth+.30,kerb,()=>.053);strip(root,p.side,drivewayWidth,asphalt,()=>.077);
+ apron(p.side[0][0],r.z+r.width*.5-.03,drivewayWidth*.5,1.12,asphalt,.078);
+ // Rural access is unmarked at the junction, and gets short dashes on
+ // open stretches only. These rotate with the curved centre-line.
+ for(let z=-3;z<54;z+=3.25){const line=box(root,.043,.008,.82,P.white,sideRoadX(z),.086,z);line.rotation.y=Math.atan2(sideRoadX(z+.4)-sideRoadX(z-.4),.8);}
  if(grade>=1){
   strip(root,p.loading,1.46,kerb,()=>.048);strip(root,p.loading,1.25,service,()=>.071);
   strip(root,p.parkingEntry,1.58,kerb,()=>.047);strip(root,p.parkingEntry,1.36,service,()=>.067);
   strip(root,p.parkingExit,1.58,kerb,()=>.047);strip(root,p.parkingExit,1.36,service,()=>.067);
   // Mark the milk-cistern loading position, not a random decorative tile.
-  box(root,3.8,.026,1.30,service,4.7,.070,-6.9);
+  strip(root,[[2.9,-6.9],[6.5,-6.9]],1.25,service,()=>.074);
   for(const x of [3.05,6.35])box(root,.07,.011,1.0,P.white,x,.089,-6.9);
   for(let i=0;i<4;i++){const x=3.35+i*.86;const line=box(root,.30,.012,.085,P.orange,x,.09,-7.44);line.rotation.y=Math.PI/5;}
-  box(root,2.0,.030,2.72,service,10.05,.055,3.39);
+  // The vehicle bay blends into the curves with a rounded pull-out.
+  const sh=new T.Shape(),cx=10.05,cz=3.39,w=2,d=2.72,rr=.42;
+  sh.moveTo(cx-w/2+rr,-cz-d/2);sh.lineTo(cx+w/2-rr,-cz-d/2);sh.quadraticCurveTo(cx+w/2,-cz-d/2,cx+w/2,-cz-d/2+rr);sh.lineTo(cx+w/2,-cz+d/2-rr);sh.quadraticCurveTo(cx+w/2,-cz+d/2,cx+w/2-rr,-cz+d/2);sh.lineTo(cx-w/2+rr,-cz+d/2);sh.quadraticCurveTo(cx-w/2,-cz+d/2,cx-w/2,-cz+d/2-rr);sh.lineTo(cx-w/2,-cz-d/2+rr);sh.quadraticCurveTo(cx-w/2,-cz-d/2,cx-w/2+rr,-cz-d/2);const bay=mesh(root,new T.ShapeGeometry(sh,10),service);bay.rotation.x=-Math.PI/2;bay.position.y=.069;bay.castShadow=false;
   for(const x of [9.18,10.92])box(root,.052,.012,2.28,P.white,x,.084,3.35);
  }
  // Woodland footpath actually reaches the road on the opposite bank.
@@ -122,7 +135,7 @@ export function makeVillage(parent,city,winter,grade=0){
  const smokeMat=material(winter?0xe0e7eb:0xd3dbdb,.95,0,{transparent:true,opacity:.54,depthWrite:false}),smoke=[];
  for(const [houseIndex,h] of plan.houses.entries()){
   // A short door path meets an actual sidewalk for every front-row house.
-  if(h.z>-14&&h.z<-10.8){const a=h.z+1.15*h.scale,b=r.z-r.width*.5-.38;if(a<b)box(root,.70,.026,b-a,P.sand,h.x,.048,(a+b)*.5);}
+  if(h.z>-14&&h.z<-10.8){const a=h.z+1.15*h.scale,b=mainRoadZ(h.x)-r.width*.5-.38;if(a<b)box(root,.70,.026,b-a,P.sand,h.x,.048,(a+b)*.5);}
   const chimney=cottage(root,h,P,winter);if(houseIndex%3!==0)continue;for(let i=0;i<3;i++){const puff=ball(chimney,.14,smokeMat,0,0,0,1.1,.9,1.0);smoke.push({puff,i,offset:h.x*.08});}
  }
  // Several cars move in steady one-way lanes and re-enter far beyond the
@@ -136,10 +149,10 @@ export function makeVillage(parent,city,winter,grade=0){
   // Same-lane spacing, including the actual contract vehicle/milk tanker, keeps
   // public cars from clipping another vehicle at the farm-road junction.
   for(const car of cars){const p=pose(car),others=[...cars.filter(o=>o!==car).map(o=>({...pose(o),dir:o.dir})),...occupied.filter(o=>o?.visible).map(o=>({x:o.position.x,z:o.position.z,dir:Math.sign(Math.sin(o.rotation.y))||0}))];
-   let gap=Infinity;for(const o of others)if(Math.abs(o.z-p.z)<.43&&(!o.dir||o.dir===car.dir)){const d=(o.x-p.x)*car.dir;if(d>=0)gap=Math.min(gap,d);}
+   let gap=Infinity;for(const o of others)if(Math.abs((o.z-mainRoadZ(o.x))-(p.z-mainRoadZ(p.x)))<.43&&(!o.dir||o.dir===car.dir)){const d=(o.x-p.x)*car.dir;if(d>=0)gap=Math.min(gap,d);}
    const distance=Math.min(car.speed*dt,Math.max(0,gap-2.6));car.d=(car.d+distance)%length;const q=pose(car);car.g.position.set(q.x,roadSurfaceY(city,q.x),q.z);car.g.rotation.y=q.yaw;for(const w of car.wheels)w.rotation.z-=distance/.18;
   }
-  for(const [i,w] of walkers.entries()){const dir=i?1:-1,a=i?-63:63,b=i?63:-63,d=Math.abs(b-a),u=((t*.61+i*38+46)%d);const x=a+dir*u,z=r.z-r.width*.5-.38;w.g.visible=night<.92;w.g.position.set(x,roadSurfaceY(city,x)+.005,z);w.g.rotation.y=dir*Math.PI/2;
+  for(const [i,w] of walkers.entries()){const dir=i?1:-1,a=i?-63:63,b=i?63:-63,d=Math.abs(b-a),u=((t*.61+i*38+46)%d);const x=a+dir*u,z=mainRoadZ(x)-r.width*.5-.38;w.g.visible=night<.92;w.g.position.set(x,roadSurfaceY(city,x)+.005,z);w.g.rotation.y=dir*Math.PI/2-Math.atan2(mainRoadZ(x+.2)-mainRoadZ(x-.2),.4);
    for(const [j,l] of w.legs.entries())l.rotation.x=Math.sin(t*7.5+j*Math.PI+i)*.40;}
   for(const {puff,i,offset} of smoke){const q=((t*.19+i/3+offset)%1+1)%1;puff.position.set(q*.62,.05+q*1.12,-q*.23);puff.scale.setScalar(.36+q*1.5);puff.visible=q>.08&&q<.95;}
   for(let i=0;i<birds.length;i++){const b=birds[i],a=t*.18+i*.16,rad=7+i*.42;b.g.visible=night<.76;

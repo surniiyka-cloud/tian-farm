@@ -1,7 +1,7 @@
 // World presentation only. Nothing here changes the economy or player saves.
 import {evolution} from './evolution.mjs?v=241';
 import {complexPlan,complexClearance} from './complex-plan.mjs?v=2500';
-import {mainRoad,trafficClearance,approachPath,polylineDistance} from './traffic-layout.mjs?v=2422';
+import {mainRoad,trafficClearance,approachPath,polylineDistance} from './traffic-layout.mjs?v=2501';
 export const developmentThresholds=[0,3,10,20,32,50];
 export const developmentDescriptions=['Начало пути','Хозяйственный двор и кормовой склад','Склад ТИАН и расширение двора','Холодильный склад и сервисная зона','Производственный комплекс и отгрузка','Крупный комплекс и энергетическая зона'];
 export function development(levels){

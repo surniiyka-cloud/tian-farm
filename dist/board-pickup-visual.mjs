@@ -1,4 +1,4 @@
-import {trafficPlan,routePose,roadSurfaceY} from './traffic-layout.mjs?v=2422';
+import {trafficPlan,routePose,roadSurfaceY,mainLanePoints,roundPolyline} from './traffic-layout.mjs?v=2501';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const rear=[3.24,-5.95],staging=[5.7,-5.70],walk=[[...rear],[4.12,-5.95],[5.3,-5.95],staging];
 // Reuse the same paved loading lane and bridge height as the actual logistics
@@ -6,7 +6,7 @@ const rear=[3.24,-5.95],staging=[5.7,-5.70],walk=[[...rear],[4.12,-5.95],[5.3,-5
 export function boardPickupVisual(p,city,now=Date.now()){
  if(!p||now<p.started||now>=p.finished)return null;
  const lane=trafficPlan(city).loading,park=lane.findIndex(([x,z])=>Math.abs(x-4.60)<.01&&Math.abs(z+6.9)<.01);
- const arrival=[[-(p.paid?15:29),-8.25],[1.55,-8.25],...lane.slice(0,park+1)],departure=[...lane.slice(park),[p.paid?20:29,-8.25]];
+ const arrival=roundPolyline([...mainLanePoints(-(p.paid?15:29),1.55),...lane.slice(0,park+1)],.55),departure=roundPolyline([...lane.slice(park),...mainLanePoints(14.05,p.paid?20:29).slice(1)],.55);
  let pose,phase,worker=null,doorOpen=0,staged=false,cargoLoaded=false;
  if(now<p.arrived){phase='arriving';pose=routePose(arrival,clamp((now-p.started)/(p.arrived-p.started)));}
  else if(now<p.loaded){

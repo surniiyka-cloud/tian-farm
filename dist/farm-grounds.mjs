@@ -2,10 +2,10 @@
 // than framing the same empty square in every city. No collision or economic
 // state is changed: all paths and objects preserve the existing movement lanes.
 import * as T from './vendor/three/three.module.min.mjs';
-import {developmentPlan,developmentClearance,villageClearance,wildlifePaths} from './world-development.mjs?v=2500';
-import {dryTreePosition} from './landscape-layout.mjs?v=2500';
+import {developmentPlan,developmentClearance,villageClearance,wildlifePaths} from './world-development.mjs?v=2501';
+import {dryTreePosition} from './landscape-layout.mjs?v=2501';
 import {landscapingPlan} from './landscape-upgrades.mjs?v=2421';
-import {approachPath,trafficClearance,polylineDistance} from './traffic-layout.mjs?v=2422';
+import {approachPath,trafficClearance,polylineDistance} from './traffic-layout.mjs?v=2501';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function distTo(x,z,a,b,c,d){const dx=c-a,dz=d-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a-dx*t,z-b-dz*t);}

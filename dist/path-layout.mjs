@@ -56,3 +56,25 @@ export function brickLayout(pavement){
  }
  return bricks;
 }
+
+// Trace the union's exposed perimeter and simplify it into real outline
+// loops. A sidewalk's inside/outside corners can then be softly filleted
+// without gaps, internal curb walls or multiple overlapping road tiles.
+export function roadOutlines(rects){
+ if(!rects.length)return [];
+ const xs=[...new Set(rects.flatMap(r=>[r[0],r[2]]))].sort((a,b)=>a-b),zs=[...new Set(rects.flatMap(r=>[r[1],r[3]]))].sort((a,b)=>a-b);
+ const used=new Set(),edges=new Map(),key=(x,z)=>x+':'+z;
+ for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++)if(rects.some(r=>rectContains(r,(xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2)))used.add(key(i,j));
+ const edge=(a,b,c,d)=>{const k=key(a,b);if(!edges.has(k))edges.set(k,[]);edges.get(k).push([c,d]);};
+ for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){if(!used.has(key(i,j)))continue;
+  if(!used.has(key(i,j-1)))edge(i,j,i+1,j);
+  if(!used.has(key(i+1,j)))edge(i+1,j,i+1,j+1);
+  if(!used.has(key(i,j+1)))edge(i+1,j+1,i,j+1);
+  if(!used.has(key(i-1,j)))edge(i,j+1,i,j);
+ }
+ const loops=[];while(edges.size){const start=[...edges.keys()][0].split(':').map(Number),loop=[start],next=()=>{const p=loop.at(-1),k=key(...p),q=edges.get(k);if(!q?.length)return null;const t=q.pop();if(!q.length)edges.delete(k);return t;};
+  for(let j=0;j<10000;j++){const v=next();if(!v)break;if(v[0]===start[0]&&v[1]===start[1])break;loop.push(v);}
+  const points=loop.map(([i,j])=>[xs[i],zs[j]]),corners=points.filter((p,i)=>{const a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length];return Math.abs((p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0]))>EPS;});if(corners.length>=3)loops.push(corners);
+ }
+ return loops;
+}
