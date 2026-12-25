@@ -1,10 +1,10 @@
 import {rankChallengeStart} from './ranked-challenges.mjs?v=2421';
-import {ensureProduction,SENSOR_PACK_SIZE} from './production.mjs?v=2421';
+import {ensureProduction,SENSOR_PACK_SIZE} from './production.mjs?v=2500';
 import {productPrice,bonusLabel,bookBonuses,effectNames,shopProducts} from './catalog.mjs?v=2421';
-import {initChallenges} from './challenge-ui.mjs?v=2421';
-import {products,scenarios,routes,ensureCampaign,buyProduct,currentScenario,answerScenario,routeQuote,deliverRoute,dailyGoals,claimDaily,claimFlyEvent} from './campaign.mjs?v=2421';
-import {farmLevel} from './game.mjs?v=2421';
-import {activeLoadout,managementUnlocked} from './farm-management.mjs?v=2421';
+import {initChallenges} from './challenge-ui.mjs?v=2500';
+import {products,scenarios,routes,ensureCampaign,buyProduct,currentScenario,answerScenario,routeQuote,deliverRoute,dailyGoals,claimDaily,claimFlyEvent} from './campaign.mjs?v=2500';
+import {farmLevel} from './game.mjs?v=2500';
+import {activeLoadout,managementUnlocked} from './farm-management.mjs?v=2500';
 export function initCampaignUI({getState,action,notify,fmt,icon,onReward,onSensorPurchase}){
  const $=id=>document.getElementById(id);
  const name=id=>products.find(p=>p.id===id)?.name||id;

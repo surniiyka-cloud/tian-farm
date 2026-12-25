@@ -2,8 +2,8 @@
 // than framing the same empty square in every city. No collision or economic
 // state is changed: all paths and objects preserve the existing movement lanes.
 import * as T from './vendor/three/three.module.min.mjs';
-import {developmentPlan,developmentClearance,villageClearance,wildlifePaths} from './world-development.mjs?v=2422';
-import {dryTreePosition} from './landscape-layout.mjs?v=2422';
+import {developmentPlan,developmentClearance,villageClearance,wildlifePaths} from './world-development.mjs?v=2500';
+import {dryTreePosition} from './landscape-layout.mjs?v=2500';
 import {landscapingPlan} from './landscape-upgrades.mjs?v=2421';
 import {approachPath,trafficClearance,polylineDistance} from './traffic-layout.mjs?v=2422';
 
@@ -12,10 +12,10 @@ function distTo(x,z,a,b,c,d){const dx=c-a,dz=d-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx
 const inRect=(x,z,r,[a,b,w,h])=>Math.abs(x-a)<w+r&&Math.abs(z-b)<h+r;
 const random=(x,z,seed=0)=>{const n=Math.sin(x*12.9898+z*78.233+seed*3.71)*43758.5453;return n-Math.floor(n);};
 
-export function groundsPlan(city,levels,b,development={},trees=[]){
- const grade=developmentPlan(levels,b).grade,wet=['volga','north'].includes(city.theme),visitorX=b.left-1.95;
+export function groundsPlan(city,levels,b,development={},trees=[],processing=0){
+ const dev=developmentPlan(levels,b,processing),campus=dev.complex,grade=dev.grade,wet=['volga','north'].includes(city.theme),visitorX=b.left-1.95;
  const left=levels.barn?-8.72:Math.max(-8.72,b.left-3.10);
- const right=levels.lab||grade>=2?10.63:Math.max(b.right+2.12,levels.cooler?6.2:5.8);
+ const right=Math.max(levels.lab||grade>=2?10.63:Math.max(b.right+2.12,levels.cooler?6.2:5.8),campus.edge?.right||0);
  const rear=levels.milker?-7.10:levels.barn||levels.lab||levels.cooler?-6.38:-.97;
  const front=b.front+1.54;
  const center=(b.left+b.right)/2;
@@ -38,7 +38,8 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
  if(levels.milker)lanes.push({points:[[-.55,-3.75],[-.55,.35]],width:1.04,type:'yard'});
  if(levels.cooler)lanes.push({points:[[3.85,-2.75],[3.85,.35]],width:1.04,type:'yard'});
  if(levels.lab)lanes.push({points:[[8.45,-2.75],[8.45,.35]],width:1.06,type:'yard'});
- const dev=developmentPlan(levels,b),landscape=landscapingPlan(levels.territory||0,b,levels,development);
+ lanes.push(...campus.lanes);
+ const landscape=landscapingPlan(levels.territory||0,b,levels,development);
  const animalRoutes=wildlifePaths(city,b,trees,dryTreePosition);
  const animalClear=(x,z,r)=>animalRoutes.every(path=>path.slice(1).every(([a,b],i)=>distTo(x,z,...path[i],a,b)>r+.48));
  const reserves=[...pads.map(([x,z,w,d])=>[x,z,w*.5,d*.5]),
@@ -46,8 +47,9 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
   [visitorX,b.front*.5+.45, .63,b.front*.5+.75], // reindeer and sled
   [b.right+.95,Math.max(6.2,b.back+b.depth*.43),.52,.85], // arriving specialist
   [b.left+.82,b.front+.62,.48,.42], // interactive order board
-  [-6.8,5.55,1.0,1.10],[8.25,7.6,.72,.72] // holiday plaza
+  [-6.8,5.55,1.0,1.10],[-8.0,5.7,.60,.60] // seasonal plaza near the visitor lane
  ];
+ if(levels.cooler)reserves.push([4.50,-5.95,1.30,.55],[5.70,-5.70,.60,.60]); // loading driver and milk-can staging
  if(levels.barn)reserves.push([-7.75,-1.05,1.0,1.85]); // existing crates, hay and tools
  const pathClear=(x,z,r)=>lanes.every(({points,width})=>points.slice(1).every(([c,d],i)=>distTo(x,z,...points[i],c,d)>width*.5+r+.04))&&
  landscape.paths.every(([a,b,c,d,w])=>distTo(x,z,a,b,c,d)>w*.5+r+.03)&&
@@ -69,11 +71,13 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
  // side of that boundary and leave a genuine entrance on the service side.
  addFence(left,rear,levels.cooler?Math.min(right,1.05):right,rear);
  addFence(left,rear,left,front);
- addFence(right,levels.lab?-5.75:rear,right,front);
- // A coherent front boundary with a broad gateway along the visitor/walking
- // lane. Trucks never drive across this entrance or the cattle pen.
+ const campusFront=Math.max(front,campus.edge?.front||front),campusLeft=campus.edge?.left??right;
+ addFence(right,levels.lab?-5.75:rear,right,campusFront);
+ // A coherent L-shaped expansion leaves the original cow yard open to the
+ // new industrial land, rather than fencing through the production building.
  addFence(left,front,visitorX-1.34,front);
- addFence(visitorX+1.42,front,right,front);
+ if(campusFront>front+.08){addFence(visitorX+1.42,front,campusLeft,front);addFence(campusLeft,front,campusLeft,campusFront);addFence(campusLeft,campusFront,right,campusFront);}
+ else addFence(visitorX+1.42,front,right,front);
  const shrubs=[],features=[];
  const used=[];
  function freeDecor(x,z,r){
@@ -95,13 +99,14 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
  // span at least 2.6 units wide. The seasonal sleigh passes unhindered.
  const gateZ=front,entryPosts=[{x:visitorX-1.42,z:gateZ},{x:visitorX+1.42,z:gateZ}];
  const entry=entryPosts.every(({x,z})=>dryTreePosition(city,x,z,.63)&&villageClearance(city,x,z,.18)&&animalClear(x,z,.18)&&!reserves.some(q=>inRect(x,z,.11,q))&&landscape.paths.every(([a,b,c,d,w])=>distTo(x,z,a,b,c,d)>w*.5+.11))?entryPosts:[];
- return {grade,left,right,rear,front,pads,lanes,fences,shrubs,features,entry};
+ return {grade,left,right,rear,front,pads,lanes,fences,shrubs,features,entry,campus};
 }
 export function keepGroundsDecoration(plan,x,z,r){
  // Existing ordinary trees may remain near the yard, but not through
  // new rails or the permanent access path. Special event models stay put.
  if(!plan)return true;
  if(plan.entry.some(p=>Math.hypot(x-p.x,z-p.z)<r+.28))return false;
+ const edge=plan.campus?.edge;if(edge&&((x>5.85-r&&x<edge.right+r&&z>5.2-r&&z<edge.front+r)||(plan.grade>=4&&x>edge.left-r&&x<edge.right+r&&z>14.1-r&&z<edge.front+r)))return false;
  return plan.fences.every(([a,b,c,d])=>distTo(x,z,a,b,c,d)>r+.18)&&plan.lanes.every(({points,width})=>points.slice(1).every(([a,b],i)=>distTo(x,z,...points[i],a,b)>width*.5+r+.05));
 }
 
@@ -137,10 +142,10 @@ function batch(parent,shadow){
  }
  return {put,finish};
 }
-export function makeFarmGrounds(parent,city,levels,bounds,winter,development={},trees=[]){
+export function makeFarmGrounds(parent,city,levels,bounds,winter,development={},trees=[],processing=0){
  const root=new T.Group();root.userData.asset='farm-grounds';parent.add(root);
  if(!levels.cow)return {root,plan:null};
- const plan=groundsPlan(city,levels,bounds,development,trees),p=plan.grade,modern=p>=4;
+ const plan=groundsPlan(city,levels,bounds,development,trees,processing),p=plan.grade,modern=p>=4;
  const ground=batch(root,false),structure=batch(root,true),detail=batch(root,true);
  const boxGeo=new T.BoxGeometry(1,1,1),sphereGeo=new T.SphereGeometry(1,10,7),cylinderGeo=new T.CylinderGeometry(1,1,1,10),stoneGeo=new T.DodecahedronGeometry(1,0);
  const box=(b,col,x,y,z,w,h,d,ry=0)=>b.put(boxGeo,col,x,y,z,w,h,d,0,ry,0);
@@ -163,6 +168,15 @@ export function makeFarmGrounds(parent,city,levels,bounds,winter,development={},
    ball(ground,winter?0xe0e5df:0x9cb276,xx,.007,zz,rx,.007,rz);
   }
   for(let i=0;i<16;i++){const a=random(i,z,12),b=random(i,x,15),xx=x+(a-.5)*(w-.9),zz=z+(b-.5)*(d-.8);ball(ground,winter?0x9d947f:0x8c9f61,xx,.006,zz,.07+random(i,z,14)*.09,.005,.12);}
+ }
+ // New land is visibly cleared and surfaced as the actual production
+ // compound expands. A narrow, connected industrial strip follows the
+ // working buildings; the low utility corner extends only at high grades.
+ const edge=plan.campus?.edge;
+ if(edge){
+  const front=edge.front-.20,back=5.28,x0=5.91,x1=edge.right-.24;
+  if(front>back){flat(winter?0x9b9e91:0xb1b29b,(x0+x1)/2,(front+back)/2,x1-x0,front-back,.67,-.003);flat(winter?0xb7b8ac:0xc2c0ab,(x0+x1)/2,(front+back)/2,x1-x0-.22,front-back-.22,.58,.0005);}
+  if(p>=4&&edge.left<5.91){const a=edge.left+.11,c=5.98,z0=14.20;flat(winter?0xa9aea3:0xbab8a4,(a+c)/2,(front+z0)/2,c-a,front-z0,.50,.0012);}
  }
  for(const [i,lane] of plan.lanes.entries()){
   // Long continuous shapes, not a row of floating stepping disks.

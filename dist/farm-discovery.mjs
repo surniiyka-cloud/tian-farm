@@ -2,7 +2,7 @@
 // active unlocked farm, existing world subjects and one-time album entries.
 // Browser camera/mesh visibility is presentation; it is never trusted for money or XP.
 import {recordCommand} from './command-capture.mjs?v=241';
-import {tutorialStep} from './tutorial-core.mjs?v=2415';
+import {tutorialStep} from './tutorial-core.mjs?v=2500';
 import {cityIndex} from './farm-rules.mjs?v=2421';
 const CITY_IDS=['kirov','kazan','ufa','perm','ekb','novosibirsk','barnaul','krasnoyarsk','penza','volgograd','stavropol','krasnodar','rostov','voronezh','bryansk','vladimir','nizhny','vologda','spb','moscow'];
 export const photoSeasons=['winter','spring','summer','autumn'];

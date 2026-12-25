@@ -1,9 +1,9 @@
 // Lightweight original stylized scenery. All meshes are decorative; no new
 // hit targets, navigation, money or server operations are introduced.
 import * as T from './vendor/three/three.module.min.mjs';
-import {villagePlan,developmentPlan} from './world-development.mjs?v=2422';
+import {villagePlan,developmentPlan} from './world-development.mjs?v=2500';
 import {trafficPlan,roadBridge,roadSurfaceY,mainRoad,drivewayWidth,footWidth,footBridgeZ,routePose,publicTrafficPose} from './traffic-layout.mjs?v=2422';
-import {riverProfile} from './landscape-layout.mjs?v=2422';
+import {riverProfile} from './landscape-layout.mjs?v=2500';
 const material=(color,roughness=.78,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g;};
 const mesh=(p,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);p.add(m);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;return m;};
@@ -166,28 +166,13 @@ export function makeDevelopment(parent,levels,bounds,winter){
  if(!k||!levels.cow)return {root,plan:v};
  const entrance=group(root,v.entrance.x,0,v.entrance.z);sign(entrance,P,k>=4?1.95:1.55,k>=4?.55:.42,k>=4?'ТИАН-ФЕРМА':'ФЕРМА',k>=4);
  for(const x of [-1.12,1.12]){box(entrance,.23,.28,.46,P.wood,x,.14,0);if(winter)box(entrance,.24,.055,.47,P.snow,x,.30,0);else ball(entrance,.16,P.grass,x,.38,0,1,.65,1);}
- const svc=group(root,v.service.x,0,v.service.z);
- box(svc,2.38,.05,1.7,k>=3?P.asphalt:k>=2?P.brick:P.sand,0,.045,0);
- for(const x of [-.82,.82])for(const z of [-.60,.60])box(svc,.11,k>=3?1.44:1.06,.11,k>=3?P.steel:P.dark,x,k>=3?.72:.53,z);
- const roof=box(svc,2.0,.13,1.5,k>=3?P.orange:P.wood,0,k>=3?1.48:1.10,0);if(winter)box(svc,1.92,.045,1.42,P.snow,0,roof.position.y+.085,0);
- for(const x of [-.48,0,.48])crate(svc,P,x,.15);
+ // The real feed/materials shed is built by production-complex.mjs.
  if(k>=2){
   const park=group(root,v.parking.x,0,v.parking.z);box(park,2.25,.045,2.85,k>=3?P.asphalt:P.brick,0,.056,0);
   for(const x of [-1.02,0,1.02])box(park,.045,.012,2.42,P.white,x,.085,0);
   if(k>=3){lantern(park,P,-1.23,1.38);box(park,.75,.023,.09,P.orange,-.5,.086,.93);}
  }
- if(k>=4){
-  const annex=group(root,v.annex.x,0,v.annex.z);box(annex,2.65,.13,1.95,P.steel,0,.065,0);box(annex,2.35,1.25,1.63,P.cream,0,.73,0);box(annex,2.55,.14,1.85,P.orange,0,1.43,0);
-  if(winter)box(annex,2.43,.04,1.73,P.snow,0,1.52,0);
-  windowAt(annex,P,-.62,.89,.86,.59,.53);windowAt(annex,P,.62,.89,.86,.59,.53);
-  box(annex,.43,.85,.08,P.dark,0,.53,.88);box(annex,2.65,.075,.36,P.steel,0,.10,1.05);
-  for(const x of [-1.18,1.18]){box(annex,.30,.31,.30,P.wood,x,.16,1.28);ball(annex,.22,P.grass,x,.41,1.28,1,.85,1);if(winter)ball(annex,.19,P.snow,x,.54,1.28,1,.4,1);}
- }
- if(k>=5){
-  const solar=group(root,v.solar.x,0,v.solar.z);for(const x of [-.69,.69]){box(solar,.12,.80,.13,P.steel,x,.4,0);const pane=box(solar,1.16,.07,1.34,P.solar,x,.87,0);pane.rotation.x=-.30;
-   for(let j=0;j<3;j++){const line=box(solar,1.12,.015,.025,P.steel,x,.94+Math.sin(.30)*(j-1)*.32,(j-1)*.32);line.rotation.x=-.30;}}
-  lantern(solar,P,1.31,.76);
- }
+ // The processing, cold-storage, dispatch and utility facilities are built in the evolving campus rather than as tiny decorative blocks.
  return {root,plan:v};
 }
 export function disposeDecor(o){

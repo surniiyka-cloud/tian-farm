@@ -3,7 +3,7 @@ import {makeFarmLandscaping} from './landscape-farm.mjs?v=2421';
 // All coordinates are local to each object. Every tier keeps a consistent
 // footprint so the existing animal and worker navigation remains valid.
 import * as T from './vendor/three/three.module.min.mjs';
-import {makeCityTerritory,territoryCityNames} from './territory-city.mjs?v=2418';
+import {makeCityTerritory,territoryCityNames} from './territory-city.mjs?v=2500';
 import {staffCityNames} from './staff-city.mjs?v=241';
 import {makeCityDrinker,drinkerCityNames} from './drinker-city.mjs?v=2418';
 import {makeCityFeeder,feederCityNames} from './feeder-city.mjs?v=2418';

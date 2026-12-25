@@ -1,8 +1,8 @@
-import {managementTankCapacity} from './farm-management.mjs?v=2421';
+import {managementTankCapacity} from './farm-management.mjs?v=2500';
 
 import {investmentPlan,recordInvestment} from './upgrade-investments.mjs?v=2421';
-import {upgradeRequirement,marketUnitPrices,territoryBonus} from './economy.mjs?v=2421';
-import {productionSize,milkingCycle,autoCoolingTime,feederSaving,drinkerSaving,careInterval,labDuration,labCapacity} from './production.mjs?v=2421';
+import {upgradeRequirement,marketUnitPrices,territoryBonus} from './economy.mjs?v=2500';
+import {productionSize,milkingCycle,autoCoolingTime,feederSaving,drinkerSaving,careInterval,labDuration,labCapacity} from './production.mjs?v=2500';
 import {penCapacity,cityIndex,hasVisualTransition} from './farm-rules.mjs?v=2421';
 import {landscapingProfile} from './landscape-upgrades.mjs?v=2421';
 const n=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v);

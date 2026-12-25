@@ -37,6 +37,7 @@ export function createRankedClient({onState,onStatus}){
   community:()=>request({op:'community'},token),
   claimCommunity:()=>enqueue(async()=>{if(!token||!ready)throw Error('Сначала войди в аккаунт.');const r=await request({op:'communityClaim',revision},token);accept(r);return r;}),
   leaders:()=>request({op:'leaderboard'}),
+  weekly:()=>request({op:'weeklyLeaderboard'},token),
   leave(){setToken('');ready=false;profile=null;revision=0;onStatus?.();}
  };
 }

@@ -43,6 +43,9 @@ export function perimeterForest(city,existing=[]){
  function candidate(gx,gz,spacing){
   const x=gx+(hash(gx,gz)-.5)*spacing*.52,z=gz+(hash(gz,gx)-.5)*spacing*.52,h=2.5+hash(gx+4,gz-9)*2.1;
   if(x>-11.5&&x<13&&z>-9.7&&z<15.2)return;
+  // The late-game production strip can extend into this land. The near
+  // woodland is rebuilt by the farm; only distant instanced trees stay fixed.
+  if(x>-1.25&&x<11.45&&z>=15.2&&z<18.6)return;
   // Public access road and its continuation (no trees in the approach).
 
   if((city.theme==='field'||city.theme==='south')&&Math.abs(x)<16&&z>-5&&z<11)return;

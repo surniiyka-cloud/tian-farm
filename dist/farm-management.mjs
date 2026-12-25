@@ -3,7 +3,7 @@
 // and owned permanent catalog items; no stock is granted by equipping it.
 import {shopProducts,productById} from './catalog.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {tutorialStep} from './tutorial-core.mjs?v=2415';
+import {tutorialStep} from './tutorial-core.mjs?v=2500';
 const CITY_IDS=['kirov','kazan','ufa','perm','ekb','novosibirsk','barnaul','krasnoyarsk','penza','volgograd','stavropol','krasnodar','rostov','voronezh','bryansk','vladimir','nizhny','vologda','spb','moscow'];
 const citySet=new Set(CITY_IDS),city=s=>citySet.has(s.network?.active)?s.network.active:'kirov';
 const MODES=['balanced','speed','capacity'],EQUIPMENT=['cooler','lab'];

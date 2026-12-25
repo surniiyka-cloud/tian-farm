@@ -1,3 +1,7 @@
+import {cleanMiniGames} from './mini-games.mjs';
+import {cleanProcessing} from './processing-market.mjs';
+import {cleanOpportunities} from './farm-opportunities.mjs';
+import {cleanStrategy} from './strategy-weekly.mjs';
 import {cleanCommunityBadges} from './community-goal.mjs';
 import {cleanDiscovery} from './farm-discovery.mjs';
 import {cleanManagement,managementTankCapacity} from './farm-management.mjs';
@@ -89,7 +93,7 @@ export function restore(raw,now=Date.now()) {
     }
     if(saved.economy===2){s.economy=2;const barn=saved.levels?.barn;s.levels.barn=Number.isInteger(barn)?Math.min(100,Math.max(0,barn)):0;if(saved.rulesRevision===3){s.rulesRevision=3;for(const id of ['pen','staff','care','feeder','drinker','territory'])s.levels[id]=Number.isInteger(saved.levels?.[id])?Math.min(100,Math.max(0,saved.levels[id])):0;}}
     if(saved.testCoinBonus===TEST_BONUS_ID) s.testCoinBonus=TEST_BONUS_ID;
-    s.seen=!!saved.seen;if(saved.upgradeInvestments)s.upgradeInvestments=cleanInvestments(saved.upgradeInvestments);if(saved.special)s.special=cleanSpecial(saved.special);if(saved.intros)s.intros=cleanIntros(saved.intros);if(saved.expert)s.expert=cleanExpert(saved.expert);if(saved.life)s.life=cleanLife(saved.life);if(saved.dispatch)s.dispatch=cleanDispatch(saved.dispatch);if(saved.communityBadges)s.communityBadges=cleanCommunityBadges(saved.communityBadges);if(saved.management)s.management=cleanManagement(saved.management);if(saved.discovery)s.discovery=cleanDiscovery(saved.discovery);const tutorial=cleanTutorial(saved.tutorial);if(tutorial)s.tutorial=tutorial; s.milk=Math.min(s.milk,managementTankCapacity(s,saved.network?.active));
+    s.seen=!!saved.seen;if(saved.upgradeInvestments)s.upgradeInvestments=cleanInvestments(saved.upgradeInvestments);if(saved.special)s.special=cleanSpecial(saved.special);if(saved.processing)s.processing=cleanProcessing(saved.processing);if(saved.opportunities)s.opportunities=cleanOpportunities(saved.opportunities);if(saved.strategy)s.strategy=cleanStrategy(saved.strategy);if(saved.miniGames)s.miniGames=cleanMiniGames(saved.miniGames);if(saved.intros)s.intros=cleanIntros(saved.intros);if(saved.expert)s.expert=cleanExpert(saved.expert);if(saved.life)s.life=cleanLife(saved.life);if(saved.dispatch)s.dispatch=cleanDispatch(saved.dispatch);if(saved.communityBadges)s.communityBadges=cleanCommunityBadges(saved.communityBadges);if(saved.management)s.management=cleanManagement(saved.management);if(saved.discovery)s.discovery=cleanDiscovery(saved.discovery);const tutorial=cleanTutorial(saved.tutorial);if(tutorial)s.tutorial=tutorial; s.milk=Math.min(s.milk,managementTankCapacity(s,saved.network?.active));
     const elapsed=Number.isFinite(saved.last)?Math.min(7200,Math.max(0,(now-saved.last)/1000)):0;
     if(saved.campaign) s.campaign=cleanCampaign(saved.campaign,s,now);
     if(saved.production?.version===1)s.production=cleanProduction(saved.production,{...s,network:{active:saved.network?.active}});

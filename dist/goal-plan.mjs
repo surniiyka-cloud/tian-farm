@@ -1,6 +1,6 @@
-import {cities,cityProgress,cityById} from './network.mjs?v=2421';
+import {cities,cityProgress,cityById} from './network.mjs?v=2500';
 import {penCapacity} from './farm-rules.mjs?v=2421';
-import {dailyOrderStatus} from './order-board.mjs?v=2421';
+import {dailyOrderStatus} from './order-board.mjs?v=2500';
 const labels={cow:'Коровы',barn:'Коровник',milker:'Автодоение',cooler:'Охладитель',staff:'Сотрудники',territory:'Благоустройство',care:'Автоуход'};
 const fmt=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n);
 export function goalPlan(s,now=Date.now()){

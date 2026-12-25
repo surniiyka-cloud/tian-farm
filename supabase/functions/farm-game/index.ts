@@ -1,3 +1,4 @@
+import {weeklyProgress} from "./strategy-weekly.mjs";
 import {festival} from "./special-orders.mjs";
 import {communityGoalStatus,awardCommunityBadge} from "./community-goal.mjs";
 import { freshRanked, applyRankedCommands, rankProgress } from "./ranked-engine.mjs";
@@ -55,9 +56,28 @@ Deno.serve(async(req)=>{
    const rows=await rest("farm_players",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({display_name:name,name_key:nameKey,token_hash:await hash(token),state})});
    return reply({...responseState(rows[0]),token},201);
   }
-  if(!["resume","action","community","communityClaim"].includes(body.op))throw new HttpError(400,"Неизвестная операция.");
+  if(!["resume","action","community","communityClaim","weeklyLeaderboard"].includes(body.op))throw new HttpError(400,"Неизвестная операция.");
   const player=await authenticate(req,body),now=Date.now();
   if(body.op==='community')return reply({community:communityGoalStatus(player.state,await sharedTotal(now),now)});
+  if(body.op==='weeklyLeaderboard'){
+   const own=weeklyProgress(player.state,now);
+   if(!own.eligible||!own.category)return reply({week:own.week,category:null,leaders:[],ownRank:null,total:0,partial:false});
+   // Only registered opt-in players in this week's category, from server saves.
+   // Do not return or expose private state, session hashes, or user IDs.
+   const query="farm_players?select=id,display_name,state&state-%3Estrategy-%3Eweekly-%3E%3Eweek=eq."+encode(String(own.week))+"&state-%3Estrategy-%3Eweekly-%3E%3Eid=eq."+encode(own.category)+"&order=id.asc";
+   const entries:{id:string,name:string,score:number}[]=[];
+   const pageSize=200,maxPages=10;let partial=false;
+   for(let page=0;page<maxPages;page++){
+    const list=await rest(query+"&limit="+pageSize+"&offset="+(page*pageSize));
+    if(!Array.isArray(list))break;
+    for(const row of list){const p=weeklyProgress(row.state,now);if(p.eligible&&p.week===own.week&&p.category===own.category&&Number.isFinite(p.score))entries.push({id:row.id,name:row.display_name,score:Math.max(0,Math.floor(p.score))});}
+    if(list.length<pageSize)break;if(page===maxPages-1)partial=true;
+   }
+   if(!entries.some(x=>x.id===player.id))entries.push({id:player.id,name:player.display_name,score:Math.max(0,Math.floor(own.score))});
+   entries.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+   return reply({week:own.week,category:own.category,leaders:entries.slice(0,30).map((x,i)=>({rank:i+1,name:x.name,score:x.score})),ownRank:entries.findIndex(x=>x.id===player.id)+1,total:entries.length,partial});
+  }
+
   // Optimistic concurrency: the same revision cannot spend or earn twice.
   if((body.op==="action"||body.op==="communityClaim")&&Number(body.revision)!==Number(player.revision))return reply({...responseState(player),conflict:true},409);
   const commands=body.op==="action"?body.commands:[];

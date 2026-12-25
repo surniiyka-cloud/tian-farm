@@ -1,3 +1,4 @@
+import {strategyBonus,strategyTime} from './strategy-weekly.mjs';
 import {trainingPrice} from './tutorial-core.mjs';
 import {recordCommand} from './command-capture.mjs';
 import {investmentPlan,recordInvestment,effectiveUpgrade,progressBonus} from './upgrade-investments.mjs';
@@ -67,7 +68,7 @@ export function buyEconomic(s,id){recordCommand('buyEconomic',[id]);
 export const territoryBonus=s=>s.rulesRevision===3?progressBonus(effectiveUpgrade(s,'territory'),.02,.20,.15):Math.min(.20,(s.levels.territory||0)*.02);
 export function marketUnitPrices(s){
  const modern=s.rulesRevision===3,factor=modern?Math.pow(1.14,cityIndex(s)):1,round=n=>modern?Math.round(n*100)/100:Math.round(n);
- return{raw:Math.round(2*factor*(1+localBonus(s,'raw'))),chilled:round((3+(modern?progressBonus(effectiveUpgrade(s,'cooler'),.25,3,1.5):Math.min(3,Math.floor(s.levels.cooler/4))))*factor*(1+localBonus(s,'chilled'))),certified:round((5+(modern?progressBonus(effectiveUpgrade(s,'lab'),1,12,8):Math.min(12,s.levels.lab)+Math.min(4,(s.campaign?.owned||[]).filter(x=>['test','ekomilk','scan'].includes(x)).length)))*factor*(1+localBonus(s,'premium')))};
+ return{raw:Math.round(2*factor*(1+localBonus(s,'raw'))),chilled:round((3+(modern?progressBonus(effectiveUpgrade(s,'cooler'),.25,3,1.5):Math.min(3,Math.floor(s.levels.cooler/4))))*factor*(1+localBonus(s,'chilled'))*(1+strategyBonus(s,'chilled'))),certified:round((5+(modern?progressBonus(effectiveUpgrade(s,'lab'),1,12,8):Math.min(12,s.levels.lab)+Math.min(4,(s.campaign?.owned||[]).filter(x=>['test','ekomilk','scan'].includes(x)).length)))*factor*(1+localBonus(s,'premium'))*(1+strategyBonus(s,'premium')))};
 }
 export function saleQuote(s){
  const p=ensureProduction(s),prices=marketUnitPrices(s),items={raw:Math.floor(p.raw),chilled:Math.floor(p.cooled),certified:Math.floor(s.milk)};

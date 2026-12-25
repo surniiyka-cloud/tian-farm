@@ -1,10 +1,10 @@
-import {lifeOffers,startLifeEvent,activeLife,finishLifeEvent,abandonLifeEvent,cityMastery,claimCityMastery,lifeStatus} from './farm-life.mjs?v=2421';
+import {lifeOffers,startLifeEvent,activeLife,finishLifeEvent,abandonLifeEvent,cityMastery,claimCityMastery,lifeStatus} from './farm-life.mjs?v=2500';
 import {herdProfile,herdBonus} from './herd-profiles.mjs?v=2418';
 import {cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=2421';
 import {cowCard,milkerCard,coolerCard,labCard} from './passports.mjs?v=241';
-import {activeCity,cities} from './network.mjs?v=2421';
+import {activeCity,cities} from './network.mjs?v=2500';
 import {productById} from './catalog.mjs?v=2421';
-import {expertProductImage} from './expert.mjs?v=2421';
+import {expertProductImage} from './expert.mjs?v=2500';
 export function initLifeUI({getState,action,fmt,notify,onReward,go,openExpert,learning}){
  const $=id=>document.getElementById(id),dialog=$('life-dialog'),body=$('life-body'),button=$('expert-jump');
  let view='events',selected=null,herdCity=null,key='';
@@ -42,7 +42,7 @@ export function initLifeUI({getState,action,fmt,notify,onReward,go,openExpert,le
    body.innerHTML='<div class="life-card life-feature"><img src="'+art(s,master.build==='lab'?'lab':master.build==='cooler'?'cooler':'cow')+'" alt=""><div><small>СПЕЦИАЛИЗАЦИЯ · '+esc(city.name)+'</small><h3>'+esc(master.name)+'</h3><p>'+esc(master.perkLabel)+'. Выполни условия города, чтобы усилить преимущество и получить редкий знак для стада.</p></div></div><div class="life-task"><h3>'+esc(master.label)+'</h3><b>'+fmt(Math.min(master.n,master.goal))+' / '+fmt(master.goal)+'</b>'+meter(master.n,master.goal)+'<h3>Выполнить событие города</h3><b>'+Math.min(1,master.events)+' / 1</b>'+meter(master.events,1)+'<p class="life-prize">Награда: ещё 4 п.п. к специализации, редкая бурёнка и 20 опыта.</p><button class="primary-button" data-life-mastery '+(master.ready?'':'disabled')+'>'+(master.mastered?'Специализация освоена ✓':master.ready?'Освоить специализацию':'Продолжай развивать хозяйство')+'</button></div>';
   }
  }
- button.addEventListener('click',open);
+ // The workday hub owns the farm shortcut; this panel is opened from it.
  $('life-close').addEventListener('click',()=>dialog.close());
  dialog.querySelector('.life-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-life-tab]');if(b)setView(b.dataset.lifeTab);});
  body.addEventListener('change',e=>{if(e.target.id==='life-herd-city'){herdCity=e.target.value;draw(true);}});

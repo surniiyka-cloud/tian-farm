@@ -1,0 +1,66 @@
+/* Scoped farm strategy and personal league dialog. The central HUD is unchanged. */
+.strategy-weekly-dialog{border:0;border-radius:22px;background:#fff9ed;color:#335642;width:min(560px,calc(100vw - 20px));max-width:560px;max-height:88dvh;padding:0;overflow:hidden;box-shadow:0 12px 64px #1f382f45}
+.strategy-weekly-dialog::backdrop{background:#243e30a8;backdrop-filter:blur(4px)}
+.strategy-weekly-dialog .sw-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px 12px;background:#fffdf6}
+.strategy-weekly-dialog .sw-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.strategy-weekly-dialog .sw-brand img{width:63px;height:40px;object-fit:contain}
+.strategy-weekly-dialog .sw-head small,.strategy-weekly-dialog .sw-intro small,.strategy-weekly-dialog .sw-mode-main>small,.strategy-weekly-dialog .sw-feature small,.strategy-weekly-dialog .sw-require small{display:block;color:#96734b;font-size:10px;letter-spacing:.7px;font-weight:800;line-height:1.2}
+.strategy-weekly-dialog .sw-head h2{margin:4px 0 0;font-size:21px;color:#315b41;line-height:1.2}
+.strategy-weekly-dialog .sw-close{width:36px;height:36px;flex-shrink:0;border:0;border-radius:50%;background:#e8efe2;color:#385542;font-size:26px;line-height:1;cursor:pointer}
+.strategy-weekly-dialog .sw-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 14px;padding:5px;border-radius:13px;background:#eee9d9}
+.strategy-weekly-dialog .sw-tabs button{border:0;border-radius:9px;padding:10px 4px;background:transparent;color:#4b6a51;font-weight:700;font-size:13px;cursor:pointer}
+.strategy-weekly-dialog .sw-tabs button.selected{background:#fffaf0;color:#d66b36;box-shadow:0 2px 6px #58452618}
+.strategy-weekly-dialog .sw-body{max-height:calc(88dvh - 130px);overflow:auto;padding:14px;display:grid;gap:12px;overscroll-behavior:contain}
+.strategy-weekly-dialog .sw-intro{background:#fffdf5;border-radius:17px;border:1px solid #e8dfcb;padding:15px}
+.strategy-weekly-dialog h3{margin:5px 0 7px;font-size:18px;color:#315b41;line-height:1.25}
+.strategy-weekly-dialog p{margin:5px 0;font-size:13px;line-height:1.45;color:#647766}
+.strategy-weekly-dialog .sw-stack,.strategy-weekly-dialog .sw-partners{display:grid;gap:8px}
+.strategy-weekly-dialog .sw-mode{border:1px solid #e4dcc7;background:#fffdf6;border-radius:16px;padding:10px;display:grid;grid-template-columns:98px minmax(0,1fr);align-items:start;gap:12px}
+.strategy-weekly-dialog .sw-mode.current{background:#f0f7e7;border-color:#96b581}
+.strategy-weekly-dialog .sw-mode-art,.strategy-weekly-dialog .sw-feature img{width:100%;height:100px;object-fit:contain;object-position:center;background:#fae9d3;border-radius:12px}
+.strategy-weekly-dialog .sw-mode-main h3{font-size:16px;margin:3px 0 5px}
+.strategy-weekly-dialog .sw-mode-main p{font-size:12px;margin:0 0 7px}
+.strategy-weekly-dialog .sw-good,.strategy-weekly-dialog .sw-trade{display:block;font-size:12px;line-height:1.4;padding:5px 7px;border-radius:7px;margin:5px 0;font-weight:700}
+.strategy-weekly-dialog .sw-good{background:#e8efdf;color:#46794a}
+.strategy-weekly-dialog .sw-trade{background:#f5ead7;color:#9e7447}
+.strategy-weekly-dialog .sw-action{width:100%;min-height:38px;border:0;border-radius:10px;background:#e85222;color:white;font-size:13px;font-weight:750;padding:9px 10px;margin-top:8px;cursor:pointer;line-height:1.3}
+.strategy-weekly-dialog .sw-action.main{min-height:44px;font-size:14px}
+.strategy-weekly-dialog .sw-action:disabled{background:#e9e9df;color:#7a877a;cursor:default}
+.strategy-weekly-dialog .sw-mode.current .sw-action:disabled{background:#dce9d3;color:#4c794a}
+.strategy-weekly-dialog .sw-opportunity,.strategy-weekly-dialog .sw-week-active{padding:13px;border:1px solid #e4dcc7;background:#fffdf6;border-radius:16px}
+.strategy-weekly-dialog .sw-feature{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:13px;margin:0 0 12px}
+.strategy-weekly-dialog .sw-feature img{height:112px}
+.strategy-weekly-dialog .sw-require{display:grid;gap:4px;margin:10px 0;padding:10px;background:#f8f2e6;border-radius:12px}
+.strategy-weekly-dialog .sw-require b{font-size:13px;color:#45644e}
+.strategy-weekly-dialog .sw-require strong{text-align:right;font-size:13px;color:#3e7450}
+.strategy-weekly-dialog .sw-meter{height:7px;background:#e5e6d9;border-radius:8px;overflow:hidden;margin:2px 0 8px}
+.strategy-weekly-dialog .sw-meter i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#699954,#96bd6e)}
+.strategy-weekly-dialog .sw-reward{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;background:#f6ead1;border-radius:11px;font-size:13px;color:#936638}
+.strategy-weekly-dialog .sw-reward strong{font-size:16px;color:#a35b2c;text-align:right}
+.strategy-weekly-dialog .sw-earned{display:flex;gap:10px;align-items:center;padding:11px;border-radius:12px;background:#edf5e6}
+.strategy-weekly-dialog .sw-earned>i{width:34px;height:34px;display:grid;place-items:center;background:#d9e9d1;border-radius:10px;color:#42824d;font-weight:900;font-size:22px;font-style:normal}
+.strategy-weekly-dialog .sw-earned p{margin:3px 0 0;font-size:11px}
+.strategy-weekly-dialog .sw-mini-title{font-size:14px;font-weight:800;color:#526b4c;margin-top:3px}
+.strategy-weekly-dialog .sw-empty{padding:12px;background:#f0ebdc;border-radius:12px;color:#788575;font-size:12px;line-height:1.45}
+.strategy-weekly-dialog .sw-partner-item{display:flex;gap:10px;align-items:center;background:#fffdf6;border:1px solid #e5ddcb;border-radius:12px;padding:9px}
+.strategy-weekly-dialog .sw-partner-item>i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#f3e5c4;color:#ba8640;font-size:22px;font-style:normal}
+.strategy-weekly-dialog .sw-partner-item b{display:block;font-size:13px}
+.strategy-weekly-dialog .sw-partner-item small{display:block;color:#788575;font-size:11px;line-height:1.3;margin-top:3px}
+.strategy-weekly-dialog .sw-medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.strategy-weekly-dialog .sw-medal{display:grid;justify-items:center;gap:3px;padding:8px 4px;border:1px solid #e5dfd0;border-radius:12px;background:#f1eee5;text-align:center;color:#8f9184}
+.strategy-weekly-dialog .sw-medal i{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#dcdcd2;color:#a8aa9f;font-size:25px;font-style:normal}
+.strategy-weekly-dialog .sw-medal b{font-size:12px}
+.strategy-weekly-dialog .sw-medal small{font-size:10px}
+.strategy-weekly-dialog .sw-medal.won{border-color:#d6b273;background:#fff7e2;color:#8d693d}
+.strategy-weekly-dialog .sw-medal.tier-1.won i,.strategy-weekly-dialog .sw-history-medal.tier-1{color:#8e572a;background:#e6c6a9}
+.strategy-weekly-dialog .sw-medal.tier-2.won i,.strategy-weekly-dialog .sw-history-medal.tier-2{color:#708090;background:#dce6ed}
+.strategy-weekly-dialog .sw-medal.tier-3.won i,.strategy-weekly-dialog .sw-history-medal.tier-3{color:#c28b22;background:#ffe8a6}
+.strategy-weekly-dialog .sw-stat-note{font-size:12px;color:#738770}
+@media(max-width:360px){.strategy-weekly-dialog .sw-body{padding:10px}.strategy-weekly-dialog .sw-mode{grid-template-columns:75px minmax(0,1fr);gap:8px;padding:8px}.strategy-weekly-dialog .sw-mode-art{height:79px}.strategy-weekly-dialog .sw-feature{grid-template-columns:88px minmax(0,1fr);gap:8px}.strategy-weekly-dialog .sw-feature img{height:88px}.strategy-weekly-dialog .sw-head h2{font-size:18px}.strategy-weekly-dialog .sw-tabs button{font-size:12px}}
+
+.strategy-weekly-dialog .sw-rank-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.strategy-weekly-dialog .sw-rank-head small{color:#98744d;font-size:10px;font-weight:800;letter-spacing:.5px}
+.strategy-weekly-dialog .sw-refresh{width:37px;height:37px;border:0;border-radius:10px;background:#e8efdf;color:#466d47;font-size:22px;cursor:pointer}
+.strategy-weekly-dialog .sw-refresh:disabled{opacity:.5;cursor:default}
+.strategy-weekly-dialog .sw-rank-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e8dfcb;font-size:12px;color:#57735d}
+.strategy-weekly-dialog .sw-rank-row b{color:#b57c3e;text-align:center}.strategy-weekly-dialog .sw-rank-row span{overflow-wrap:anywhere}.strategy-weekly-dialog .sw-rank-row strong{text-align:right}

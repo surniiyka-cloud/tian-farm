@@ -1,14 +1,16 @@
-import {managementTime,managementScenarioBonus} from './farm-management.mjs?v=2421';
+import {activeBoardPickup} from './order-board.mjs?v=2500';
+import {strategyBonus,strategyTime} from './strategy-weekly.mjs?v=2500';
+import {managementTime,managementScenarioBonus} from './farm-management.mjs?v=2500';
 // Delivery routes use the same six real order slots and milk inventory as the
 // existing order board. A departure reserves milk/slots, and payment becomes
 // claimable only after the server clock reaches arrival. All prices are derived
 // from authoritative state, never from client-provided totals.
-import {boardOrders,dailyOrderStatus,orderDay} from './order-board.mjs?v=2421';
+import {boardOrders,dailyOrderStatus,orderDay} from './order-board.mjs?v=2500';
 import {cityIndex} from './farm-rules.mjs?v=2421';
-import {ensureProduction} from './production.mjs?v=2421';
+import {ensureProduction} from './production.mjs?v=2500';
 import {addXP} from './farm-play.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {tutorialStep} from './tutorial-core.mjs?v=2415';
+import {tutorialStep} from './tutorial-core.mjs?v=2500';
 const grades=['raw','chilled','certified'];
 const customerLabels=['Кофейни','Пекарни','Фермерские магазины','Сыроварни','Кондитерские','Молочные заводы'];
 const cityKey=s=>s.network?.active||'kirov';
@@ -68,7 +70,7 @@ function allocate(s,orders){
 export function quoteDispatch(s,ids,now=Date.now()){
  const bad=reason=>({ready:false,reason,ids:Array.isArray(ids)?ids.filter(slotId):[]});
  if(!dispatchUnlocked(s))return bad('Нужны 2 коровы и охладитель после обучения');
- if(!idsOk(ids))return bad('Выбери 2–3 разных заказа');
+ if(!idsOk(ids))return bad('Выбери 2–3 разных заказа');if(activeBoardPickup(s,now))return bad('Покупатель забирает молоко — дождись отъезда');
  const r=record(s);if(r.pending)return bad('Молоковоз уже в пути; сначала получи оплату');
  const offers=dispatchOffers(s,now),orders=ids.map(i=>offers[i]);
  if(orders.some(o=>!o||o.training||o.done||o.limit||o.lock||o.wait))return bad('Один из заказов больше недоступен');
@@ -81,8 +83,8 @@ export function quoteDispatch(s,ids,now=Date.now()){
  const demandBonus=Math.round(orders.reduce((sum,o)=>sum+(o.grade===demand.grade?o.reward*demand.bonus:0),0));
  const loyaltyBonus=Math.round(orders.reduce((sum,o)=>sum+o.reward*o.loyalty*.025,0));
  // Route efficiency matters: good paths earn up to 8%, distant zigzags 0%.
- const routeBonus=Math.round(base*(Math.max(0,Math.min(.08,(ratio-.65)*.08/.35))+managementScenarioBonus(s,'logistics')));
- const duration=Math.min(90,Math.max(15,Math.round((9+km*1.25+ids.length*3)*managementTime(s,'dispatch'))));
+ const routeBonus=Math.round(base*(Math.max(0,Math.min(.08,(ratio-.65)*.08/.35))+managementScenarioBonus(s,'logistics')+strategyBonus(s,'route')));
+ const duration=Math.min(90,Math.max(15,Math.round((9+km*1.25+ids.length*3)*managementTime(s,'dispatch')*strategyTime(s,'dispatch'))));
  return {ready:true,ids:[...ids],orders:orders.map(o=>({id:o.id,name:o.name,grade:o.grade,milk:o.milk,x:o.x,y:o.y})),stock,milk,capacity,km,optimalKm,efficient,base,demandBonus,loyaltyBonus,routeBonus,reward:base+demandBonus+loyaltyBonus+routeBonus,duration,rep:orders.reduce((x,o)=>x+o.rep,0),origin:depot};
 }
 export function startDispatch(s,ids,now=Date.now()){

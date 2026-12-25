@@ -1,7 +1,7 @@
 import {recordCommand} from './command-capture.mjs?v=241';
 import {shopProducts,productById,productPrice} from './catalog.mjs?v=2421';
 import {cityFactor,cityIndex} from './farm-rules.mjs?v=2421';
-import {orderDay,nextOrderDay} from './order-board.mjs?v=2421';
+import {orderDay,nextOrderDay} from './order-board.mjs?v=2500';
 import {addXP} from './farm-play.mjs?v=2421';
 // Real product names and descriptions come from the supplied knowledge book.
 // Situations and controls are fictional, intentionally not use instructions,

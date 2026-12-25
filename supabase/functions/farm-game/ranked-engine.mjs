@@ -1,3 +1,7 @@
+import {startMiniGame,cancelMiniGame,finishMiniGame} from './mini-games.mjs';
+import {startProcessing,collectProcessing,sellLocalMarket} from './processing-market.mjs';
+import {situationOffer,auctionOffer,chooseSituation,dismissSituation,fulfillAuction} from './farm-opportunities.mjs';
+import {setFarmStrategy,fulfillCityOpportunity,enterWeeklyLeague,claimWeeklyMedal} from './strategy-weekly.mjs';
 import {claimDiscovery,claimSeasonFair} from './farm-discovery.mjs';
 import {setShift,configureEquipment,setLoadout} from './farm-management.mjs';
 import {startDispatch,claimDispatch,acceptCooperative} from './dispatch-game.mjs';
@@ -10,7 +14,7 @@ import {ensureNetwork,totalUpgrades,cities,travel,recordCityRevenue,recordCityOr
 import {ensurePlay,claimMarket} from './farm-play.mjs';
 import {ensureCampaign,buyProduct,answerScenario,claimDaily,claimFlyEvent,claimAdvancedCase,claimGameChallenge,dayKey} from './campaign.mjs';
 import {shopProducts} from './catalog.mjs';
-import {fulfillBoard,discardBoard} from './order-board.mjs';
+import {fulfillBoard,discardBoard,startBoardPickup,settleBoardPickups} from './order-board.mjs';
 import {claimAchievement,featureUnlocked} from './achievements.mjs';
 import {claimCityAchievement} from './city-achievements.mjs';
 import {fulfillFestival,fulfillContract,contractOrder} from './special-orders.mjs';
@@ -26,14 +30,28 @@ function challenge(s,raw,now){s.rankChallenge=raw?.day===dayKey(now)?raw:{day:da
 export function freshRanked(now=Date.now()){let s=fresh(now);ensureEconomy(s,true);init(s);challenge(s,null,now);return s;}
 export function advanceRanked(raw,now=Date.now()){
  const {state:s}=restore(JSON.stringify(raw),now);init(s);challenge(s,raw.rankChallenge,now);s.rankRefill=raw.rankRefill||{};
- const pending=claimMarket(s,now);if(pending)recordCityRevenue(s,pending);
- tutorialStep(s);contractOrder(s,now,{activate:true});expertVisit(s,now);return s;
+ settleBoardPickups(s,now);const pending=claimMarket(s,now);if(pending)recordCityRevenue(s,pending);
+ tutorialStep(s);contractOrder(s,now,{activate:true});expertVisit(s,now);situationOffer(s,now);auctionOffer(s,now,{activate:true});return s;
 }
 export function rankProgress(s){return {score:totalUpgrades(s.levels)+Object.values(s.network.farms||{}).reduce((a,f)=>a+totalUpgrades(f.levels),0),cities:s.network.unlocked.length,xp:s.network.xp||0,orders:s.orders||0};}
 const text=(v)=>typeof v==='string'&&v.length<=120?v:null;
 function execute(s,cmd,now){
  const [a,b,c]=cmd.args||[],learning=tutorialStep(s),lv=s.levels;
  switch(cmd.kind){
+ case 'startMiniGame':return startMiniGame(s,a,now);
+ case 'cancelMiniGame':return cancelMiniGame(s,now);
+ case 'finishMiniGame':return finishMiniGame(s,a,b,now);
+ case 'startProcessing':return !learning&&typeof a==='string'&&startProcessing(s,a,now);
+ case 'collectProcessing':return !learning&&collectProcessing(s,now);
+ case 'sellLocalMarket':return !learning&&typeof a==='string'&&sellLocalMarket(s,a,now);
+ case 'chooseSituation':return !learning&&text(a)&&text(b)&&chooseSituation(s,a,b,now);
+ case 'dismissSituation':return !learning&&text(a)&&dismissSituation(s,a,now);
+ case 'fulfillAuction':return !learning&&text(a)&&text(b)?fulfillAuction(s,a,b,now):0;
+ case 'setFarmStrategy':return !learning&&text(a)&&setFarmStrategy(s,a,now);
+ case 'fulfillCityOpportunity':return !learning?fulfillCityOpportunity(s):0;
+ case 'enterWeeklyLeague':return !learning&&text(a)&&enterWeeklyLeague(s,a,now);
+ case 'claimWeeklyMedal':return !learning&&claimWeeklyMedal(s,now);
+
  case 'buyEconomic':{if(!upgradeIds.has(a)||!tutorialAllowsUpgrade(s,false,a))return false;const old=lv[a]||0,ok=buyEconomic(s,a);if(ok&&lv[a]>old)queueIntro(s,a,old);return ok;}
  case 'milkBatch':return milkBatch(s);
  case 'sellMarket':{const n=sellMarket(s);if(n)recordCityRevenue(s,n);return n;}
@@ -41,6 +59,7 @@ function execute(s,cmd,now){
  case 'startCooling':return startCooling(s);
  case 'startSensorCheck':return startSensorCheck(s);
  case 'setSensorAuto':return typeof a==='boolean'&&setSensorAuto(s,a);
+ case 'startBoardPickup':return Number.isInteger(a)&&a>=0&&a<6?startBoardPickup(s,a,now):false;
  case 'fulfillBoard':return Number.isInteger(a)&&a>=0&&a<6?fulfillBoard(s,a,now):0;
  case 'discardBoard':return Number.isInteger(a)&&a>=0&&a<6&&discardBoard(s,a,now);
  case 'fulfillMarket':return false; // retired interface cannot bypass the daily board

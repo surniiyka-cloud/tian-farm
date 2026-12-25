@@ -1,5 +1,5 @@
-import {cities,ensureNetwork} from './network.mjs?v=2421';
-import {newProduction} from './production.mjs?v=2421';
+import {cities,ensureNetwork} from './network.mjs?v=2500';
+import {newProduction} from './production.mjs?v=2500';
 import {penLevelFor,cityHerdLimit} from './farm-rules.mjs?v=2421';
 export const PREVIEW_KEY='tian-farm-all-cities-preview-v1';
 export function previewLevels(index){const cap=index+1,cow=Math.min(cityHerdLimit(index),Math.max(6,cap));return{cow,barn:cap,milker:cap,cooler:cap,lab:cap,pen:Math.max(5,penLevelFor(cow)),staff:cap,care:15,feeder:index,drinker:index,territory:index};}

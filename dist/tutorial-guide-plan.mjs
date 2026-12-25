@@ -1,7 +1,7 @@
-import {trainingPrice} from './tutorial-core.mjs?v=2415';
-import {price} from './game.mjs?v=2421';
-import {saleQuote} from './economy.mjs?v=2421';
-import {boardOrders} from './order-board.mjs?v=2421';
+import {trainingPrice} from './tutorial-core.mjs?v=2500';
+import {price} from './game.mjs?v=2500';
+import {saleQuote} from './economy.mjs?v=2500';
+import {boardOrders} from './order-board.mjs?v=2500';
 
 export function guidePlan(s,step,fmt=String){
  const p=s.production||{}, t=s.tutorial||{}, qty=saleQuote(s).total;
@@ -32,5 +32,5 @@ export function guidePlan(s,step,fmt=String){
   return milk(name,short+description);
  }
  if(step==='map')return plan('Посмотри карту городов','На карте видны требования для открытия следующего города.','farm','#region-map',{map:true});
- return plan('Отлично, ты освоил основы!','Твоя цель — Москва. Продавай молоко, улучшай оборудование и выполняй цели городов. Следующая цель всегда видна на ферме.','farm',null,{finish:true});
+ return plan('Отлично, ты освоил основы!','Твоя цель — Москва. Теперь откроются «Дела фермы»: там всегда есть подсказка, чем заняться дальше. Пока техника работает, выбирай короткие задания и готовь поставки.','farm',null,{finish:true});
 }
