@@ -1,12 +1,12 @@
-import {managementTankCapacity} from './farm-management.mjs?v=2419';
+import {managementTankCapacity} from './farm-management.mjs?v=2421';
 import {trainingDelivery} from './tutorial-core.mjs?v=2415';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {localBonus} from './regional-perks.mjs?v=2418';
-import {bookBonuses} from './catalog.mjs?v=241';
-import {cityIndex} from './farm-rules.mjs?v=241';
-import {addXP} from './farm-play.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2419';
-import {ensureProduction} from './production.mjs?v=2419';
+import {localBonus} from './regional-perks.mjs?v=2421';
+import {bookBonuses} from './catalog.mjs?v=2421';
+import {cityIndex} from './farm-rules.mjs?v=2421';
+import {addXP} from './farm-play.mjs?v=2421';
+import {saleQuote} from './economy.mjs?v=2421';
+import {ensureProduction} from './production.mjs?v=2421';
 const slots=[
  {grade:'raw',amount:12,customer:'Кафе',names:['Кофейня «Утро»','Пекарня «Колос»','Кафе «Ваниль»']},
  {grade:'raw',amount:18,customer:'Пекарня',names:['Пекарня «Хлебный дом»','Кондитерская «Сладко»','Пекарня «Булочка»']},

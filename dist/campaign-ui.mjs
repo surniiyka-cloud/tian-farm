@@ -1,9 +1,10 @@
-import {rankChallengeStart} from './ranked-challenges.mjs?v=241';
-import {ensureProduction,SENSOR_PACK_SIZE} from './production.mjs?v=2419';
-import {productPrice,bonusLabel,bookBonuses,effectNames,shopProducts} from './catalog.mjs?v=241';
-import {initChallenges} from './challenge-ui.mjs?v=2419';
-import {products,scenarios,routes,ensureCampaign,buyProduct,currentScenario,answerScenario,routeQuote,deliverRoute,dailyGoals,claimDaily,claimFlyEvent} from './campaign.mjs?v=2419';
-import {farmLevel} from './game.mjs?v=2420';
+import {rankChallengeStart} from './ranked-challenges.mjs?v=2421';
+import {ensureProduction,SENSOR_PACK_SIZE} from './production.mjs?v=2421';
+import {productPrice,bonusLabel,bookBonuses,effectNames,shopProducts} from './catalog.mjs?v=2421';
+import {initChallenges} from './challenge-ui.mjs?v=2421';
+import {products,scenarios,routes,ensureCampaign,buyProduct,currentScenario,answerScenario,routeQuote,deliverRoute,dailyGoals,claimDaily,claimFlyEvent} from './campaign.mjs?v=2421';
+import {farmLevel} from './game.mjs?v=2421';
+import {activeLoadout,managementUnlocked} from './farm-management.mjs?v=2421';
 export function initCampaignUI({getState,action,notify,fmt,icon,onReward,onSensorPurchase}){
  const $=id=>document.getElementById(id);
  const name=id=>products.find(p=>p.id===id)?.name||id;
@@ -17,9 +18,35 @@ export function initCampaignUI({getState,action,notify,fmt,icon,onReward,onSenso
  $('warehouse-jump').addEventListener('click',()=>tab('catalog'));
 
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let catalogKey='',visibleProducts=[];
- function buildCatalog(){const key=shopProducts.map(p=>p.id).join(',');if(key===catalogKey)return;catalogKey=key;visibleProducts=shopProducts;$('product-list').innerHTML=visibleProducts.map(p=>{const src=p.image?'./products/'+p.image+'.webp':p.photo;return `<article id="product-${p.id}" class="product-card"><span class="product-type">${esc(p.group)}</span><div class="product-art"><img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy"></div><h2>${esc(p.name)}</h2><p>${esc(p.desc)}</p><small class="product-benefit">${esc(bonusLabel(p))}</small><button data-product="${p.id}" class="product-button">${icon('coin')}<span id="product-price-${p.id}"></span></button></article>`;}).join('');}
- $('product-list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){e.target.closest('.product-card').hidden=true;}},true);$('product-list').addEventListener('click',e=>{
+ let catalogKey='',visibleProducts=[],lastBonusKey='',lastGroupsKey='';
+ const groups=[
+   ['open','Доступные товары','Выбери усиление под свою стратегию: уход, надой или продажи.'],
+   ['owned','Твоя коллекция','Постоянный бонус уже работает. Комплект даёт отдельное усиление для задач.'],
+   ['locked','Будут доступны позже','Улучшай ферму, чтобы открыть новые возможности.']
+ ];
+ const productCard=p=>{const src=p.image?'./products/'+p.image+'.webp':p.photo;return `<article id="product-${p.id}" class="product-card stock-card"><div class="stock-art"><div class="stock-art-chips"><span class="product-type">${esc(p.group)}</span><span class="stock-state" data-stock-state></span></div><div class="product-art"><img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy"></div></div><div class="stock-copy"><h2>${esc(p.name)}</h2><p>${esc(p.desc)}</p></div><div class="stock-effect"><small>ИГРОВОЙ ЭФФЕКТ</small><strong class="product-benefit">${esc(bonusLabel(p))}</strong><span data-stock-stock hidden></span></div><div class="stock-action"><button data-product="${p.id}" class="product-button">${icon('coin')}<span id="product-price-${p.id}"></span></button><button type="button" class="stock-equip" data-stock-config="${p.id}" hidden>Настроить комплект</button><small data-stock-tip></small></div></article>`;};
+ function buildCatalog(){const key=shopProducts.map(p=>p.id).join(',');if(key===catalogKey)return;catalogKey=key;lastGroupsKey='';visibleProducts=shopProducts;$('product-list').innerHTML=groups.map(([id,title,sub])=>`<section class="stock-section" data-stock-section="${id}" hidden><header class="stock-section-head"><div><h2>${title}</h2><p>${sub}</p></div></header><div class="stock-section-grid" data-stock-grid="${id}"></div></section>`).join('')+'<div class="stock-staging" hidden>'+visibleProducts.map(productCard).join('')+'</div>';const strip=$('bonus-strip');strip.innerHTML='<details class="stock-bonus-details"><summary><span class="stock-bonus-emblem">✦</span><span><b>Постоянные бонусы фермы</b><small data-stock-bonus-caption></small></span><i aria-hidden="true">⌄</i></summary><div data-stock-bonuses class="stock-bonus-values"></div></details>';lastBonusKey='';}
+ function renderCatalog(s,c,bonus){
+   buildCatalog();
+   const equipped=activeLoadout(s),config=managementUnlocked(s),tests=ensureProduction(s).tests,level=farmLevel(s),states=[];
+   const activeBonuses=Object.entries(bonus).filter(([,v])=>v),bonusKey=JSON.stringify(activeBonuses);
+   if(lastBonusKey!==bonusKey){lastBonusKey=bonusKey;const strip=$('bonus-strip');strip.querySelector('[data-stock-bonus-caption]').textContent=activeBonuses.length?'Бонусы работают сразу после покупки':'Купи первый товар для постоянного усиления';strip.querySelector('[data-stock-bonuses]').innerHTML=activeBonuses.length?activeBonuses.map(([k,v])=>`<span><b>${k.endsWith('Cost')||['feed','water','testDiscount','careSpeed'].includes(k)?'−':'+'}${k==='batch'?v:Math.round(v*100)}${k==='batch'?' л':'%'}</b>${esc(effectNames[k])}</span>`).join(''):'<p>Товары улучшают экономику фермы. Расходные тесты 4Sensor используются в лаборатории.</p>';}
+   const manager=$('stock-management'),managerSub=manager.querySelector('small');managerSub.textContent='Выбрать до двух товаров для усиления событий и рейсов. '+equipped.length+' / 2 в комплекте';
+   for(const p of visibleProducts){
+     const card=$('product-'+p.id);if(!card)continue;const btn=card.querySelector('[data-product]'),equip=card.querySelector('[data-stock-config]'),badge=card.querySelector('[data-stock-state]'),tip=card.querySelector('[data-stock-tip]'),stock=card.querySelector('[data-stock-stock]'),consumable=s.rulesRevision===3&&p.id==='test',owned=!consumable&&c.owned.includes(p.id),low=!consumable&&level<p.level,cost=productPrice(s,p),cash=s.money>=cost,full=consumable&&tests>10000-SENSOR_PACK_SIZE,assigned=equipped.includes(p.id),group=owned?'owned':low?'locked':'open';
+     states.push([p.id,group]);card.dataset.stockKind=group;card.classList.toggle('owned',owned);card.classList.toggle('locked',!owned&&low);card.classList.toggle('affordable',!owned&&!low&&cash&&!full);
+     btn.disabled=owned||low||!cash||full;badge.textContent=owned?assigned?'В комплекте':'Куплено':low?'Уровень '+p.level:consumable?'Расходник':cash?'Можно купить':'Нужно накопить';
+     equip.hidden=!owned||!config;equip.textContent=assigned?'В комплекте · изменить':'Настроить комплект';equip.setAttribute('aria-label',(assigned?'Изменить комплект с ':'Настроить комплект с ')+p.name);
+     stock.hidden=!consumable;if(consumable){card.querySelector('.product-benefit').textContent=SENSOR_PACK_SIZE+' игровых проверок';stock.textContent='В наличии: '+fmt(tests)+' тестов';}
+     $('product-price-'+p.id).textContent=owned?'Бонус активен':low?'С уровня '+p.level:full?'Запас заполнен':cash?'Купить · '+fmt(cost):fmt(cost)+' монет';
+     tip.textContent=owned?'Постоянный эффект действует':low?'Ещё '+Math.max(1,p.level-level)+' ур. · '+fmt(cost)+' монет':full?'Используй тесты в лаборатории':!cash?'Не хватает '+fmt(Math.ceil(cost-s.money))+' монет':consumable?'Набор из '+SENSOR_PACK_SIZE+' тестов':'Разовая покупка';
+     btn.setAttribute('aria-label',owned?`${p.name}: бонус активен`:low?`${p.name}: откроется на уровне ${p.level}`:full?'Запас тестов заполнен':`Купить ${p.name} за ${fmt(cost)} игровых монет`);
+   }
+   const key=JSON.stringify(states);if(key!==lastGroupsKey){lastGroupsKey=key;for(const [id,g] of states){const target=document.querySelector('[data-stock-grid="'+g+'"]'),card=$('product-'+id);target.append(card);}for(const [g] of groups){const section=document.querySelector('[data-stock-section="'+g+'"]');section.hidden=!states.some(([id,k])=>k===g&&!$('product-'+id).hidden);}}
+ }
+ $('product-list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){const card=e.target.closest('.product-card');if(card){card.hidden=true;const section=card.closest('.stock-section');if(section&&!section.querySelector('.product-card:not([hidden])'))section.hidden=true;}}},true);
+ $('product-list').addEventListener('click',e=>{
+   const config=e.target.closest('[data-stock-config]');if(config){if(!config.hidden&&!$('stock-management').hidden)$('stock-management').click();return;}
    const b=e.target.closest('[data-product]');if(!b)return;
    action(()=>{let s=getState();const ok=buyProduct(s,b.dataset.product);if(ok&&b.dataset.product==='test'&&s.rulesRevision===3){notify('4Sensor: +'+SENSOR_PACK_SIZE+' игровых тестов');onSensorPurchase?.();}});
  });
@@ -73,15 +100,7 @@ export function initCampaignUI({getState,action,notify,fmt,icon,onReward,onSenso
    const c=ensureCampaign(s);
    if(!flyActive){const unlocked=c.owned.some(id=>id==='fly'||find(id)?.group==='Дезинсекция');$('fly-start').disabled=!unlocked;if(!unlocked)$('fly-start').textContent='Приобрети товар для дезинсекции';else if($('fly-start').textContent.includes('Приобрети'))$('fly-start').textContent='Начать!';}
    $('rep-count').textContent=c.rep;
-   if(!$('panel-catalog').hidden||!catalogKey)buildCatalog();const bonus=bookBonuses(s);$('bonus-strip').innerHTML=Object.entries(bonus).filter(([k,v])=>v).map(([k,v])=>`<span><b>${k.endsWith('Cost')||['feed','water','testDiscount','careSpeed'].includes(k)?'−':'+'}${k==='batch'?v:Math.round(v*100)}${k==='batch'?' л':'%'}</b>${effectNames[k]}</span>`).join('')||'<span>Купленные товары дают игровые бонусы: цена молока, скорость, уход и заказы.</span>';
-   for(const p of visibleProducts){
-     const card=$('product-'+p.id);if(!card)continue;const btn=card.querySelector('button'),consumable=s.rulesRevision===3&&p.id==='test',owned=!consumable&&c.owned.includes(p.id),low=!consumable&&farmLevel(s)<p.level,cost=productPrice(s,p);
-     card.classList.toggle('owned',owned);card.classList.toggle('locked',!owned&&low);
-     btn.disabled=owned||low||s.money<cost||(consumable&&ensureProduction(s).tests>10000-SENSOR_PACK_SIZE);
-     if(consumable){card.querySelector('.product-benefit').textContent='10 тестов · в наличии '+ensureProduction(s).tests;$('product-price-'+p.id).textContent=fmt(cost)+' монет';btn.setAttribute('aria-label','Купить набор из '+SENSOR_PACK_SIZE+' игровых тестов 4Sensor за '+fmt(cost)+' монет');continue;}
-     $('product-price-'+p.id).textContent=owned?'Активен':low?`С ур. ${p.level}`:`${fmt(cost)} монет`;
-     btn.setAttribute('aria-label',owned?`${p.name}: в коллекции`:low?`${p.name}: откроется на уровне ${p.level}`:`Купить ${p.name} за ${fmt(cost)} игровых монет`);
-   }
+   const bonus=bookBonuses(s);renderCatalog(s,c,bonus);
    for(const route of routes){
      const r=routeQuote(s,route.id),card=$('route-'+r.id),btn=card.querySelector('[data-route]');
      $('route-litres-'+r.id).textContent=`${fmt(r.litres)} л`;$('route-pay-'+r.id).textContent=`+${fmt(r.pay)} монет`;

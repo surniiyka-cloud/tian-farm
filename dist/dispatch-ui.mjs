@@ -1,6 +1,6 @@
-import {dispatchOffers,dispatchSummary,quoteDispatch,startDispatch,claimDispatch,acceptCooperative} from './dispatch-game.mjs?v=2419';
-import {grades} from './order-board.mjs?v=2419';
-import {activeCity} from './network.mjs?v=2419';
+import {dispatchOffers,dispatchSummary,quoteDispatch,startDispatch,claimDispatch,acceptCooperative} from './dispatch-game.mjs?v=2421';
+import {grades} from './order-board.mjs?v=2421';
+import {activeCity} from './network.mjs?v=2421';
 export function initDispatchUI({getState,action,fmt,notify,onReward,onDepart}){
  const $=id=>document.getElementById(id),root=$('dispatch-entry'),dialog=$('dispatch-dialog'),body=$('dispatch-body');
  let sel=[],lastCity='',key='',view='route';

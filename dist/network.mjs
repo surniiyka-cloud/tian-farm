@@ -1,10 +1,10 @@
-import {managementTankCapacity} from './farm-management.mjs?v=2419';
+import {managementTankCapacity} from './farm-management.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {cityFactor,penLevelFor} from './farm-rules.mjs?v=241';
-import {cleanPlay} from './farm-play.mjs?v=241';
-import {ensureProduction,cleanProduction} from './production.mjs?v=2419';
-import {cleanCityClaims} from './city-achievements.mjs?v=241';
-import {cleanBoard} from './order-board.mjs?v=2419';
+import {cityFactor,penLevelFor} from './farm-rules.mjs?v=2421';
+import {cleanPlay} from './farm-play.mjs?v=2421';
+import {ensureProduction,cleanProduction} from './production.mjs?v=2421';
+import {cleanCityClaims} from './city-achievements.mjs?v=2421';
+import {cleanBoard} from './order-board.mjs?v=2421';
 // Cities reflect the company's published regional contacts. Themes are fictional
 // game environments inspired by the regions, not representations of real offices.
 export const cities=[

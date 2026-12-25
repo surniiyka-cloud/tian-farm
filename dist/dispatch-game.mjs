@@ -1,12 +1,12 @@
-import {managementTime,managementScenarioBonus} from './farm-management.mjs?v=2419';
+import {managementTime,managementScenarioBonus} from './farm-management.mjs?v=2421';
 // Delivery routes use the same six real order slots and milk inventory as the
 // existing order board. A departure reserves milk/slots, and payment becomes
 // claimable only after the server clock reaches arrival. All prices are derived
 // from authoritative state, never from client-provided totals.
-import {boardOrders,dailyOrderStatus,orderDay} from './order-board.mjs?v=2419';
-import {cityIndex} from './farm-rules.mjs?v=241';
-import {ensureProduction} from './production.mjs?v=2419';
-import {addXP} from './farm-play.mjs?v=241';
+import {boardOrders,dailyOrderStatus,orderDay} from './order-board.mjs?v=2421';
+import {cityIndex} from './farm-rules.mjs?v=2421';
+import {ensureProduction} from './production.mjs?v=2421';
+import {addXP} from './farm-play.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 const grades=['raw','chilled','certified'];

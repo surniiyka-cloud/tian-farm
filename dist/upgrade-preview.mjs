@@ -1,10 +1,10 @@
-import {managementTankCapacity} from './farm-management.mjs?v=2419';
+import {managementTankCapacity} from './farm-management.mjs?v=2421';
 
-import {investmentPlan,recordInvestment} from './upgrade-investments.mjs?v=2414';
-import {upgradeRequirement,marketUnitPrices,territoryBonus} from './economy.mjs?v=2419';
-import {productionSize,milkingCycle,autoCoolingTime,feederSaving,drinkerSaving,careInterval,labDuration,labCapacity} from './production.mjs?v=2419';
-import {penCapacity,cityIndex,hasVisualTransition} from './farm-rules.mjs?v=241';
-import {landscapingProfile} from './landscape-upgrades.mjs?v=2412';
+import {investmentPlan,recordInvestment} from './upgrade-investments.mjs?v=2421';
+import {upgradeRequirement,marketUnitPrices,territoryBonus} from './economy.mjs?v=2421';
+import {productionSize,milkingCycle,autoCoolingTime,feederSaving,drinkerSaving,careInterval,labDuration,labCapacity} from './production.mjs?v=2421';
+import {penCapacity,cityIndex,hasVisualTransition} from './farm-rules.mjs?v=2421';
+import {landscapingProfile} from './landscape-upgrades.mjs?v=2421';
 const n=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v);
 const v=(x,unit)=>n(x)+(unit?' '+unit:'');
 const row=(label,before,after)=>({label,before,after,changed:before!==after});

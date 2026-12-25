@@ -1,6 +1,6 @@
 import {recordCommand} from './command-capture.mjs?v=241';
-import {shopProducts} from './catalog.mjs?v=241';
-import {cityIndex} from './farm-rules.mjs?v=241';
+import {shopProducts} from './catalog.mjs?v=2421';
+import {cityIndex} from './farm-rules.mjs?v=2421';
 export function rankChallengeStart(s,id,now=Date.now()){
  recordCommand('challengeStart',[id]);
  if(!s.ranked||!s.rankChallenge||!['memory','sort','fly'].includes(id))return false;

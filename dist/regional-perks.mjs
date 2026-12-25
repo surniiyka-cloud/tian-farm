@@ -1,4 +1,4 @@
-import {cityIndex} from './farm-rules.mjs?v=241';
+import {cityIndex} from './farm-rules.mjs?v=2421';
 // A speciality is local to the active farm; standard Kirov economy is unchanged.
 const profiles=[
  ['contract',.08,'Вятские партнёры','+8% к особым контрактам'],

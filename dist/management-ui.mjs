@@ -1,8 +1,8 @@
-import {managementOptions,setShift,configureEquipment,setLoadout} from './farm-management.mjs?v=2419';
-import {productById} from './catalog.mjs?v=241';
-import {expertProductImage} from './expert.mjs?v=2419';
+import {managementOptions,setShift,configureEquipment,setLoadout} from './farm-management.mjs?v=2421';
+import {productById} from './catalog.mjs?v=2421';
+import {expertProductImage} from './expert.mjs?v=2421';
 import {staffCard,coolerCard,labCard} from './passports.mjs?v=241';
-import {activeCity} from './network.mjs?v=2419';
+import {activeCity} from './network.mjs?v=2421';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function initManagementUI({getState,action,notify}){
  const d=document.getElementById('management-dialog'),b=document.getElementById('management-body');let roles=[],load=[],tab='staff';

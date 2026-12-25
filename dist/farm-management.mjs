@@ -1,7 +1,7 @@
 // Optional city management. Defaults preserve the original economy exactly.
 // All equipment/product choices are server-validated against the actual farm
 // and owned permanent catalog items; no stock is granted by equipping it.
-import {shopProducts,productById} from './catalog.mjs?v=241';
+import {shopProducts,productById} from './catalog.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 const CITY_IDS=['kirov','kazan','ufa','perm','ekb','novosibirsk','barnaul','krasnoyarsk','penza','volgograd','stavropol','krasnodar','rostov','voronezh','bryansk','vladimir','nizhny','vologda','spb','moscow'];

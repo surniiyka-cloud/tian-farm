@@ -2,9 +2,10 @@
 // than framing the same empty square in every city. No collision or economic
 // state is changed: all paths and objects preserve the existing movement lanes.
 import * as T from './vendor/three/three.module.min.mjs';
-import {developmentPlan,developmentClearance,villageClearance,wildlifePaths} from './world-development.mjs?v=2414';
-import {dryTreePosition} from './landscape-layout.mjs?v=245';
-import {landscapingPlan} from './landscape-upgrades.mjs?v=2412';
+import {developmentPlan,developmentClearance,villageClearance,wildlifePaths} from './world-development.mjs?v=2421';
+import {dryTreePosition} from './landscape-layout.mjs?v=2421';
+import {landscapingPlan} from './landscape-upgrades.mjs?v=2421';
+import {approachPath,trafficClearance,polylineDistance} from './traffic-layout.mjs?v=2421';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function distTo(x,z,a,b,c,d){const dx=c-a,dz=d-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a-dx*t,z-b-dz*t);}
@@ -16,7 +17,7 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
  const left=levels.barn?-8.72:Math.max(-8.72,b.left-3.10);
  const right=levels.lab||grade>=2?10.63:Math.max(b.right+2.12,levels.cooler?6.2:5.8);
  const rear=levels.milker?-7.10:levels.barn||levels.lab||levels.cooler?-6.38:-.97;
- const front=b.front+.74;
+ const front=b.front+1.54;
  const center=(b.left+b.right)/2;
  const pads=[[center,(b.back+b.front)/2,b.width-.17,b.depth-.17,'pasture']];
  if(levels.barn)pads.push([-5.15,-3.35,5.88,4.52,'building']);
@@ -26,7 +27,7 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
 
  // A quiet pedestrian and service route from the foreground to the pen.
  // It follows the expanding paddock, so it never runs through the animals.
- const approach=[[visitorX,.9],[visitorX,b.front+.68],[visitorX,b.front+4.6],[visitorX-.38,b.front+6.35],[visitorX-.82,b.front+8.0]];
+ const approach=approachPath(b,city);
  const lanes=[{points:approach,width:1.04,type:'approach'}];
  // Connect the working aisle to the pen gate and actual doorways.
  const aisleStart=levels.barn?-5.15:visitorX,aisleEnd=levels.lab?8.45:levels.cooler?3.85:1.15;
@@ -64,13 +65,15 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
    if([0,.25,.5,.75,1].every(t=>clear(x+(X-x)*t,z+(Z-z)*t,.15)))fences.push([x,z,X,Z]);
   }
  };
- addFence(left,rear,right,rear);
+ // The rear milk-loading driveway remains open: fence only the barn/cow
+ // side of that boundary and leave a genuine entrance on the service side.
+ addFence(left,rear,levels.cooler?Math.min(right,1.05):right,rear);
  addFence(left,rear,left,front);
- addFence(right,rear,right,front);
- // Short frontage returns frame the entrance without closing the paved
- // walkway, approach lane, visitor road, or truck road.
- addFence(left,front,Math.min(left+1.02,visitorX-.95),front);
- addFence(right-.92,front,right,front);
+ addFence(right,levels.lab?-5.75:rear,right,front);
+ // A coherent front boundary with a broad gateway along the visitor/walking
+ // lane. Trucks never drive across this entrance or the cattle pen.
+ addFence(left,front,visitorX-1.34,front);
+ addFence(visitorX+1.42,front,right,front);
  const shrubs=[],features=[];
  const used=[];
  function freeDecor(x,z,r){
@@ -79,33 +82,18 @@ export function groundsPlan(city,levels,b,development={},trees=[]){
    fences.every(([a,b,c,d])=>distTo(x,z,a,b,c,d)>r+.18);
  }
  function place(list,x,z,r,type,rot=0){if(!freeDecor(x,z,r))return;list.push({x,z,r,type,rot});used.push([x,z,r]);}
- // Background framing is a repeated hedge rhythm with natural breaks,
- // never a row of unrelated tall trees obstructing the foreground.
- for(let x=left+.68;x<=right-.5;x+=1.36)place(shrubs,x,rear+.54,.31+random(x,rear,city.index)*.09,'hedge');
- for(const [x,side] of [[left+.62,0],[right-.66,1]]){
-  for(let z=rear+1.16;z<front-.42;z+=1.45){if((Math.floor(z*2)+side)%4===0)continue;place(shrubs,x,z,.30+random(x,z,city.index)*.12,'shrub',side*Math.PI);}
- }
- // Carefully composed garden corners: a bench with planters and a warm
- // lit post near an entrance, small service supplies by the active cooler.
- // Candidate lists let small early-game and large late-game maps share art.
+ // Low grouped windbreak shrubs belong in sheltered corners and along
+ // the river/outer property edge, not evenly spaced ornamental circles.
+ for(const [x,z,r] of [[left+.80,rear+.85,.42],[left+.77,rear+1.49,.38],[right-.66,front-.52,.46],[right-.91,front-1.24,.39],[left+.68,front-.75,.40],[left+.72,front-1.5,.36]])place(shrubs,x,z,r,'hedge');
  const candidates=[
   ...(levels.barn?[[-2.15,-.85,.43,'logStack'],[-6.50,.95,.43,'logStack'],[-8.10,3.55,.48,'logStack']]:[]),
-  [b.right+1.44,b.front-1.22,.42,'planter'],[b.right+1.42,b.back+1.34,.42,'planter'],
-  [right-1.0,rear+1.38,.47,'planter'],[left+.9,rear+1.36,.47,'planter'],
-  [left+.60,front-.65,.48,'bench',Math.PI/2], [right-.72,front-1.0,.48,'bench',-Math.PI/2],
-  [visitorX-1.38,b.front+.15,.29,'post'],[b.right+1.48,b.front+.12,.29,'post'],
-  [b.right+1.38,b.back-.66,.40,'planter'],[left+.8,b.back+2.82,.38,'planter']
+  ...(levels.cooler?[[5.65,-4.10,.38,'canRack'],[2.12,-4.3,.38,'canRack'],[5.42,-3.0,.38,'canRack']]:[]),
+  [visitorX-1.38,b.front+.42,.29,'post'],[b.right+1.48,b.front+.12,.29,'post']
  ];
- for(const [x,z,r,type,rot=0] of candidates){if(features.length>=4+Math.min(3,grade))break;place(features,x,z,r,type,rot);}
- if(levels.cooler){for(const [x,z] of [[5.65,-4.10],[2.12,-4.3],[5.42,-3.0]])place(features,x,z,.38,'canRack');}
- if(grade>=2&&levels.lab){for(const [x,z] of [[10.0,-2.65],[6.58,-4.2]])place(features,x,z,.43,'planter');}
- // Accent beds just outside the long fence edges: clustered fir shrubs, a
- // few low stone groups, and snowbanks give the footprint a softer outline.
- for(let i=1;i<fences.length;i+=3){const [a,b,c,d]=fences[i],x=(a+c)*.5,z=(b+d)*.5;const side=Math.abs(c-a)>.3?[0,-1]:[x<0?-1:1,0];place(shrubs,x+side[0]*.63,z+side[1]*.63,.40,'shrub');}
- // Natural edging stones and snowdrifts help the compound read as a
- // place, rather than a texture pasted onto one flat quadrangle.
- for(let j=0;j<12;j++){const x=j%2?left+.36:right-.36,z=rear+.45+(front-rear-.9)*Math.floor(j/2)/6;place(shrubs,x,z,.22,'stone');}
- const gateZ=b.front+.18,entryPosts=[{x:visitorX-1.42,z:gateZ},{x:visitorX+1.77,z:gateZ}];
+ for(const [x,z,r,type,rot=0] of candidates){if(features.length>=5)break;place(features,x,z,r,type,rot);}
+ // Gateposts stand on the line of the frontage fence, leaving an open
+ // span at least 2.6 units wide. The seasonal sleigh passes unhindered.
+ const gateZ=front,entryPosts=[{x:visitorX-1.42,z:gateZ},{x:visitorX+1.42,z:gateZ}];
  const entry=entryPosts.every(({x,z})=>dryTreePosition(city,x,z,.63)&&villageClearance(city,x,z,.18)&&animalClear(x,z,.18)&&!reserves.some(q=>inRect(x,z,.11,q))&&landscape.paths.every(([a,b,c,d,w])=>distTo(x,z,a,b,c,d)>w*.5+.11))?entryPosts:[];
  return {grade,left,right,rear,front,pads,lanes,fences,shrubs,features,entry};
 }
@@ -158,16 +146,23 @@ export function makeFarmGrounds(parent,city,levels,bounds,winter,development={},
  const box=(b,col,x,y,z,w,h,d,ry=0)=>b.put(boxGeo,col,x,y,z,w,h,d,0,ry,0);
  const ball=(b,col,x,y,z,w,h,d,ry=0)=>b.put(sphereGeo,col,x,y,z,w,h,d,0,ry,0);
  const flat=(col,x,z,w,d,r,y)=>{const g=roundedRect(w,d,r);ground.put(g,col,x,y,z);g.dispose();};
- const palette=winter?{pasture:[0x937e59,0xc0ac82,0xb6a37a],building:[0x907760,0xbba68f,0xa69174],service:[0x88938b,0xb1b5a0,0x9ca48b],path:[0xa4855d,0xc4a679],stone:[0x7d8f8e,0xe8f1f3]}:{pasture:[0x849e65,0xa7ba76,0x97ad63],building:[0xc7ba8a,0xe0caa4,0xcdbb97],service:[0xb1bca6,0xcbd1b8,0xb7c4a8],path:[0xbea680,0xd5bc91],stone:[0xb9a68c,0xd3c5a5]};
- // Continuous service courtyard joins the installed barn, equipment and lab.
- // It leaves the animal yard and the surrounding seasonal park distinct.
+ const palette=winter?{pasture:[0xc4c9bd,0xaea28b,0xb7aa93],building:[0x9a9488,0xb4ada0,0xa8a092],service:[0x939c92,0xb8bab0,0xa3a99b],path:[0x948a79,0xb2a58f],stone:[0x7d8f8e,0xe8f1f3]}:{pasture:[0x849e65,0xa7ba76,0x97ad63],building:[0xc7ba8a,0xe0caa4,0xcdbb97],service:[0xb1bca6,0xcbd1b8,0xb7c4a8],path:[0xbea680,0xd5bc91],stone:[0xb9a68c,0xd3c5a5]};
+ // A single compact, load-bearing gravel court beneath the working
+ // buildings. There are no independent decorative platforms under each
+ // building. The paddock is earth with irregular trampled winter margins.
  const buildings=plan.pads.filter(q=>q[4]!=='pasture');
- if(buildings.length){const a=Math.min(...buildings.map(q=>q[0]-q[2]*.5))-.25,c=Math.max(...buildings.map(q=>q[0]+q[2]*.5))+.25,d=Math.min(...buildings.map(q=>q[1]-q[3]*.5))-.22,z1=.93;
-  flat(winter?0x9f9077:0xb8a781,(a+c)/2,(d+z1)/2,c-a,z1-d,.78,-.006);flat(winter?0xb7a58b:0xc9b58e,(a+c)/2,(d+z1)/2,c-a-.23,z1-d-.22,.68,-.003);}
- // Warm, rounded site pads and a readable pasture. Existing upgrade
- // paving is higher than these natural worn-in base surfaces.
- for(const [x,z,w,d,type] of plan.pads){const c=palette[type];flat(c[0],x,z,w+.14,d+.14,.45,.001);flat(c[1],x,z,w-.10,d-.10,.43,.003);flat(c[2],x,z,w-.35,d-.35,.40,.005);
-  if(type==='pasture')for(let i=0;i<15;i++){const rx=.12+random(i,z,4)*.26,rz=.11+random(i,z,7)*.23,xx=x+(random(i,z,2)-.5)*(w-.8),zz=z+(random(i,x,8)-.5)*(d-.8);ball(ground,winter?0xe5e4d7:0x9db276,xx,.007,zz,rx,.007,rz);}
+ if(buildings.length){const a=Math.min(...buildings.map(q=>q[0]-q[2]*.5))-.19,c=Math.max(...buildings.map(q=>q[0]+q[2]*.5))+.19,d=Math.min(...buildings.map(q=>q[1]-q[3]*.5))-.14,z1=.96;
+  flat(winter?0xaaa79d:0xc2b59b,(a+c)/2,(d+z1)/2,c-a,z1-d,.57,-.006);
+  for(const [x,z,w,depth,type] of buildings){const front=z+depth/2;flat(winter?0xb7b9b1:0xc6c0ad,x,front-.11,Math.max(.7,w-.26),.65,.10,.003);}
+ }
+ const pasture=plan.pads[0];if(pasture){const [x,z,w,d]=pasture,c=palette.pasture;
+  flat(c[0],x,z,w+.14,d+.14,.37,.001);flat(c[1],x,z,w-.19,d-.23,.36,.003);
+  for(let i=0;i<32;i++){const side=i%4,t=random(i,z,4),rx=.14+random(i,z,7)*.34,rz=.10+random(i,x,8)*.21;
+   const xx=side<2?x+(t-.5)*(w-.30):x+(side===2?-1:1)*(w*.5-.24-random(i,z,5)*.24);
+   const zz=side>=2?z+(t-.5)*(d-.30):z+(side===0?-1:1)*(d*.5-.21-random(i,x,5)*.25);
+   ball(ground,winter?0xe0e5df:0x9cb276,xx,.007,zz,rx,.007,rz);
+  }
+  for(let i=0;i<16;i++){const a=random(i,z,12),b=random(i,x,15),xx=x+(a-.5)*(w-.9),zz=z+(b-.5)*(d-.8);ball(ground,winter?0x9d947f:0x8c9f61,xx,.006,zz,.07+random(i,z,14)*.09,.005,.12);}
  }
  for(const [i,lane] of plan.lanes.entries()){
   // Long continuous shapes, not a row of floating stepping disks.

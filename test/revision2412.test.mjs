@@ -20,6 +20,6 @@ test('invested development increases without changing authoritative thresholds',
 test('render updates for partial payments; actual caps replace price with MAX',()=>{
  const read=p=>readFileSync(new URL('../dist/'+p,import.meta.url),'utf8');
  assert.match(read('farm3d.mjs'),/territory-paid:'\+landscapeDevelopment\(s\)\.paid/);
- assert.match(read('app.mjs'),/maxed\?'MAX':cost/);assert.match(read('app.mjs'),/label\.textContent=maxed\?'':/);
+ assert.match(read('app.mjs'),/maxed\?'MAX':cost/);assert.match(read('app.mjs'),/label\.textContent=maxed(?:\|\|reason)?\?'':/);
  assert.match(read('style.css'),/\.buy-button\.max-upgrade svg\{display:none!important\}/);
 });

@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dce8df"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="ТИАН-Ферма — 3D-ферма в браузере. Развивай хозяйство, поставляй молоко и открой 20 городов.">
-<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=2420">
+<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=2421">
 </head><body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <symbol id="i-milk" viewBox="0 0 24 24"><path d="M9 3h6v4l3 5v8H6v-8l3-5Z"/><path d="M9 7h6M6 13h12M9 17h6"/></symbol>
@@ -53,8 +53,8 @@
    </div>
   </section>
   <section id="panel-upgrades" class="screen menu-screen" aria-label="Улучшения" hidden>
-   <div class="screen-heading"><h1>Развитие фермы</h1><p>Каждая покупка меняет характеристики. Слева — сейчас, справа — после покупки.</p></div>
-   <div class="development-overview"><div><strong id="development-level">Уровень фермы 1</strong><small>За каждые 3 завершённых уровня улучшений +1 уровень фермы</small></div><div><b id="development-grade">Этап 1 из 6</b><span id="development-next"></span><span class="development-meter"><i id="development-meter"></i></span></div><small>Полоски на карточках показывают прогресс <b>внешнего вида</b>. Характеристики улучшаются при каждом вложении.</small></div><div id="evolution-preview" class="evolution-preview" hidden><div><small>ФЕРМА ВЫРОСЛА</small><b id="evolution-text"></b></div><button id="view-farm-changes">Посмотреть</button></div><div id="upgrade-list" class="upgrade-grid"></div><h2 class="build-title" hidden>Поля и корм</h2><div class="farm-build-grid" hidden><article><span class="build-art">🌱</span><div><h3>Грядка</h3><small id="build-plot-count">0/6</small><p>Выращивай пшеницу и клевер</p></div><button id="build-plot"><svg><use href="#i-coin"/></svg><b id="build-plot-cost">25</b></button></article><article><span class="build-art">🧺</span><div><h3>Кормоцех</h3><small id="build-mixer-count">Не построен</small><p>Превращай урожай в корм</p></div><button id="build-mixer"><svg><use href="#i-coin"/></svg><b id="build-mixer-cost">65</b></button></article></div>
+   <div class="screen-heading development-heading"><span class="heading-kicker">МАСТЕРСКАЯ ХОЗЯЙСТВА</span><h1>Развитие фермы</h1><p>Выбирай объект и сравнивай пользу улучшения перед покупкой.</p></div>
+   <div class="development-overview"><div class="development-level-card"><span class="development-crest"><svg aria-hidden="true"><use href="#i-leaf"/></svg></span><div><small>ТВОЁ ХОЗЯЙСТВО</small><strong id="development-level">Уровень фермы 1</strong><small>3 завершённых улучшения = +1 уровень</small></div></div><div class="development-stage-card"><b id="development-grade">Этап 1 из 6</b><span id="development-next"></span><span class="development-meter"><i id="development-meter"></i></span></div><small class="development-hint"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Каждое вложение улучшает параметры. Полная шкала открывает <b>новый облик</b>.</span></small></div><div id="evolution-preview" class="evolution-preview" hidden><div><small>ФЕРМА ВЫРОСЛА</small><b id="evolution-text"></b></div><button id="view-farm-changes">Посмотреть</button></div><div class="upgrade-section-heading"><h2>Постройки и улучшения</h2><span id="available-upgrades"></span></div><div id="upgrade-list" class="upgrade-grid"></div><h2 class="build-title" hidden>Поля и корм</h2><div class="farm-build-grid" hidden><article><span class="build-art">🌱</span><div><h3>Грядка</h3><small id="build-plot-count">0/6</small><p>Выращивай пшеницу и клевер</p></div><button id="build-plot"><svg><use href="#i-coin"/></svg><b id="build-plot-cost">25</b></button></article><article><span class="build-art">🧺</span><div><h3>Кормоцех</h3><small id="build-mixer-count">Не построен</small><p>Превращай урожай в корм</p></div><button id="build-mixer"><svg><use href="#i-coin"/></svg><b id="build-mixer-cost">65</b></button></article></div>
    <div class="partner"><img src="./brand/logo-color.svg" alt="ТИАН-Трейд"><span>Партнёр успешных фермеров<small>Технологии · Инновации · Аналитика · Наука</small></span></div>
   </section>
   <section id="panel-catalog" class="screen menu-screen catalog-screen" aria-label="Фирменный склад" hidden>
@@ -96,10 +96,10 @@
   </section>
  </main>
  <nav class="bottom-nav" aria-label="Игровые экраны">
-  <button id="farm-view" class="tab active" data-tab="farm" aria-current="page"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-cow"/></svg></span><span>Ферма</span></button>
-  <button class="tab" data-tab="upgrades"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-leaf"/></svg><span id="buy-badge" class="nav-badge" hidden>!</span></span><span>Развитие</span></button>
-  <button class="tab" data-tab="catalog"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span>Склад</span></button><button class="tab" data-tab="orders"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-box"/></svg><span id="order-dot" class="nav-badge" hidden>!</span></span><span>Заказы</span></button>
-  <button class="tab" data-tab="awards"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-cup"/></svg><span id="award-dot" class="nav-badge" hidden>!</span></span><span>Достижения</span></button><button class="tab" data-tab="academy" hidden><span class="nav-icon"><svg aria-hidden="true"><use href="#i-lab"/></svg></span><span>Академия</span></button><button class="tab" data-tab="event" hidden><span class="nav-icon"><svg aria-hidden="true"><use href="#i-star"/></svg></span><span>Испытания</span></button>
+  <button id="farm-view" class="tab active" data-tab="farm" aria-label="Ферма" title="Ферма" aria-current="page"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-cow"/></svg></span><span class="nav-label" data-short="Ферма">Ферма</span></button>
+  <button class="tab" data-tab="upgrades" aria-label="Развитие" title="Развитие"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-leaf"/></svg><span id="buy-badge" class="nav-badge" hidden>!</span></span><span class="nav-label" data-short="Развитие">Развитие</span></button>
+  <button class="tab" data-tab="catalog" aria-label="Склад" title="Склад"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span class="nav-label" data-short="Склад">Склад</span></button><button class="tab" data-tab="orders" aria-label="Заказы" title="Заказы"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-box"/></svg><span id="order-dot" class="nav-badge" hidden>!</span></span><span class="nav-label" data-short="Заказы">Заказы</span></button>
+  <button class="tab" data-tab="awards" aria-label="Достижения" title="Достижения"><span class="nav-icon"><svg aria-hidden="true"><use href="#i-cup"/></svg><span id="award-dot" class="nav-badge" hidden>!</span></span><span class="nav-label" data-short="Награды">Достижения</span></button><button class="tab" data-tab="academy" aria-label="Академия" title="Академия" hidden><span class="nav-icon"><svg aria-hidden="true"><use href="#i-lab"/></svg></span><span class="nav-label" data-short="Учёба">Академия</span></button><button class="tab" data-tab="event" aria-label="Испытания" title="Испытания" hidden><span class="nav-icon"><svg aria-hidden="true"><use href="#i-star"/></svg></span><span class="nav-label" data-short="Тесты">Испытания</span></button>
  </nav>
  <div id="toast" class="toast" role="status" aria-live="polite"></div><div id="float-layer" aria-hidden="true"></div>
 </div>
@@ -172,7 +172,7 @@
    <p id="backup-status" role="status" aria-live="polite">Копия хранится только у тебя.</p>
   </section>
  </div>
- <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.4.20 · Обновлённая территория</p></footer>
+ <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.4.21 · Живая ферма</p></footer>
 </dialog>
 <dialog id="rank-dialog" class="rank-dialog" aria-labelledby="rank-title">
  <header class="rank-head"><div id="rank-entry-brand" hidden><img src="./brand/pegasus.svg" alt="" width="90" height="48"><span>ТИАН-ФЕРМА</span></div><div><small>СЕТЬ ПАРТНЁРОВ ТИАН</small><h2 id="rank-title">Рейтинг фермеров</h2><p id="rank-network-mode">Локальная ферма · вне рейтинга</p></div><button id="rank-close" aria-label="Закрыть рейтинг">×</button></header>
@@ -182,5 +182,5 @@
   <p id="rank-status" role="status" aria-live="polite"></p>
   <div class="rank-list-head"><div><h3>Лучшие фермы</h3><small>Рейтинг: сумма уровней улучшений всех хозяйств. При равенстве учитываются открытые города и опыт.</small></div><button id="rank-refresh" type="button" aria-label="Обновить рейтинг">↻</button></div><div id="rank-list" class="rank-list" aria-live="polite"><p class="rank-empty">Загружаем рейтинг…</p></div>
  </div>
-</dialog><script type="module" src="./app.mjs?v=2420"></script>
+</dialog><script type="module" src="./app.mjs?v=2421"></script>
 </body></html>

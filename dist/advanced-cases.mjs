@@ -1,4 +1,4 @@
-import {products} from './catalog.mjs?v=241';
+import {products} from './catalog.mjs?v=2421';
 const find=(name)=>products.find(p=>p.name.toLowerCase()===name.toLowerCase())?.id||products.find(p=>p.name.toLowerCase().includes(name.toLowerCase()))?.id;
 export const cases=[
  {id:'lab-set',title:'Комплект для приёмки молока',story:'Покупатель хочет три разные проверки: остаточное содержание антибиотиков, состав молока и соматические клетки. Собери полный комплект оборудования.',answer:['test','ekomilk','scan'],others:['fly','marker',find('ANKAR BEFORE ECO')]},

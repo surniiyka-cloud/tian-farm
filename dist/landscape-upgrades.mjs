@@ -18,11 +18,11 @@ export function landscapingView(level=0,{paid=0,city=0}={}){
  // Lay paths in the working aisle and outside the fence; no detached islands.
 export function landscapingPlan(level,b,l,development){
  const p=development?landscapingView(level,development):landscapingProfile(level);if(p.surface==='none')return{...p,paths:[],lights:[]};
- const left=b.left-.76,right=b.right+.76,front=b.front+.74,end=l.lab>0?8.45:l.cooler>0?3.85:l.milker>0?1.15:1.15;
+ const left=b.left-1.95,right=b.right+.76,front=b.front+.74,end=l.lab>0?8.45:l.cooler>0?3.85:l.milker>0?1.15:1.15;
  const aisleEnd=p.tier>=2?Math.max(end,right):end;
  const paths=[[-5.15,.35,aisleEnd,.35,1.20],[-5.15,-.95,-5.15,.35,.98],[1.15,.35,1.15,b.back,.94],[left,.35,left,front,.79]];
  if(l.milker>0)paths.push([-.55,-3.75,-.55,.35,.96]);if(l.cooler>0)paths.push([3.85,-2.75,3.85,.35,.96]);if(l.lab>0)paths.push([8.45,-2.75,8.45,.35,.98]);
- if(p.tier>=2)paths.push([left,front,right,front,.86],[right,.35,right,front,.80]);
+ if(p.tier>=2)paths.push([right,.35,right,Math.max(b.back+1.65,Math.min(front,6.2)),.80]);
  // Lamp posts belong beside paths, never in the working aisle, doorways, or pen.
  const positions=[[-3.45,1.25],[2.65,-.65],[b.left-1.63,b.front+1.65],[b.right+1.63,b.front+1.65],[-6.50,-.62],[4.98,-1.30],[b.right+1.65,(b.back+b.front)/2],[b.left-1.65,(b.back+b.front)/2],[9.63,-1.25],[-1.79,-1.48],[-4.0,1.65],[5.3,-.70],[b.left-1.8,b.back+1.6],[b.right+1.8,b.back+1.6],[-6.6,1.75],[b.left+.75,b.front+1.85],[b.right-.75,b.front+1.85]];
  const clear=(x,z)=>{

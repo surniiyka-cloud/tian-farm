@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.mjs';
 import {roadLayout,brickLayout} from './path-layout.mjs?v=241';
-import {landscapingPlan} from './landscape-upgrades.mjs?v=2412';
+import {landscapingPlan} from './landscape-upgrades.mjs?v=2421';
 const matt=(color,roughness=.85,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const paint={sand:matt(0xb99c74),snowSand:matt(0xb7986e),sand2:matt(0xe4cda1),brick:matt(0xb66e52),brick2:matt(0xc48265),brick3:matt(0x9f6250),grout:matt(0xd0bfb0),asphalt:matt(0x687d80),curb:matt(0xc9c9b9),metal:matt(0x40514c,.48,.45),gold:matt(0xc5a467,.55,.3),lamp:matt(0xffdf8d,.3,.04,{emissive:0xffcd6a,emissiveIntensity:.8}),white:matt(0xe4e0ce)};
 paint.lamp.userData.nightLamp=true;

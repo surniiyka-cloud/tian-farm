@@ -1,13 +1,13 @@
-import {managementTankCapacity} from './farm-management.mjs?v=2419';
+import {managementTankCapacity} from './farm-management.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
-import {cityIndex} from './farm-rules.mjs?v=241';
-import {bookBonuses} from './catalog.mjs?v=241';
-import {saleQuote} from './economy.mjs?v=2419';
-import {ensureProduction,hasSensorTests,productionSize,milkingTime,coolingTime,labDuration,labCapacity} from './production.mjs?v=2419';
-import {addXP} from './farm-play.mjs?v=241';
-import {localBonus} from './regional-perks.mjs?v=2418';
-import {orderDay,nextOrderDay} from './order-board.mjs?v=2419';
+import {cityIndex} from './farm-rules.mjs?v=2421';
+import {bookBonuses} from './catalog.mjs?v=2421';
+import {saleQuote} from './economy.mjs?v=2421';
+import {ensureProduction,hasSensorTests,productionSize,milkingTime,coolingTime,labDuration,labCapacity} from './production.mjs?v=2421';
+import {addXP} from './farm-play.mjs?v=2421';
+import {localBonus} from './regional-perks.mjs?v=2421';
+import {orderDay,nextOrderDay} from './order-board.mjs?v=2421';
 const int=(n,max=1e6)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export function cleanSpecial(raw){
  const contracts={},events={},offers={};

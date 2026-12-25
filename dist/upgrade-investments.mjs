@@ -1,4 +1,4 @@
-import {cityIndex,objectStage,hasVisualTransition} from './farm-rules.mjs?v=241';
+import {cityIndex,objectStage,hasVisualTransition} from './farm-rules.mjs?v=2421';
 const ids=new Set(['cow','barn','milker','cooler','lab','staff','care','pen','feeder','drinker','territory']);
 const firstConstruction=new Set(['cow','barn','milker','cooler','lab','staff','care']);
 export function cleanInvestments(raw){

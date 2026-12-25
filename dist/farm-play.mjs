@@ -1,5 +1,5 @@
-import {cityIndex} from './farm-rules.mjs?v=241';
-import {bookBonuses} from './catalog.mjs?v=241';
+import {cityIndex} from './farm-rules.mjs?v=2421';
+import {bookBonuses} from './catalog.mjs?v=2421';
 // A local, fictional farm economy: sow -> harvest -> mix feed -> care -> milk -> sell.
 export const crops={grain:{id:'grain',name:'Пшеница',seconds:14,yield:4,seed:'grain',icon:'🌾'},clover:{id:'clover',name:'Клевер',seconds:23,yield:5,seed:'clover',icon:'☘️'}};
 const int=(n,max=1e9)=>Number.isFinite(n)?Math.min(max,Math.max(0,Math.floor(n))):0;

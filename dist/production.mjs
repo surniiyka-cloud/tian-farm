@@ -1,11 +1,11 @@
-import {managementTankCapacity,managementLabCapacity,equipmentMultiplier,managementTime} from './farm-management.mjs?v=2419';
+import {managementTankCapacity,managementLabCapacity,equipmentMultiplier,managementTime} from './farm-management.mjs?v=2421';
 import {herdBonus} from './herd-profiles.mjs?v=2418';
 import {trainingFastCycle} from './tutorial-core.mjs?v=2415';
-import {effectiveUpgrade,progressBonus} from './upgrade-investments.mjs?v=2414';
+import {effectiveUpgrade,progressBonus} from './upgrade-investments.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {localBonus} from './regional-perks.mjs?v=2418';
-import {bookBonuses,productById,productPrice} from './catalog.mjs?v=241';
-import {ensurePlay,useFeed,addXP} from './farm-play.mjs?v=241';
+import {localBonus} from './regional-perks.mjs?v=2421';
+import {bookBonuses,productById,productPrice} from './catalog.mjs?v=2421';
+import {ensurePlay,useFeed,addXP} from './farm-play.mjs?v=2421';
 /* Fictional gameplay, not a real milk production or laboratory protocol.
    s.milk is ONLY released inventory; all other milk lives in this state. */
 const nonnegative=(n,max=1e9)=>Number.isFinite(n)?Math.min(max,Math.max(0,n)):0;

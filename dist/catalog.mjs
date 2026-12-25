@@ -1,5 +1,5 @@
 import {knowledgeProducts} from './catalog-data.mjs?v=241';
-import {cityPrice} from './farm-rules.mjs?v=241';
+import {cityPrice} from './farm-rules.mjs?v=2421';
 export const baseProducts=[
  {id:'fly',name:'Липучка для мух TIAN',group:'Дезинсекция',desc:'Ловушка для летающих насекомых в помещениях.',cost:40,level:1,rep:1,effect:'care',bonus:4,benefit:'Открывает испытание «Чистый коровник»',image:'fly'},
  {id:'marker',name:'Маркер ANKAR',group:'Стадо',desc:'Цветная маркировка и идентификация животных.',cost:75,level:1,rep:1,effect:'orders',bonus:3,image:'marker'},

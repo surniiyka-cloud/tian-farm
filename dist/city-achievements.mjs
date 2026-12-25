@@ -1,7 +1,7 @@
 import {recordCommand} from './command-capture.mjs?v=241';
 // Local awards use only the selected farm's actual progress, never network-wide
 // totals. The number of regional missions rises by two per city.
-import {cityFactor,cityHerdLimit} from './farm-rules.mjs?v=241';
+import {cityFactor,cityHerdLimit} from './farm-rules.mjs?v=2421';
 const num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0;
 const nice=n=>Math.ceil(n/10)*10;
 const levelOf=levels=>1+Math.floor(Object.values(levels||{}).reduce((a,v)=>a+num(v),0)/3);

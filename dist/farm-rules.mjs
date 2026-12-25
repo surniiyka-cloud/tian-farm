@@ -1,4 +1,4 @@
-import {landscapingProfile,nextLandscaping,landscapeProgress} from './landscape-upgrades.mjs?v=241';
+import {landscapingProfile,nextLandscaping,landscapeProgress} from './landscape-upgrades.mjs?v=2421';
 // Versioned farm rules; legacy saves are migrated without removing existing cows.
 const cityIds=['kirov','kazan','ufa','perm','ekb','novosibirsk','barnaul','krasnoyarsk','penza','volgograd','stavropol','krasnodar','rostov','voronezh','bryansk','vladimir','nizhny','vologda','spb','moscow'];
 export const cityIndex=s=>Math.max(0,cityIds.indexOf(s.network?.active||'kirov'));

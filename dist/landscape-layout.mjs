@@ -1,5 +1,6 @@
 // Continuous natural regional geometry; the river extends beyond every permitted camera view.
-export function riverProfile(z,index=1){return{center:-12.5+Math.sin(z*.105+index*.17)*1.05+Math.cos(z*.051)*.34,halfWidth:1.9+.3*Math.sin(z*.08+index*.11)};}
+import {riverProfile as sharedRiverProfile,trafficClearance} from './traffic-layout.mjs?v=2421';
+export const riverProfile=sharedRiverProfile;
 export function riverVertices(index=1,extra=0){const out=[];for(let z=-125;z<125;z+=1){const a=riverProfile(z,index),b=riverProfile(z+1,index);const al=a.center-a.halfWidth-extra,ar=a.center+a.halfWidth+extra,bl=b.center-b.halfWidth-extra,br=b.center+b.halfWidth+extra;out.push(al,0,z,bl,0,z+1,ar,0,z,ar,0,z,bl,0,z+1,br,0,z+1);}return out;}
 export const themeForCity=c=>({forest:{winter:['#e8f0f3','#b7cbd3'],rock:0xb1c3c4},volga:{winter:['#e5f1f3','#a9c5d2'],rock:0xa8bec5},ural:{winter:['#dee8eb','#b3babf'],rock:0x9ca8af},siberia:{winter:['#f0f7fc','#b1c8da'],rock:0xb1c7d7},field:{winter:['#f0efea','#c4c6b8'],rock:0xbcb8a9},south:{winter:['#e9ede5','#c1ccbc'],rock:0xb0b9a2},north:{winter:['#dcebf1','#a5bcca'],rock:0xa5bac5},capital:{winter:['#e5e9ec','#c0c9d0'],rock:0xaeb8c1}}[c.theme]);
 
@@ -10,7 +11,7 @@ export function dryTreePosition(city,x,z,height=2.5){
  if(!['volga','north'].includes(city.theme))return true;
  const r=riverProfile(z,city.index),canopy=height*.30+.38;
  if(Math.abs(x-r.center)<r.halfWidth+canopy)return false;
- for(const bridge of [-3.4,6.6]){
+ for(const bridge of [-8.9,15.4]){
   const bank=riverProfile(bridge,city.index);
   if(Math.abs(z-bridge)<.72+canopy&&Math.abs(x-bank.center)<bank.halfWidth+.80+canopy)return false;
  }
@@ -27,8 +28,8 @@ export function outerForest(city,existing=[],limit=36){
  grids.sort((a,b)=>Math.hypot((a[0]-1)*.86,a[1]-2)-Math.hypot((b[0]-1)*.86,b[1]-2));
  for(const [gx,gz] of grids){if(points.length>=limit)break;const x=gx+(jitter(gx,gz)-.5)*.8,z=gz+(jitter(gz,gx)-.5)*.8,h=2.25+jitter(gx+2,gz)*1.6;
   if(x>-8.9&&x<11.1&&z>-8.2&&z<13.2)continue;
-  if(z>6&&Math.abs(x-(-2.7+Math.sin((z-5.9)/.65*.27)*1.35))<1.8)continue;
-  if(!dryTreePosition(city,x,z,h))continue;
+
+  if(!dryTreePosition(city,x,z,h)||!trafficClearance(city,x,z,h*.31))continue;
   if(occupied.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.16+.19*(t[2]+h)))continue;
   const point=[x,z,h];points.push(point);occupied.push(point);
  }
@@ -43,11 +44,11 @@ export function perimeterForest(city,existing=[]){
   const x=gx+(hash(gx,gz)-.5)*spacing*.52,z=gz+(hash(gz,gx)-.5)*spacing*.52,h=2.5+hash(gx+4,gz-9)*2.1;
   if(x>-11.5&&x<13&&z>-9.7&&z<15.2)return;
   // Public access road and its continuation (no trees in the approach).
-  if(z>5.5&&Math.abs(x-(-2.7+Math.sin((z-5.9)/.65*.27)*1.35))<2.1+h*.17)return;
+
   if((city.theme==='field'||city.theme==='south')&&Math.abs(x)<16&&z>-5&&z<11)return;
   if(city.theme==='capital'&&Math.abs(x)<16&&z>-15.4&&z<-10)return;
   if((city.theme==='ural'||city.theme==='siberia')&&z<-8&&z>-18&&x>-16&&x<20)return;
-  if(!dryTreePosition(city,x,z,h))return;
+  if(!dryTreePosition(city,x,z,h)||!trafficClearance(city,x,z,h*.31))return;
   if(occupied.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.02+.18*(t[2]+h)))return;
   const point=[x,z,h];points.push(point);occupied.push(point);
  }

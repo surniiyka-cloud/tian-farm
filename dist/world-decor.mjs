@@ -1,7 +1,9 @@
 // Lightweight original stylized scenery. All meshes are decorative; no new
 // hit targets, navigation, money or server operations are introduced.
 import * as T from './vendor/three/three.module.min.mjs';
-import {villagePlan,developmentPlan} from './world-development.mjs?v=2414';
+import {villagePlan,developmentPlan} from './world-development.mjs?v=2421';
+import {trafficPlan,roadBridge,roadSurfaceY,mainRoad,drivewayWidth,footWidth,footBridgeZ,routePose,publicTrafficPose} from './traffic-layout.mjs?v=2421';
+import {riverProfile} from './landscape-layout.mjs?v=2421';
 const material=(color,roughness=.78,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g;};
 const mesh=(p,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);p.add(m);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;return m;};
@@ -41,9 +43,9 @@ function cottage(p,plan,P,winter){
  const path=box(g,.66,.035,1.05,P.sand,0,.04,d/2+.75);
  const smoke=group(g,-.69,h+rise*.60+.57,-.28);return smoke;
 }
-function vehicle(p,P){
- const g=group(p),body=material(0xa9c6c2,.5,.1);
- box(g,1.20,.35,.63,body,0,.36,0);box(g,.63,.36,.57,P.roof,-.07,.65,0);box(g,.047,.22,.46,P.window,.28,.66,0);box(g,.045,.21,.45,P.window,-.41,.66,0);
+function vehicle(p,P,color=0xa9c6c2,van=false){
+ const g=group(p),body=material(color,.5,.1);
+ box(g,1.20,.35,.63,body,0,.36,0);box(g,van?.84:.63,van?.49:.36,.57,van?body:P.roof,-.07,van?.72:.65,0);box(g,.047,.22,.46,P.window,.28,.66,0);box(g,.045,.21,.45,P.window,-.41,.66,0);
  for(const z of [-.30,.30])box(g,.46,.18,.025,P.window,-.06,.68,z);
  const wheels=[];for(const x of [-.39,.39])for(const z of [-.34,.34]){const wheel=group(g,x,.19,z);const tyre=cyl(wheel,.18,.18,.115,P.tire);tyre.rotation.x=Math.PI/2;const hub=cyl(wheel,.088,.088,.12,P.steel);hub.rotation.x=Math.PI/2;wheels.push(wheel);}
  for(const z of [-.20,.20]){box(g,.04,.10,.14,P.lamp,.62,.38,z);box(g,.04,.09,.12,P.orange,-.62,.36,z);}
@@ -54,24 +56,91 @@ function bird(p,P){
  for(const side of [-1,1]){const pivot=group(g,0,0,side*.08),wing=box(pivot,.18,.035,.32,P.dark,-.055,0,side*.16);wing.rotation.y=side*.15;wings.push(pivot);}
  return {g,wings};
 }
+// Continuous road mesh with level changes at the vehicular bridge. Mitered
+// side edges leave no disconnected boxes or steps for cars at intersections.
+function strip(p,points,width,mat,height=()=>.076){
+ const pos=[],idx=[];for(let i=0;i<points.length;i++){const [x,z]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz)||1,y=height(x,z);
+  pos.push(x-dz/n*width*.5,y,z+dx/n*width*.5,x+dz/n*width*.5,y,z-dx/n*width*.5);if(i+1<points.length){const j=i*2;idx.push(j,j+2,j+1,j+1,j+2,j+3);}}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();return mesh(p,geo,mat);
+}
+function bridgeRails(root,P,a,b,z,half,y,stone=false){
+ const cap=stone?P.steel:P.wood,post=stone?P.dark:P.wood,n=Math.max(2,Math.ceil((b-a)/.86));
+ for(const side of [-1,1]){const edge=z+side*half;
+  for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,yy=y(x);box(root,.12,.57,.12,post,x,yy+.285,edge);box(root,.15,.07,.15,cap,x,yy+.59,edge);}
+  for(const yy of [.22,.48]){const v=box(root,b-a,.065,.09,cap,(a+b)*.5,y((a+b)*.5)+yy,edge);v.castShadow=false;}
+ }
+}
+function villageRoad(root,city,P,winter,grade){
+ const p=trafficPlan(city),r=p.road,b=roadBridge(city),points=[[r.left,r.z],...(b?[[b.rampLeft,r.z],[b.left,r.z],[b.right,r.z],[b.rampRight,r.z]]:[]),[r.right,r.z]],y=x=>roadSurfaceY(city,x);
+ // The city road and service track have persistent surfaces. A separate
+ // loading lane is installed once a working farm exists.
+ const kerb=material(winter?0xc2c9c4:0xb8b3a5,.86),asphalt=material(0x73807f,.88),service=material(winter?0x9c9b8a:0xb0a38b,.9),foot=material(winter?0xb7aa99:0xc2b08f,.9);
+ if(b){
+  const center=(b.left+b.right)/2,len=b.right-b.left;
+  // Bridge deck spans the actual water profile across the full road width.
+  box(root,len,.26,r.width+1.35,P.steel,center,.155,r.z);
+  for(const x of [b.left+.22,b.right-.22])box(root,.42,.29,r.width+1.47,P.dark,x,.105,r.z);
+  bridgeRails(root,P,b.left,b.right,r.z,r.width*.5+.62,()=>.29,true);
+ }
+ strip(root,points,r.width+.22,kerb,x=>y(x)-.012);strip(root,points,r.width,asphalt,x=>y(x));
+ const sidewalk=points.map(([x,z])=>[x,z-r.width*.5-.38]);strip(root,sidewalk,.60,kerb,x=>y(x)+.003);
+ for(let x=r.left+1;x<r.right-1;x+=3.0){const line=box(root,1.14,.010,.052,P.white,x,y(x)+.008,r.z);line.rotation.z=Math.atan2(y(x+.5)-y(x-.5),1);}
+ // The driveway is a true through connection. Delivery bay and visitor
+ // pull-out remain separate from the cattle/worker circulation.
+ strip(root,p.side,drivewayWidth+.18,kerb,()=>.053);strip(root,p.side,drivewayWidth,service,()=>.073);
+ for(let z=-6;z<54;z+=3.25)box(root,.043,.012,.82,P.white,p.side[0][0],.082,z);
+ if(grade>=1){
+  strip(root,p.loading,1.46,kerb,()=>.048);strip(root,p.loading,1.25,service,()=>.071);
+  strip(root,p.parkingEntry,1.58,kerb,()=>.047);strip(root,p.parkingEntry,1.36,service,()=>.067);
+  strip(root,p.parkingExit,1.58,kerb,()=>.047);strip(root,p.parkingExit,1.36,service,()=>.067);
+  // Mark the milk-cistern loading position, not a random decorative tile.
+  box(root,3.8,.026,1.30,service,4.7,.070,-6.58);
+  for(const x of [3.05,6.35])box(root,.07,.011,1.0,P.white,x,.089,-6.58);
+  for(let i=0;i<4;i++){const x=3.35+i*.86;const line=box(root,.30,.012,.085,P.orange,x,.09,-7.12);line.rotation.y=Math.PI/5;}
+  box(root,2.0,.030,2.72,service,10.05,.055,3.39);
+  for(const x of [9.18,10.92])box(root,.052,.012,2.28,P.white,x,.084,3.35);
+ }
+ // Woodland footpath actually reaches the road on the opposite bank.
+ strip(root,p.foot,footWidth+.14,kerb,()=>.031);strip(root,p.foot,footWidth,foot,()=>.049);
+ if(p.wet){const river=riverProfile(footBridgeZ,city.index),a=river.center-river.halfWidth-.64,c=river.center+river.halfWidth+.64;
+  box(root,c-a,.13,1.46,P.dark,(a+c)*.5,.105,footBridgeZ);
+  const n=Math.ceil((c-a)/.26);for(let i=0;i<n;i++){const x=a+(c-a)*(i+.5)/n;box(root,(c-a)/n-.012,.045,1.31,P.wood,x,.19,footBridgeZ);}
+  bridgeRails(root,P,a,c,footBridgeZ,.65,()=>.215);
+ }
+}
+function pedestrian(p,P,color){
+ const g=group(p),coat=material(color,.9),trousers=material(0x4d5650),skin=material(0xd8ae8a),legs=[];
+ ball(g,.15,coat,0,.52,0,.80,1.38,.67);ball(g,.105,skin,0,.76,0,.92,1.08,.88);
+ cyl(g,.095,.108,.075,P.dark,0,.855,0,9);
+ for(const side of [-1,1]){const leg=group(g,side*.063,.37,0);box(leg,.075,.27,.078,trousers,0,-.12,0);box(leg,.084,.085,.12,P.dark,0,-.265,.028);legs.push(leg);}
+ for(const side of [-1,1]){const a=ball(g,.06,coat,side*.136,.53,0,.68,2.15,.70);a.rotation.z=side*.12;}
+ return {g,legs};
+}
 export function makeVillage(parent,city,winter,grade=0){
  const root=group(parent),P=palette(winter),plan=villagePlan(city,grade),r=plan.road;
- let range=r.right-r.left;
- if(!plan.capital){
-  for(let start=r.left;start<r.right;start+=5){const length=Math.min(5,r.right-start);box(root,length,.045,r.width+.30,P.snow,start+length/2,.027,r.z);box(root,length,.05,r.width,P.asphalt,start+length/2,.05,r.z);}
-  if(plan.wet){cyl(root,1.46,1.46,.045,P.snow,r.left,.045,r.z,20);cyl(root,1.29,1.29,.05,P.asphalt,r.left,.071,r.z,20);}
-  for(let x=r.left+1;x<r.right-1;x+=2.6)box(root,.86,.009,.055,P.white,x,.081,r.z);
- }
+ villageRoad(root,city,P,winter,grade);
  const smokeMat=material(winter?0xe0e7eb:0xd3dbdb,.95,0,{transparent:true,opacity:.54,depthWrite:false}),smoke=[];
- for(const [houseIndex,h] of plan.houses.entries()){const chimney=cottage(root,h,P,winter);if(houseIndex%3!==0)continue;for(let i=0;i<3;i++){const puff=ball(chimney,.14,smokeMat,0,0,0,1.1,.9,1.0);smoke.push({puff,i,offset:h.x*.08});}}
- const car=vehicle(root,P),birds=[bird(root,P),bird(root,P),bird(root,P)];
- function tick(t,night=0){
-  const cycle=(t/23)%1,forward=Math.floor(t/23)%2===0;
-  car.g.visible=cycle<.75;
-  const u=Math.min(1,cycle/.75),x=forward?r.left-1+(range+2)*u:r.right+1-(range+2)*u;
-  if(plan.wet){const q=(t%42)/42;car.g.visible=q<.92;if(q<.42){car.g.position.set(r.right+1-(range+1)*q/.42,.095,r.z-.62);car.g.rotation.y=Math.PI;}else if(q<.50){const a=Math.PI*(q-.42)/.08;car.g.position.set(r.left-.62*Math.sin(a),.095,r.z-.62*Math.cos(a));car.g.rotation.y=Math.PI-a;}else{car.g.position.set(r.left+(range+1)*Math.min(1,(q-.50)/.42),.095,r.z+.62);car.g.rotation.y=0;}}
-  else{car.g.position.set(x,.07,r.z+(forward?.62:-.62));car.g.rotation.y=forward?0:Math.PI;}
-  for(const w of car.wheels)w.rotation.z=(t*12)*(forward?1:-1);
+ for(const [houseIndex,h] of plan.houses.entries()){
+  // A short door path meets an actual sidewalk for every front-row house.
+  if(h.z>-14&&h.z<-10.8){const a=h.z+1.15*h.scale,b=r.z-r.width*.5-.38;if(a<b)box(root,.70,.026,b-a,P.sand,h.x,.048,(a+b)*.5);}
+  const chimney=cottage(root,h,P,winter);if(houseIndex%3!==0)continue;for(let i=0;i<3;i++){const puff=ball(chimney,.14,smokeMat,0,0,0,1.1,.9,1.0);smoke.push({puff,i,offset:h.x*.08});}
+ }
+ // Several cars move in steady one-way lanes and re-enter far beyond the
+ // playable view. None turn around beside the river.
+ const colors=[0xb68b68,0x557c7e,0xc0d0c4,0x536d88,0xc8ad6b,0x7d9281],cars=colors.map((color,i)=>({...vehicle(root,P,color,i===2||i===5),dir:i<3?1:-1,d:[23,68,109,14,54,102][i],speed:1.55+(i%3)*.28}));
+ const birds=[bird(root,P),bird(root,P),bird(root,P)],walkers=[pedestrian(root,P,0x557760),pedestrian(root,P,0xb36a45)];
+ let lastTime=null;
+ function tick(t,night=0,occupied=[]){
+  const dt=lastTime===null?0:Math.min(.10,Math.max(0,t-lastTime)),length=r.right-r.left;lastTime=t;
+  const pose=car=>publicTrafficPose(0,car.d,car.dir,0);
+  // Same-lane spacing, including the actual contract vehicle/milk tanker, keeps
+  // public cars from clipping another vehicle at the farm-road junction.
+  for(const car of cars){const p=pose(car),others=[...cars.filter(o=>o!==car).map(o=>({...pose(o),dir:o.dir})),...occupied.filter(o=>o?.visible).map(o=>({x:o.position.x,z:o.position.z,dir:Math.sign(Math.sin(o.rotation.y))||0}))];
+   let gap=Infinity;for(const o of others)if(Math.abs(o.z-p.z)<.43&&(!o.dir||o.dir===car.dir)){const d=(o.x-p.x)*car.dir;if(d>=0)gap=Math.min(gap,d);}
+   const distance=Math.min(car.speed*dt,Math.max(0,gap-2.6));car.d=(car.d+distance)%length;const q=pose(car);car.g.position.set(q.x,roadSurfaceY(city,q.x),q.z);car.g.rotation.y=q.yaw;for(const w of car.wheels)w.rotation.z-=distance/.18;
+  }
+  for(const [i,w] of walkers.entries()){const dir=i?1:-1,a=i?-63:63,b=i?63:-63,d=Math.abs(b-a),u=((t*.61+i*38+46)%d);const x=a+dir*u,z=r.z-r.width*.5-.38;w.g.visible=night<.92;w.g.position.set(x,roadSurfaceY(city,x)+.005,z);w.g.rotation.y=dir*Math.PI/2;
+   for(const [j,l] of w.legs.entries())l.rotation.x=Math.sin(t*7.5+j*Math.PI+i)*.40;}
   for(const {puff,i,offset} of smoke){const q=((t*.19+i/3+offset)%1+1)%1;puff.position.set(q*.62,.05+q*1.12,-q*.23);puff.scale.setScalar(.36+q*1.5);puff.visible=q>.08&&q<.95;}
   for(let i=0;i<birds.length;i++){const b=birds[i],a=t*.18+i*.16,rad=7+i*.42;b.g.visible=night<.76;
    b.g.position.set(1+Math.cos(a)*rad,4.7+Math.sin(a*1.6+i*.8)*.45,-3+Math.sin(a)*rad*.58);b.g.rotation.y=-a+Math.PI/2;
@@ -103,9 +172,9 @@ export function makeDevelopment(parent,levels,bounds,winter){
  const roof=box(svc,2.0,.13,1.5,k>=3?P.orange:P.wood,0,k>=3?1.48:1.10,0);if(winter)box(svc,1.92,.045,1.42,P.snow,0,roof.position.y+.085,0);
  for(const x of [-.48,0,.48])crate(svc,P,x,.15);
  if(k>=2){
-  const park=group(root,v.parking.x,0,v.parking.z);box(park,3.10,.055,2.32,k>=3?P.asphalt:P.brick,0,.052,0);
-  for(const x of [-1.02,0,1.02]){box(park,.045,.012,1.92,P.white,x,.088,0);box(park,.68,.085,.12,P.trim,x+.32,.105,-.94);}
-  if(k>=3){lantern(park,P,1.42,1.04);lantern(park,P,-1.42,1.04);box(park,2.65,.025,.11,P.orange,0,.091,.93);}
+  const park=group(root,v.parking.x,0,v.parking.z);box(park,2.25,.045,2.85,k>=3?P.asphalt:P.brick,0,.056,0);
+  for(const x of [-1.02,0,1.02])box(park,.045,.012,2.42,P.white,x,.085,0);
+  if(k>=3){lantern(park,P,-1.23,1.38);box(park,.75,.023,.09,P.orange,-.5,.086,.93);}
  }
  if(k>=4){
   const annex=group(root,v.annex.x,0,v.annex.z);box(annex,2.65,.13,1.95,P.steel,0,.065,0);box(annex,2.35,1.25,1.63,P.cream,0,.73,0);box(annex,2.55,.14,1.85,P.orange,0,1.43,0);

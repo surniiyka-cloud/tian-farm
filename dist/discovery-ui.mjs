@@ -1,6 +1,6 @@
-import {discoveryOffers,discoveryAlbum,seasonalFair,claimSeasonFair,claimDiscovery} from './farm-discovery.mjs?v=2419';
-import {communityGoalStatus} from './community-goal.mjs?v=2420';
-import {activeCity,cities} from './network.mjs?v=2419';
+import {discoveryOffers,discoveryAlbum,seasonalFair,claimSeasonFair,claimDiscovery} from './farm-discovery.mjs?v=2421';
+import {communityGoalStatus} from './community-goal.mjs?v=2421';
+import {activeCity,cities} from './network.mjs?v=2421';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key='tian-farm-photo-album-v1',photoKey=o=>[o.city,o.season,o.subject].join(':');
 let photos={};try{photos=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}

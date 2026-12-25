@@ -1,8 +1,8 @@
-import {managementScenarioBonus} from './farm-management.mjs?v=2419';
+import {managementScenarioBonus} from './farm-management.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {cityIndex,cityFactor} from './farm-rules.mjs?v=241';
-import {regionalPerk} from './regional-perks.mjs?v=2418';
-import {productById,shopProducts} from './catalog.mjs?v=241';
+import {cityIndex,cityFactor} from './farm-rules.mjs?v=2421';
+import {regionalPerk} from './regional-perks.mjs?v=2421';
+import {productById,shopProducts} from './catalog.mjs?v=2421';
 import {tutorialStep} from './tutorial-core.mjs?v=2415';
 import {herdProfile} from './herd-profiles.mjs?v=2418';
 const int=(n,max=1e12)=>Number.isFinite(n)?Math.max(0,Math.min(max,Math.floor(n))):0;

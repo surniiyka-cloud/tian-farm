@@ -1,9 +1,9 @@
-import {managementTankCapacity} from './farm-management.mjs?v=2419';
+import {managementTankCapacity} from './farm-management.mjs?v=2421';
 import {recordCommand} from './command-capture.mjs?v=241';
-import {refillTests} from './production.mjs?v=2419';
+import {refillTests} from './production.mjs?v=2421';
 /* Brand assets and product names from https://tian-trade.ru/catalog/ .
    All prices, effects, reputation and deliveries below are fictional game rules. */
-import {products,productPrice,bookBonuses} from './catalog.mjs?v=241';
+import {products,productPrice,bookBonuses} from './catalog.mjs?v=2421';
 import {cleanAchievementClaims,cleanAwardStats,featureUnlocked} from './achievements.mjs?v=241';
 export {products};
 export const scenarios=[

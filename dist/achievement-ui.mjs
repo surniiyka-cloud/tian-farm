@@ -1,5 +1,5 @@
-import {cityAchievements,claimCityAchievement} from './city-achievements.mjs?v=241';
-import {cityById} from './network.mjs?v=2419';
+import {cityAchievements,claimCityAchievement} from './city-achievements.mjs?v=2421';
+import {cityById} from './network.mjs?v=2421';
 import {achievements,claimAchievement} from './achievements.mjs?v=241';
 const $=id=>document.getElementById(id);
 export function initAchievements({getState,action,fmt,icon,onReward}){

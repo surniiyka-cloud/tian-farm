@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {perimeterForest,dryTreePosition} from '../dist/landscape-layout.mjs';
+import {trafficClearance} from '../dist/traffic-layout.mjs';
 import {cities} from '../dist/network.mjs';
 test('every city has a dense deterministic forest belt, clear farm, dry trees and filled distant edges',()=>{
  for(const city of cities){
   const trees=perimeterForest(city);assert.ok(trees.length>500,city.id);assert.deepEqual(trees,perimeterForest(city));
-  for(const [x,z,h] of trees){assert.ok(dryTreePosition(city,x,z,h),city.id);assert.ok(!(x>-11.5&&x<13&&z>-9.7&&z<15.2));assert.ok(!(z>5.5&&Math.abs(x-(-2.7+Math.sin((z-5.9)/.65*.27)*1.35))<2.1+h*.17));}
+  for(const [x,z,h] of trees){assert.ok(dryTreePosition(city,x,z,h),city.id);assert.ok(!(x>-11.5&&x<13&&z>-9.7&&z<15.2));assert.ok(trafficClearance(city,x,z,h*.31),city.id);}
   assert.ok(Math.min(...trees.map(t=>t[0]))<-45);assert.ok(Math.max(...trees.map(t=>t[0]))>45);assert.ok(Math.min(...trees.map(t=>t[1]))<-45);assert.ok(Math.max(...trees.map(t=>t[1]))>45);
  }
 });

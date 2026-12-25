@@ -1,9 +1,9 @@
-import {products,productById,shopProducts,bookBonuses} from './catalog.mjs?v=241';
-import {ensureCampaign,claimAdvancedCase,claimGameChallenge} from './campaign.mjs?v=2419';
-import {cityIndex} from './farm-rules.mjs?v=241';
+import {products,productById,shopProducts,bookBonuses} from './catalog.mjs?v=2421';
+import {ensureCampaign,claimAdvancedCase,claimGameChallenge} from './campaign.mjs?v=2421';
+import {cityIndex} from './farm-rules.mjs?v=2421';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-import {cases} from './advanced-cases.mjs?v=241';
-import {rankChallengeStart,rankMemorySequence,rankSortItem} from './ranked-challenges.mjs?v=241';
+import {cases} from './advanced-cases.mjs?v=2421';
+import {rankChallengeStart,rankMemorySequence,rankSortItem} from './ranked-challenges.mjs?v=2421';
 const mix=a=>[...a].sort((a,b)=>a.localeCompare(b,'ru'));
 const exact=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 export function initChallenges({getState,action,notify,fmt,icon}){

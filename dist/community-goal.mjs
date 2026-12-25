@@ -1,7 +1,7 @@
 // Community challenge has no money, XP, leaderboard score or personal data.
 // The aggregate is fetched only by the authenticated Edge server using a
 // service-role RPC. Client-supplied values must never reach awardCommunityBadge.
-import {festival} from './special-orders.mjs?v=2420';
+import {festival} from './special-orders.mjs?v=2421';
 export const COMMUNITY_TARGET=12;
 const seasonKeys=/^20[0-9]{2}-(new-year|spring|may|harvest)$/;
 const art={

@@ -1,10 +1,10 @@
-import {lifeOffers,startLifeEvent,activeLife,finishLifeEvent,abandonLifeEvent,cityMastery,claimCityMastery,lifeStatus} from './farm-life.mjs?v=2419';
+import {lifeOffers,startLifeEvent,activeLife,finishLifeEvent,abandonLifeEvent,cityMastery,claimCityMastery,lifeStatus} from './farm-life.mjs?v=2421';
 import {herdProfile,herdBonus} from './herd-profiles.mjs?v=2418';
-import {cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=241';
+import {cowAppearance,cityIndex,objectStage} from './farm-rules.mjs?v=2421';
 import {cowCard,milkerCard,coolerCard,labCard} from './passports.mjs?v=241';
-import {activeCity,cities} from './network.mjs?v=2419';
-import {productById} from './catalog.mjs?v=241';
-import {expertProductImage} from './expert.mjs?v=2419';
+import {activeCity,cities} from './network.mjs?v=2421';
+import {productById} from './catalog.mjs?v=2421';
+import {expertProductImage} from './expert.mjs?v=2421';
 export function initLifeUI({getState,action,fmt,notify,onReward,go,openExpert,learning}){
  const $=id=>document.getElementById(id),dialog=$('life-dialog'),body=$('life-body'),button=$('expert-jump');
  let view='events',selected=null,herdCity=null,key='';
