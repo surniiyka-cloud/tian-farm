@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dce8df"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="ТИАН-Ферма — 3D-ферма в браузере. Развивай хозяйство, поставляй молоко и открой 20 городов.">
-<meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=2500">
+<meta name="tian-build" content="2502"><meta name="apple-mobile-web-app-title" content="ТИАН-Ферма"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><title>ТИАН-Ферма — Путь партнёра</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=2502">
 <link rel="stylesheet" href="./mini-games.css?v=2500">
 </head><body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -27,7 +27,7 @@
 <div class="game-shell">
  <header class="hud">
   <div class="hud-title"><div class="farm-brand"><img class="brand-logo" src="./brand/pegasus.svg" alt=""><span class="game-wordmark">ТИАН-ФЕРМА</span></div><div class="hud-tools"><button id="level-goals" class="level-badge" hidden aria-label="Уровень фермы и награды"><svg aria-hidden="true"><use href="#i-leaf"/></svg><b id="level">1</b><span>ур.</span></button><span class="xp-chip" hidden aria-label="Опыт"><svg><use href="#i-star"/></svg><b id="play-xp">0</b></span><button id="player-profile" class="player-profile" type="button" aria-label="Рейтинг и игровой аккаунт"><svg aria-hidden="true"><use href="#i-cup"/></svg><span id="profile-label">Рейтинг</span></button><button class="round-button desktop-fullscreen" id="fullscreen-game" type="button" aria-label="Полноэкранный режим" title="Полноэкранный режим" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="round-button" id="about" aria-label="Настройки игры"><svg aria-hidden="true"><use href="#i-settings"/></svg></button></div></div>
-  <div class="wallets"><div class="wallet coins"><span class="currency-token"><svg aria-hidden="true"><use href="#i-coin"/></svg></span><div><span class="wallet-label">Монеты</span><strong id="money">0</strong></div><span id="upgrade-dot" class="hud-badge" hidden>!</span></div><button class="wallet milk" id="milk-inventory" aria-label="Открыть запасы молока"><span class="currency-token"><svg aria-hidden="true"><use href="#i-milk"/></svg></span><div><span class="wallet-label">На продажу</span><strong><span id="milk">0</span><small> л</small></strong></div><span id="capacity" class="capacity">/ 100</span></button><button id="feed-stock" hidden class="wallet feed-stock" aria-label="Корм и кормоцех">🌾 <b id="play-feed">5</b></button></div>
+  <button id="build-update" type="button" class="build-update" hidden>Обновить игру ↑</button><span id="rank-sync-status" class="rank-sync-status" role="status" hidden>Сохраняем изменения…</span><div class="wallets"><div class="wallet coins"><span class="currency-token"><svg aria-hidden="true"><use href="#i-coin"/></svg></span><div><span class="wallet-label">Монеты</span><strong id="money">0</strong></div><span id="upgrade-dot" class="hud-badge" hidden>!</span></div><button class="wallet milk" id="milk-inventory" aria-label="Открыть запасы молока"><span class="currency-token"><svg aria-hidden="true"><use href="#i-milk"/></svg></span><div><span class="wallet-label">На продажу</span><strong><span id="milk">0</span><small> л</small></strong></div><span id="capacity" class="capacity">/ 100</span></button><button id="feed-stock" hidden class="wallet feed-stock" aria-label="Корм и кормоцех">🌾 <b id="play-feed">5</b></button></div>
   <div class="tank"><div class="storage-track" role="progressbar" aria-label="Заполнение танка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="storage-fill"></div></div><span id="storage-text">0 / 100 л</span></div>
  </header>
  <main class="game-content">
@@ -59,8 +59,8 @@
    <div class="partner"><img src="./brand/logo-color.svg" alt="ТИАН-Трейд"><span>Партнёр успешных фермеров<small>Технологии · Инновации · Аналитика · Наука</small></span></div>
   </section>
   <section id="panel-catalog" class="screen menu-screen catalog-screen" aria-label="Фирменный склад" hidden>
-   <div class="catalog-hero"><div><span class="heading-kicker">КОЛЛЕКЦИЯ ТОВАРОВ</span><h1>Склад ТИАН</h1><p>Собирай товары ТИАН и усиливай хозяйство.</p></div><img src="./brand/logo-color.svg" alt="ТИАН-Трейд"></div>
-   <button type="button" id="expert-catalog" class="expert-catalog" hidden><span class="expert-catalog-mark">✦</span><span><b>Практика с товарами ТИАН</b><small>Открой задания и попробуй товары в игре</small></span><strong id="expert-catalog-count">0 / 27</strong><span>↗</span></button><button id="stock-management" class="expert-catalog" type="button"><span class="expert-catalog-mark">✦</span><span><b>Комплект хозяйства</b><small>Выбрать товары для активных задач</small></span><i>›</i></button><div id="bonus-strip" class="bonus-strip" aria-label="Активные бонусы"></div><div id="product-list" class="product-grid expanded-product-grid"></div>
+   <div class="catalog-hero"><div><span class="heading-kicker">СНАБЖЕНИЕ ХОЗЯЙСТВА</span><h1>Склад ТИАН</h1><p>Выбирай товары под нужды фермы. Улучшай производство, выполняй задачи и зарабатывай больше.</p></div><img src="./brand/logo-color.svg" alt="ТИАН-Трейд"></div>
+   <div id="stock-workbench" class="stock-workbench" aria-label="Снабжение фермы"></div><button type="button" id="expert-catalog" class="expert-catalog" hidden><span class="expert-catalog-mark">✦</span><span><b>Практика с товарами ТИАН</b><small>Открой задания и попробуй товары в игре</small></span><strong id="expert-catalog-count">0 / 27</strong><span>↗</span></button><button id="stock-management" class="expert-catalog" type="button"><span class="expert-catalog-mark">✦</span><span><b>Комплект хозяйства</b><small>Выбрать товары для активных задач</small></span><i>›</i></button><div id="bonus-strip" class="bonus-strip" aria-label="Активные бонусы"></div><div id="product-list" class="product-grid expanded-product-grid"></div>
    <p class="panel-footnote"><a href="https://tian-trade.ru/catalog/" target="_blank" rel="noopener noreferrer">Каталог ТИАН-Трейд</a></p>
   </section>
   <section id="panel-orders" class="screen menu-screen orders-screen" aria-label="Заказы" hidden>
@@ -173,7 +173,7 @@
    <p id="backup-status" role="status" aria-live="polite">Копия хранится только у тебя.</p>
   </section>
  </div>
- <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.5.1 · Плавные дороги</p></footer>
+ <footer class="settings-footer"><button id="play" class="primary-button">На ферму</button><p id="save-status" class="save-status">Прогресс сохраняется на устройстве</p><p class="build-version">Версия 2.5.2 · Снабжение фермы</p></footer>
 </dialog>
 <dialog id="rank-dialog" class="rank-dialog" aria-labelledby="rank-title">
  <header class="rank-head"><div id="rank-entry-brand" hidden><img src="./brand/pegasus.svg" alt="" width="90" height="48"><span>ТИАН-ФЕРМА</span></div><div><small>СЕТЬ ПАРТНЁРОВ ТИАН</small><h2 id="rank-title">Рейтинг фермеров</h2><p id="rank-network-mode">Локальная ферма · вне рейтинга</p></div><button id="rank-close" aria-label="Закрыть рейтинг">×</button></header>
@@ -183,5 +183,5 @@
   <p id="rank-status" role="status" aria-live="polite"></p>
   <div class="rank-list-head"><div><h3>Лучшие фермы</h3><small>Рейтинг: сумма уровней улучшений всех хозяйств. При равенстве учитываются открытые города и опыт.</small></div><button id="rank-refresh" type="button" aria-label="Обновить рейтинг">↻</button></div><div id="rank-list" class="rank-list" aria-live="polite"><p class="rank-empty">Загружаем рейтинг…</p></div>
  </div>
-</dialog><script type="module" src="./app.mjs?v=2501"></script>
+</dialog><script type="module" src="./app.mjs?v=2502"></script>
 </body></html>
