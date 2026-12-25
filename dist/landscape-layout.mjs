@@ -1,5 +1,5 @@
 // Continuous natural regional geometry; the river extends beyond every permitted camera view.
-import {riverProfile as sharedRiverProfile,trafficClearance} from './traffic-layout.mjs?v=2421';
+import {riverProfile as sharedRiverProfile,trafficClearance} from './traffic-layout.mjs?v=2422';
 export const riverProfile=sharedRiverProfile;
 export function riverVertices(index=1,extra=0){const out=[];for(let z=-125;z<125;z+=1){const a=riverProfile(z,index),b=riverProfile(z+1,index);const al=a.center-a.halfWidth-extra,ar=a.center+a.halfWidth+extra,bl=b.center-b.halfWidth-extra,br=b.center+b.halfWidth+extra;out.push(al,0,z,bl,0,z+1,ar,0,z,ar,0,z,bl,0,z+1,br,0,z+1);}return out;}
 export const themeForCity=c=>({forest:{winter:['#e8f0f3','#b7cbd3'],rock:0xb1c3c4},volga:{winter:['#e5f1f3','#a9c5d2'],rock:0xa8bec5},ural:{winter:['#dee8eb','#b3babf'],rock:0x9ca8af},siberia:{winter:['#f0f7fc','#b1c8da'],rock:0xb1c7d7},field:{winter:['#f0efea','#c4c6b8'],rock:0xbcb8a9},south:{winter:['#e9ede5','#c1ccbc'],rock:0xb0b9a2},north:{winter:['#dcebf1','#a5bcca'],rock:0xa5bac5},capital:{winter:['#e5e9ec','#c0c9d0'],rock:0xaeb8c1}}[c.theme]);

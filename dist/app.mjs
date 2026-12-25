@@ -5,7 +5,7 @@ import {initLifeUI} from './life-ui.mjs?v=2421';
 import {goalPlan} from './goal-plan.mjs?v=2421';
 import {upgradeForecast,upgradeDescriptions} from './upgrade-preview.mjs?v=2421';
 import {initMilkingUI} from './milking-ui.mjs?v=2415';
-import {development} from './world-development.mjs?v=2421';
+import {development} from './world-development.mjs?v=2422';
 import {landscapingProfile} from './landscape-upgrades.mjs?v=2421';
 import {skyFrame,clockAngle} from './day-night.mjs?v=2411';
 import {beginCommands,endCommands} from './command-capture.mjs?v=241';
@@ -142,7 +142,7 @@ function startFarmScene(){
  sceneStarted=true;
  setTimeout(()=>{
   loadingTimer=setTimeout(()=>{if(!loading.hidden){$('farm-loading-status').textContent='Загрузка занимает чуть больше времени';loadingRetry.hidden=false;}},12000);
-  import('./farm3d.mjs?v=2421').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
+  import('./farm3d.mjs?v=2422').then(({makeFarm3D})=>makeFarm3D({getState:()=>s,getSky,onAction:worldAction,onReady:farmSceneReady,onError:farmSceneFailed,onSound:(name)=>{if(farmVisible())audioEvent(name,{volume:.65,minInterval:.4});}})).then(scene3d=>{
    farm3d=scene3d;$('farm-scene').classList.add('webgl-ready');scene3d.setMode($('farm-scene').dataset.mode);scene3d.update(s);
   }).catch(farmSceneFailed);
  },80);

@@ -1,9 +1,9 @@
 // Lightweight original stylized scenery. All meshes are decorative; no new
 // hit targets, navigation, money or server operations are introduced.
 import * as T from './vendor/three/three.module.min.mjs';
-import {villagePlan,developmentPlan} from './world-development.mjs?v=2421';
-import {trafficPlan,roadBridge,roadSurfaceY,mainRoad,drivewayWidth,footWidth,footBridgeZ,routePose,publicTrafficPose} from './traffic-layout.mjs?v=2421';
-import {riverProfile} from './landscape-layout.mjs?v=2421';
+import {villagePlan,developmentPlan} from './world-development.mjs?v=2422';
+import {trafficPlan,roadBridge,roadSurfaceY,mainRoad,drivewayWidth,footWidth,footBridgeZ,routePose,publicTrafficPose} from './traffic-layout.mjs?v=2422';
+import {riverProfile} from './landscape-layout.mjs?v=2422';
 const material=(color,roughness=.78,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g;};
 const mesh=(p,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);p.add(m);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;return m;};
@@ -94,9 +94,9 @@ function villageRoad(root,city,P,winter,grade){
   strip(root,p.parkingEntry,1.58,kerb,()=>.047);strip(root,p.parkingEntry,1.36,service,()=>.067);
   strip(root,p.parkingExit,1.58,kerb,()=>.047);strip(root,p.parkingExit,1.36,service,()=>.067);
   // Mark the milk-cistern loading position, not a random decorative tile.
-  box(root,3.8,.026,1.30,service,4.7,.070,-6.58);
-  for(const x of [3.05,6.35])box(root,.07,.011,1.0,P.white,x,.089,-6.58);
-  for(let i=0;i<4;i++){const x=3.35+i*.86;const line=box(root,.30,.012,.085,P.orange,x,.09,-7.12);line.rotation.y=Math.PI/5;}
+  box(root,3.8,.026,1.30,service,4.7,.070,-6.9);
+  for(const x of [3.05,6.35])box(root,.07,.011,1.0,P.white,x,.089,-6.9);
+  for(let i=0;i<4;i++){const x=3.35+i*.86;const line=box(root,.30,.012,.085,P.orange,x,.09,-7.44);line.rotation.y=Math.PI/5;}
   box(root,2.0,.030,2.72,service,10.05,.055,3.39);
   for(const x of [9.18,10.92])box(root,.052,.012,2.28,P.white,x,.084,3.35);
  }

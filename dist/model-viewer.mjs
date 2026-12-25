@@ -7,7 +7,7 @@ import {makeCalf,makeWorker} from './farm-models.mjs?v=241';
 import {makeCityInterior} from './inside-city.mjs?v=241';
 import {cowNames,barnNames,interiorNames,cowPassport,barnPassport,insidePassport,milkerPassport,coolerPassport,labPassport,feederPassport,drinkerPassport,staffPassport,territoryPassport} from './passports.mjs?v=241';
 import {cities} from './network.mjs?v=2421';
-import {barn} from './farm3d.mjs?v=2421';
+import {barn} from './farm3d.mjs?v=2422';
 import {penBounds,cowSpawnPoints} from './farm-rules.mjs?v=2421';
 const $=id=>document.getElementById(id);
 const categories={cow:'Коровы',barn:'Коровники',inside:'Интерьер',feeder:'Кормушка',drinker:'Поилка',milker:'Доение',cooler:'Хранение',lab:'Лаборатория',territory:'Территория',pen:'Загон',staff:'Работники',care:'Автоуход',decor:'Декор'};

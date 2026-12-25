@@ -1,6 +1,6 @@
 // World presentation only. Nothing here changes the economy or player saves.
 import {evolution} from './evolution.mjs?v=241';
-import {mainRoad,trafficClearance,approachPath,polylineDistance} from './traffic-layout.mjs?v=2421';
+import {mainRoad,trafficClearance,approachPath,polylineDistance} from './traffic-layout.mjs?v=2422';
 export const developmentThresholds=[0,3,10,20,32,50];
 export const developmentDescriptions=['Начало пути','Уютный въезд и хозяйственная зона','Площадка для отгрузки и подъезд','Парковка и крытая зона обслуживания','Оформленный молочный комплекс','Фирменная территория и солнечная энергия'];
 export function development(levels){

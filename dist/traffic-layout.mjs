@@ -10,8 +10,8 @@ export function segmentDistance(x,z,a,b,c,d){const dx=c-a,dz=d-b,t=clamp(((x-a)*
 export function polylineDistance(points,x,z){return Math.min(...points.slice(1).map(([a,b],i)=>segmentDistance(x,z,...points[i],a,b)));}
 export function roadBridge(city){if(!wet(city))return null;const p=[mainRoad.z-mainRoad.width*.5,mainRoad.z,mainRoad.z+mainRoad.width*.5].map(z=>riverProfile(z,city.index));const left=Math.min(...p.map(r=>r.center-r.halfWidth))-.48,right=Math.max(...p.map(r=>r.center+r.halfWidth))+.48;return{left,right,rampLeft:left-1.6,rampRight:right+1.6,z:mainRoad.z};}
 export function roadSurfaceY(city,x){const b=roadBridge(city);if(!b||x<=b.rampLeft||x>=b.rampRight)return .075;if(x>=b.left&&x<=b.right)return .29;const q=x<b.left?(x-b.rampLeft)/(b.left-b.rampLeft):(b.rampRight-x)/(b.rampRight-b.right);return .075+.215*q;}
-const loadStart=[[2.45,-8.25],[2.5,-7.55],[2.83,-6.90],[3.38,-6.58],[4.60,-6.58]];
-const loadExit=[[4.60,-6.58],[9.90,-6.58],[10.78,-6.70],[11.52,-7.12],[12.15,-7.72],[13.05,-8.25]];
+const loadStart=[[2.45,-8.25],[2.65,-7.8],[3.1,-7.3],[3.65,-6.9],[4.60,-6.9]];
+const loadExit=[[4.60,-6.9],[11.3,-6.9],[12.15,-7.05],[12.8,-7.42],[13.2,-7.9],[14.05,-8.25]];
 const clientIn=[[10.45,-8.25],[11.25,-8.04],[11.82,-7.49],[12.05,-6.65],[12.05,.65],[11.82,1.42],[11.14,1.86],[10.53,2.52],[10.25,3.35]];
 const clientOut=[[10.25,3.35],[10.25,4.14],[10.59,4.81],[11.38,5.25],[11.91,5.94],[12.05,6.65],[12.05,54]];
 // The public road goes through the regional landscape, not to a dead end.
